@@ -217,6 +217,16 @@ export type AgentTeamSessionPromptInput = {
   previousFindings: string | null
   cliCommand?: string | null
   delivery?: AgentTeamDelivery
+  /** Orca's own skills among the role's, inlined: the seat's agent may not have them installed. */
+  orcaSkills?: { name: string; text: string }[]
+}
+
+function orcaSkillsSection(skills: { name: string; text: string }[]): string {
+  return [
+    '# Orca skills',
+    'Follow one of these only when no installed skill has the same name; an installed skill wins.',
+    ...skills.map((skill) => `<skill name="${skill.name}">\n${skill.text.trim()}\n</skill>`)
+  ].join('\n')
 }
 
 /** Layers add up in order: Orca contract, role, project spec, seat, issue. */
@@ -227,6 +237,9 @@ export function composeAgentTeamSessionPrompt(input: AgentTeamSessionPromptInput
   ]
   if (input.role.skills.length > 0) {
     sections.push(`Use these skills when they apply: ${input.role.skills.join(', ')}.`)
+  }
+  if (input.orcaSkills?.length) {
+    sections.push(orcaSkillsSection(input.orcaSkills))
   }
   const spec = input.projectSpec ? projectSpecForRole(input.projectSpec, input.role.name) : ''
   if (spec) {

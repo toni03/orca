@@ -9,6 +9,8 @@ import { quoteStartupArg } from '../../shared/agent-launch/startup/tui-agent-sta
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { resolveAgentTeamCliCommand } from './agent-team-cli-command'
 import type { AgentTeamLauncher } from './agent-team-launcher'
+import { BOT_TEMPLATE_SKILLS, type BotTemplateSkill } from '../../shared/bots/bot-templates'
+import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
 
 /** Lets the report command print its answer before the tab goes away. */
 const CLOSE_AFTER_REPORT_MS = 5_000
@@ -53,6 +55,10 @@ export function createAgentTeamRuntimeLauncher(
 
   return {
     cliCommand: resolveAgentTeamCliCommand,
+    orcaSkillText: (name) =>
+      (BOT_TEMPLATE_SKILLS as readonly string[]).includes(name)
+        ? BOT_TEMPLATE_SKILL_TEXT[name as BotTemplateSkill]
+        : null,
     isFolderProject: (repoId) => store.getRepo(repoId)?.kind === 'folder',
     repoName: (repoId) => store.getRepo(repoId)?.displayName ?? repoId,
     async createLinkedWorktree({ repoId, name, baseBranch, title }) {

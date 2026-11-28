@@ -14,6 +14,8 @@ export type AgentTeamLauncher = {
   cliCommand(): string | null
   /** Folder projects have no git, so seats work in place and never open merge requests. */
   isFolderProject(repoId: string): boolean
+  /** SKILL.md of one of Orca's bot template skills, or null for any other name. */
+  orcaSkillText(name: string): string | null
   /** The project's name as Orca shows it, for prompts that list several repos. */
   repoName(repoId: string): string
   /** Build step without a worktree yet: create one from the base branch and start the agent in it. */
@@ -77,6 +79,10 @@ export async function agentTeamStepPrompt(
     projectSpec: await launcher.readProjectSpec(project, issue.repoId),
     previousFindings: role.stepType === 'build' ? previousRoundFindings(issue) : null,
     cliCommand: launcher.cliCommand(),
+    orcaSkills: role.skills.flatMap((name) => {
+      const text = launcher.orcaSkillText(name)
+      return text ? [{ name, text }] : []
+    }),
     delivery: {
       folder: launcher.isFolderProject(issue.repoId),
       baseBranch: project?.baseBranch?.trim() || null,
