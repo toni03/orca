@@ -28,10 +28,14 @@ import { startAgentTeamBackground } from './agent-team-background'
 import type { AgentTeamUsageSources } from './agent-team-usage-collector'
 import { resolveAgentTeamCliCommand } from './agent-team-cli-command'
 import type { AgentTeamIssueLiveStatus } from '../../shared/agent-team/agent-team-ipc'
-import type { AgentTeamManagerScope } from '../../shared/agent-team/agent-team-manager-bots'
+import {
+  managerBotIdFor,
+  type AgentTeamManagerScope
+} from '../../shared/agent-team/agent-team-manager-bots'
 import type { Bot } from '../../shared/bot-types'
 import { readAgentTeamIssueLiveStatus } from './agent-team-issue-status'
 import { reconcileAgentTeamSessionsAfterRestart } from './agent-team-restart-reconcile'
+import { watchAgentTeamSessions } from './agent-team-session-watch'
 import { AgentTeamTrackerSync } from './agent-team-tracker-sync'
 import { effectiveProjectSpecStorage } from '../../shared/agent-team/agent-team-spec-storage'
 import type { AgentTeamContext } from '../../shared/agent-team/agent-team-context'
@@ -39,8 +43,6 @@ import type { RateLimitService } from '../rate-limits/service/rate-limit-service
 
 const TICK_INTERVAL_MS = 30_000
 const RECONCILE_DELAY_MS = 15_000
-/** A seat runs `orca team report` before its turn ends; give that call time to land. */
-const UNREPORTED_TURN_GRACE_MS = 20_000
 
 export type AgentTeamProjectSpecRead = {
   storage: 'repository' | 'local'
@@ -62,13 +64,16 @@ export class AgentTeamService {
     private readonly usage: AgentTeamUsageSources,
     private readonly planLimits: () => RateLimitService | null = () => null
   ) {
-    this.launcher = createAgentTeamRuntimeLauncher(runtime, repos)
+    this.launcher = createAgentTeamRuntimeLauncher(runtime, repos, (teamId) => {
+      const botId = managerBotIdFor(store.get(), teamId)
+      return botId ? (runtime.bots.list().find((bot) => bot.id === botId) ?? null) : null
+    })
     this.trackerSync = new AgentTeamTrackerSync(store, runtime, repos)
     this.engine = new AgentTeamEngine(store, this.launcher)
   }
 
   start(): void {
-    this.disposers.push(this.watchSessions())
+    this.disposers.push(watchAgentTeamSessions(this.runtime, this.launcher, this.engine))
     this.disposers.push(
       ...startAgentTeamBackground({
         store: this.store,
@@ -227,58 +232,6 @@ export class AgentTeamService {
     const file = join(repo.path, AGENT_TEAM_PROJECT_SPEC_PATH)
     await mkdir(dirname(file), { recursive: true })
     await writeFile(file, text, 'utf8')
-  }
-
-  /** Turns agent hook transitions of team sessions into Needs you items. */
-  private watchSessions(): () => void {
-    const pendingChecks = new Map<string, ReturnType<typeof setTimeout>>()
-    const unsubscribe = this.runtime.agentTransitions.subscribe((change) => {
-      if (change.kind !== 'moved' || !change.transition) {
-        return
-      }
-      const handle = this.runtime.getTerminalHandleForPaneKey(change.paneKey)
-      const assignment = handle ? this.engine.assignmentForTerminal(handle) : null
-      if (!assignment) {
-        return
-      }
-      if (change.transition === 'prompt-submitted') {
-        clearTimeout(pendingChecks.get(assignment.id))
-        pendingChecks.delete(assignment.id)
-        this.engine.resumeAssignment(assignment.id)
-        return
-      }
-      if (change.transition === 'needs-input') {
-        this.engine.stopAssignment(
-          assignment.id,
-          'needs-input',
-          'The session is waiting for your input.'
-        )
-        return
-      }
-      if (change.transition === 'turn-finished' || change.transition === 'errored') {
-        clearTimeout(pendingChecks.get(assignment.id))
-        const timer = setTimeout(() => {
-          pendingChecks.delete(assignment.id)
-          if (handle && this.engine.assignmentForTerminal(handle)?.id === assignment.id) {
-            void this.engine.stopUnreported(
-              assignment.id,
-              'needs-input',
-              change.transition === 'errored'
-                ? 'The session stopped with an error before reporting a result.'
-                : 'The session finished its turn without reporting a result.'
-            )
-          }
-        }, UNREPORTED_TURN_GRACE_MS)
-        timer.unref?.()
-        pendingChecks.set(assignment.id, timer)
-      }
-    })
-    return () => {
-      unsubscribe()
-      for (const timer of pendingChecks.values()) {
-        clearTimeout(timer)
-      }
-    }
   }
 }
 

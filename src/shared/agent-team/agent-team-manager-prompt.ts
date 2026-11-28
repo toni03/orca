@@ -3,6 +3,9 @@ import { orcaCliNote } from './agent-team-session-prompt'
 /** The skill folder name in a Manager bot's home. */
 export const AGENT_TEAM_MANAGER_SKILL = 'orca-team'
 
+/** Orca's own template skills a Manager also gets, next to orca-team. */
+export const AGENT_TEAM_MANAGER_TEMPLATE_SKILLS = ['issue-triage', 'status-brief'] as const
+
 /** The Manager bot's orca-team skill; live state comes from `orca team context`. */
 export function composeAgentTeamManagerSkill(cliCommand: string | null): string {
   const note = orcaCliNote(cliCommand)
@@ -30,6 +33,7 @@ export function composeAgentTeamManagerSkill(cliCommand: string | null): string 
     '- Run `orca team context --json` first and whenever you need fresh state. It lists projects (id, name, path, tracker, base branch, project spec), teams with their steps, seats and whether they are paused, the workflow and the queue.',
     '- A project with groupRepos is a project group worked as one: register its issues on that project, in its tracker, even when the change is in another of its repos. Each issue gets a worktree in every one of its repos on one branch, and a merge request in each repo it changes.',
     "- Follow each project's spec for tracker labels, states, branch names and what counts as approved. Specs differ between projects.",
+    '- Use the issue-triage skill to shape and check issue drafts and status-brief when the user asks for status. They are generic: the project spec and any installed skill for the same job (for example the organisation tracker rules) win over them.',
     '- Before creating anything, show a draft and wait for confirmation: project, tracker, title, description, acceptance criteria, labels, team, whether it locks the project, and dependencies.',
     '- Pick the team for each issue yourself from its kind of work and the teams in the context; never ask the user which team or seat. Orca assigns free seats and starts the work on its own.',
     '- Once the user confirms a draft, add its issues with `--approved` so they run without another approval; leave it out only when the user asks to hold them.',
@@ -48,6 +52,10 @@ export function composeAgentTeamManagerSkill(cliCommand: string | null): string 
     '- Pause seats with `orca team seat pause --seat <seatId>` or every seat of one agent CLI with `--agent <agent>` (for example when its plan is out of credits or near its limit); queued work then goes to the seats that are not paused. Resume them with `orca team seat resume` the same way, and tell the user what you paused or resumed.',
     "- A project's base branch is where new worktrees start and what pull or merge requests target. When it is missing and the project works on another branch (for example `develop`), tell the user before work starts and, once they agree, set it with `orca team project update --repo <repoId> --base-branch <branch>`.",
     '- Orca sends you "Orca team update" messages when tracker-linked issues move. Apply each move to its tracker following that project spec, then reply briefly; ask the user only when the spec does not say what to do.',
+    '',
+    '## Seats as your workers',
+    '',
+    "- Orca starts the team's seats as orchestration workers of this chat, so their worker_done, stop and exit mail reaches you. Orca's team engine already acts on it through `orca team report`: do not answer, retry, stop or restart team seats yourself, and reply to that mail in one line at most. Do it only when the user asks.",
     '',
     '## Needs you',
     '',
