@@ -20,6 +20,7 @@ export type AgentTeamLauncher = {
   repoName(repoId: string): string
   /** Build step without a worktree yet: create one from the base branch and start the agent in it. */
   launchInNewWorktree(args: {
+    teamId: string
     repoId: string
     name: string
     baseBranch?: string
@@ -38,6 +39,7 @@ export type AgentTeamLauncher = {
   }): Promise<{ worktreeId: string; path: string; branch?: string }>
   /** Any later step: start the agent in the issue's worktree. */
   launchInWorktree(args: {
+    teamId: string
     worktreeId: string
     seat: AgentTeamSeat
     prompt: string
@@ -45,6 +47,8 @@ export type AgentTeamLauncher = {
     extraDirs?: string[]
   }): Promise<{ terminalHandle: string }>
   readProjectSpec(project: AgentTeamProject | undefined, repoId: string): Promise<string | null>
+  /** Worker seats whose turn stopped (finished, errored, needs-input), as Orca reports them. */
+  watchTurnStops(listener: (handle: string, reason: string) => void): () => void
   /** Resolves when the session's process exits; ptyId adopts a session started before a restart. */
   watchExit(terminalHandle: string, onExit: () => void, ptyId?: string): void
   /** Live terminals among these handles with their PTY ids; null when liveness cannot be read. */

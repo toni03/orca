@@ -80,6 +80,7 @@ export async function launchAgentTeamStep(
   })
   if (issue.worktreeId) {
     const launched = await launcher.launchInWorktree({
+      teamId: team.id,
       worktreeId: issue.worktreeId,
       seat,
       prompt,
@@ -93,6 +94,7 @@ export async function launchAgentTeamStep(
     throw new Error(`Step "${step?.name}" checks a worktree, but no Build step has created one.`)
   }
   const launched = await launcher.launchInNewWorktree({
+    teamId: team.id,
     repoId: issue.repoId,
     name: agentTeamWorktreeName(issue),
     ...(baseBranch ? { baseBranch } : {}),
