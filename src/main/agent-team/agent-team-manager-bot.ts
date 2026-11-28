@@ -5,8 +5,10 @@ import { botFirstKickoff } from '../../shared/bots/bot-import'
 import { BOT_OWN_SKILLS_FOLDER } from '../../shared/bots/bot-package'
 import {
   AGENT_TEAM_MANAGER_SKILL,
+  AGENT_TEAM_MANAGER_TEMPLATE_SKILLS,
   composeAgentTeamManagerSkill
 } from '../../shared/agent-team/agent-team-manager-prompt'
+import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { runtimeBotChats } from '../bots/bot-chat-session'
 import { applyBotPackage } from '../bots/bot-package-apply'
@@ -48,7 +50,11 @@ export async function createAgentTeamManagerBot(
       {
         to: `${BOT_OWN_SKILLS_FOLDER}/${AGENT_TEAM_MANAGER_SKILL}/SKILL.md`,
         text: composeAgentTeamManagerSkill(input.cliCommand)
-      }
+      },
+      ...AGENT_TEAM_MANAGER_TEMPLATE_SKILLS.map((skill) => ({
+        to: `${BOT_OWN_SKILLS_FOLDER}/${skill}/SKILL.md`,
+        text: BOT_TEMPLATE_SKILL_TEXT[skill]
+      }))
     ],
     tools: [],
     schedules: [],
@@ -68,7 +74,8 @@ export async function createAgentTeamManagerBot(
   return bot
 }
 
-/** Rewrites the skill of existing Manager bots, so they follow this build's CLI. */
+/** Rewrites the skill of existing Manager bots, so they follow this build's CLI, and adds Orca's template
+ *  skills they lack; a template skill the owner edited stays as it is. */
 export async function refreshAgentTeamManagerSkill(
   runtime: OrcaRuntimeService,
   botIds: readonly string[],
@@ -86,6 +93,14 @@ export async function refreshAgentTeamManagerSkill(
     const path = join(folder, 'SKILL.md')
     if ((await deps.filesystem.readText(path)) !== text) {
       await deps.filesystem.writeText(path, text)
+    }
+    for (const skill of AGENT_TEAM_MANAGER_TEMPLATE_SKILLS) {
+      const skillFolder = join(botHomeFolder(bot, deps.botsRoot()), BOT_OWN_SKILLS_FOLDER, skill)
+      const skillPath = join(skillFolder, 'SKILL.md')
+      if ((await deps.filesystem.readText(skillPath)) === null) {
+        await deps.filesystem.makeDirectory(skillFolder)
+        await deps.filesystem.writeText(skillPath, BOT_TEMPLATE_SKILL_TEXT[skill])
+      }
     }
   }
 }
