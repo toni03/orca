@@ -82,6 +82,13 @@ const {
 } = require('./scripts/runtime-verification/skills-cli/verify-skills-cli-runtime.cjs')
 const { assertNotDarkBuild } = require('./dark-build-switches.cjs')
 const {
+  applyWindowsInstallerArchiveFilter,
+  getWindowsInstallerArtifactName,
+  getWindowsUpdateChannelPublishOptions
+} = require('./windows-package-architecture.cjs')
+
+applyWindowsInstallerArchiveFilter()
+const {
   verifyStaticAppImagePackage
 } = require('./scripts/desktop-distribution/appimage/static-appimage-package-contract.cjs')
 const {
@@ -676,7 +683,11 @@ module.exports = {
     ]
   },
   nsis: {
-    artifactName: `${releaseDistribution.artifactPrefix}-windows-setup.\${ext}`,
+    // Forks swap the upstream `orca-` prefix for their own; arm64 keeps its own installer name.
+    artifactName: getWindowsInstallerArtifactName().replace(
+      /^orca-/,
+      `${releaseDistribution.artifactPrefix}-`
+    ),
     shortcutName: releaseDistribution.displayName ?? '${productName}',
     uninstallDisplayName: releaseDistribution.displayName ?? '${productName}',
     createDesktopShortcut: 'always',
@@ -883,7 +894,8 @@ module.exports = {
     owner: releaseDistribution.owner,
     repo: devChannelRepo ?? releaseDistribution.repo,
     // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
-    releaseType: devChannelRepo ? 'prerelease' : 'draft'
+    releaseType: devChannelRepo ? 'prerelease' : 'draft',
+    ...getWindowsUpdateChannelPublishOptions()
   }
 }
 
