@@ -1,4 +1,4 @@
-# Orca ITG Windows releases
+# Orca ITG releases (Windows and Linux)
 
 Orca ITG is this fork's build of Orca for the ITG team: upstream Orca plus the ITG changes merged into
 the fork's `main`. It installs over the official Orca (same app identity and user data) and then
@@ -13,10 +13,16 @@ as `v1.4.242.0` is not usable.
 ## Cutting a release
 
 1. Bring `main` up to date with upstream and merge the ITG branches into it.
-2. Run **Actions → ITG Windows Release → Run workflow**. The defaults build `main`, take the latest
+2. Run **Actions → ITG Release → Run workflow** (file `itg-release-windows.yml`; the name stays
+   because the sync automation dispatches it by file). The defaults build `main`, take the latest
    upstream stable release as the base, and pick the next free `-itg.<n>`.
-3. The workflow creates a draft, uploads `orca-itg-windows-setup.exe`, its blockmap and `latest.yml`,
-   checks them, and publishes the release as Latest.
+3. The workflow creates a draft, then builds Windows and Linux x64 in parallel into it:
+   - Windows: `orca-itg-windows-setup.exe`, its blockmap and `latest.yml`.
+   - Linux: `orca-itg-linux.AppImage` with `latest-linux.yml` (the AppImage updates itself), plus
+     `orca-ide_<version>_amd64.deb` and `orca-ide-<version>.x86_64.rpm`, installed by hand.
+
+   It checks every file and both manifests, then publishes the release as Latest. If either platform
+   fails, the release stays a draft.
 
 The release notes come from `config/scripts/itg-release-notes.sh`: a link to the upstream release
 notes of the base version, then the ITG changes on `main` that upstream does not have and that came
@@ -63,7 +69,8 @@ person or an on-demand session should do it (Automations → ITG project status 
 run first resets its own worktree to a clean `auto/itg-pr-review` on `fork/main` (reporting what it
 discarded); beyond that it only fetches and never merges, pushes, comments or runs checks.
 
-Download link for the team: `https://github.com/<owner>/<repo>/releases/latest/download/orca-itg-windows-setup.exe`.
+Download links for the team: `https://github.com/<owner>/<repo>/releases/latest/download/orca-itg-windows-setup.exe`
+and `https://github.com/<owner>/<repo>/releases/latest/download/orca-itg-linux.AppImage`.
 
 ## How the build differs from upstream
 
