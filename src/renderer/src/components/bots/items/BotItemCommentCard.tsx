@@ -2,7 +2,7 @@
 // the text as Markdown, its images and its file links. An agent's Needs you question is a comment too:
 // its body and attachments, then its question footer (BotItemQuestionLines). A reply to a question quotes it, and leads back to it.
 // Its text always shows whole, with no Show more: an open ask's context reads muted over the bold question and
-// its reply rows, a Needs you tag by its time. Answered, a one-question ask folds to
+// its reply rows, a Needs you tag by its name. Answered, a one-question ask folds to
 // "Answered <answer>", which opens the whole comment again.
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, CornerDownRight } from 'lucide-react'
@@ -38,7 +38,7 @@ import type { BotItemQuickReplyActions } from './use-bot-item-question-steps'
 function NeedsYouTag(): React.JSX.Element {
   const t = useTranslate()
   return (
-    <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-agent-question/12 px-2 py-px text-2xs font-semibold leading-4 text-agent-question-text">
+    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-agent-question/12 px-2 py-px text-2xs font-semibold leading-4 text-agent-question-text">
       <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-agent-question" />
       {t('bots.items.status.needsYou', 'Needs you')}
     </span>
@@ -156,9 +156,8 @@ export function BotItemCommentCard({
   const jump =
     'rounded-sm outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50'
   return (
-    // Opaque under the surface's tint so the Activity rail never shows through. It bleeds past the
-    // column so the avatar and time sit on the event rows' glyph and time edges.
-    <div className="relative -mx-2 my-1 rounded-[10px] bg-sidebar">
+    // Opaque under the surface's tint so the Activity rail never shows through.
+    <div className="relative my-1.5 rounded-[12px] bg-sidebar">
       <div
         ref={article}
         {...{ [BOT_ITEM_COMMENT_ATTRIBUTE]: event.id }}
@@ -169,13 +168,12 @@ export function BotItemCommentCard({
           time: fullTime ?? ''
         })}
         className={cn(
-          // A hairline (an inset ring, so its size and padding hold) and, in dark, the muted surface: a
-          // tint alone lost the card's edge on the page.
-          'rounded-[10px] bg-foreground/[0.035] px-2 pt-1.5 inset-ring inset-ring-border outline-none focus:ring-2 focus:ring-ring/50 dark:bg-muted',
+          // In dark, the muted surface: a tint alone lost the card's edge on the page.
+          'rounded-[12px] bg-foreground/[0.035] p-5 outline-none focus:ring-2 focus:ring-ring/50 dark:bg-muted',
+          // A hairline (an inset ring, so its size and padding hold); an answered card goes without.
+          !done && 'inset-ring inset-ring-border',
           // Shown from "Replying to": a full ring and tint, easing out as it ends.
-          'data-[flash=on]:bg-foreground/8 data-[flash=on]:ring-2 data-[flash=on]:ring-ring data-[flash=fading]:transition-[box-shadow,background-color] data-[flash=fading]:duration-600 dark:data-[flash=on]:bg-foreground/8',
-          // A question's rows end the card: more room under them.
-          shape.decisions.length > 0 && !folded ? (rows ? 'pb-2' : 'pb-4') : 'pb-2'
+          'data-[flash=on]:bg-foreground/8 data-[flash=on]:ring-2 data-[flash=on]:ring-ring data-[flash=fading]:transition-[box-shadow,background-color] data-[flash=fading]:duration-600 dark:data-[flash=on]:bg-foreground/8'
         )}
       >
         <div className="mb-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
