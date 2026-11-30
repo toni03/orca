@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
 import { TeamSidebarButton } from '../../agent-team/TeamSidebarButton'
-import { SidebarTaskNavButton } from './SidebarTaskNavButton'
 import { HideSidebarMenu, SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
 import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
@@ -51,6 +50,13 @@ export function shouldShowAgentDashboardButton(
 
 const AgentDashboardSidebarEntry = lazyWithRetry(
   () => import('../../dashboard/sidebar/AgentDashboardSidebarEntry')
+)
+const LazySidebarTaskNavButton = lazyWithRetry(
+  () =>
+    import('./SidebarTaskNavButton').then((module) => ({
+      default: module.SidebarTaskNavButton
+    })),
+  { reloadKey: 'sidebar-task-nav-button' }
 )
 
 const SidebarNav = React.memo(function SidebarNav() {
@@ -132,7 +138,11 @@ const SidebarNav = React.memo(function SidebarNav() {
         </span>
       </button>
       <SetupGuideSidebarEntry />
-      {appRailVisible ? null : <SidebarTaskNavButton />}
+      {appRailVisible ? null : (
+        <React.Suspense fallback={null}>
+          <LazySidebarTaskNavButton />
+        </React.Suspense>
+      )}
       <TeamSidebarButton visible={showTeamButton} />
       {showArtifactsButton && !appRailVisible ? (
         <ContextMenu>
