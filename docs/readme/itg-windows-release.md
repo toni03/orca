@@ -18,7 +18,7 @@ as `v1.4.242.0` is not usable.
    upstream stable release as the base, and pick the next free `-itg.<n>`.
 3. The workflow creates a draft, then builds Windows and Linux x64 in parallel into it:
    - Windows: `orca-itg-windows-setup.exe`, its blockmap and `latest.yml`.
-   - Linux: `orca-itg-linux.AppImage` with `latest-linux.yml` (the AppImage updates itself), plus
+   - Linux: `orca-linux.AppImage` with `latest-linux.yml` (the AppImage updates itself), plus
      `orca-ide_<version>_amd64.deb` and `orca-ide-<version>.x86_64.rpm`, installed by hand.
 
    It checks every file and both manifests, then publishes the release as Latest. If either platform
@@ -70,7 +70,7 @@ run first resets its own worktree to a clean `auto/itg-pr-review` on `fork/main`
 discarded); beyond that it only fetches and never merges, pushes, comments or runs checks.
 
 Download links for the team: `https://github.com/<owner>/<repo>/releases/latest/download/orca-itg-windows-setup.exe`
-and `https://github.com/<owner>/<repo>/releases/latest/download/orca-itg-linux.AppImage`.
+and `https://github.com/<owner>/<repo>/releases/latest/download/orca-linux.AppImage`.
 
 ## How the build differs from upstream
 
