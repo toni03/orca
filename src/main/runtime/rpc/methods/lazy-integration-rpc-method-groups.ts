@@ -72,6 +72,18 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ])
     return [...AUTOMATION_METHODS, ...AUTOMATIC_WORK_METHODS]
   }),
+  prefixRpcMethodGroup(['team.'], async () => {
+    const [
+      { AGENT_TEAM_METHODS },
+      { AGENT_TEAM_CONFIG_METHODS },
+      { AGENT_TEAM_STRUCTURE_METHODS }
+    ] = await Promise.all([
+      import('./agent-team/agent-team'),
+      import('./agent-team/agent-team-config'),
+      import('./agent-team/agent-team-structure')
+    ])
+    return [...AGENT_TEAM_METHODS, ...AGENT_TEAM_CONFIG_METHODS, ...AGENT_TEAM_STRUCTURE_METHODS]
+  }),
   prefixRpcMethodGroup(
     ['artifacts.'],
     async () => (await import('./artifacts/artifacts')).ARTIFACT_METHODS
