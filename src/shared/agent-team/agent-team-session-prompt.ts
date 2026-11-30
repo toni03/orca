@@ -230,6 +230,45 @@ function orcaSkillsSection(skills: { name: string; text: string }[]): string {
   ].join('\n')
 }
 
+export type AgentTeamFollowUpPromptInput = {
+  stepType: AgentTeamStepType
+  issue: AgentTeamIssue
+  assignment: Pick<AgentTeamAssignment, 'id'>
+  /** Build: what the last review asked for. */
+  previousFindings: string | null
+  /** Check: the HEAD this seat's last review saw. */
+  reviewedHead: string | null
+  cliCommand?: string | null
+  delivery?: AgentTeamDelivery
+}
+
+function followUpTask(input: AgentTeamFollowUpPromptInput): string {
+  if (input.stepType === 'build') {
+    return input.previousFindings
+      ? `The review asked for changes. Fix them on this same branch:\n${input.previousFindings}`
+      : "Continue on this same branch with the user's answer or requested changes, at the end of the issue below."
+  }
+  const head = input.reviewedHead
+  const since = head
+    ? `since the commit you reviewed last (${head}): see \`git log --oneline ${head}..HEAD\` and \`git diff ${head}..HEAD\``
+    : 'since your last review: look at the commits it added'
+  return [
+    `The Build step changed the branch ${since}.`,
+    'Check that the findings of your last review are fixed, then review the new changes as carefully as the first time: a fix can break what passed before.'
+  ].join('\n')
+}
+
+/** A later round for a seat whose session already holds its role, the spec and its earlier rounds. */
+export function composeAgentTeamFollowUpPrompt(input: AgentTeamFollowUpPromptInput): string {
+  return [
+    `# Round ${input.issue.round}`,
+    'This issue is back with you. Your earlier report command no longer counts: report this round with the commands below.',
+    agentTeamContract(input.stepType, input.assignment.id, input.cliCommand, input.delivery),
+    followUpTask(input),
+    issueBlock(input.issue, null)
+  ].join('\n\n')
+}
+
 /** Layers add up in order: Orca contract, role, project spec, seat, issue. */
 export function composeAgentTeamSessionPrompt(input: AgentTeamSessionPromptInput): string {
   const sections = [

@@ -15,6 +15,10 @@ import { readActingSessionRecord } from '../runtime/rpc/orchestration/callers/or
 import { startWorker } from '../runtime/rpc/methods/orchestration/worker/worker-start-method'
 import { stopWorkerAndHelpers } from '../runtime/rpc/methods/orchestration/worker/worker-stop'
 import { inspectWorkerTerminal } from '../runtime/rpc/methods/orchestration/worker/observation/worker-observation'
+import {
+  planWorkerFollowUp,
+  startWorkerFollowUp
+} from '../runtime/rpc/methods/orchestration/messaging/worker-follow-up'
 
 const WORKER_HANDLE_PREFIX = 'worker:'
 const SETTLED = new Set(['completed', 'failed', 'circuit_broken'])
@@ -112,11 +116,54 @@ export async function startWorkerSeat(
   }
 }
 
+/**
+ * A later round in the worker's own conversation: Orca's follow-up reopens a worker that finished
+ * in its saved conversation, and mails one still running. An agent that keeps no conversation
+ * starts fresh and gets `fullPrompt` as well; null when the worker cannot take a follow-up.
+ */
+export async function continueWorkerSeat(
+  runtime: OrcaRuntimeService,
+  manager: Bot,
+  args: { dispatchId: string; prompt: string; fullPrompt: string; title: string }
+): Promise<{ dispatchId: string; continued: boolean } | null> {
+  const db = runtime.getOrchestrationDb()
+  const plan = planWorkerFollowUp(db, args.dispatchId, 'dispatch')
+  if (!plan) {
+    return null
+  }
+  if (plan.kind === 'steer') {
+    sendToWorkerSeat(runtime, plan.dispatchId, args.prompt, args.title)
+    return { dispatchId: plan.dispatchId, continued: true }
+  }
+  const caller = await managerCaller(runtime, manager)
+  const outcome = await startWorkerFollowUp({
+    ctx: { runtime, orchestrationCaller: caller },
+    db,
+    plan,
+    from: caller.address,
+    message: { subject: args.title, body: args.prompt }
+  })
+  if (outcome.kind === 'steer') {
+    sendToWorkerSeat(runtime, outcome.dispatchId, args.prompt, args.title)
+    return { dispatchId: outcome.dispatchId, continued: true }
+  }
+  const receipt = outcome.receipt as WorkerStartReceipt & { delivery?: string }
+  if (!receipt.dispatchId || receipt.state === 'failed') {
+    return null
+  }
+  if (receipt.delivery === 'started_fresh') {
+    sendToWorkerSeat(runtime, receipt.dispatchId, args.fullPrompt, 'Your full task')
+    return { dispatchId: receipt.dispatchId, continued: false }
+  }
+  return { dispatchId: receipt.dispatchId, continued: true }
+}
+
 /** Mails text to a worker seat as its coordinator, which wakes an idle chat. */
 export function sendToWorkerSeat(
   runtime: OrcaRuntimeService,
   dispatchId: string,
-  text: string
+  text: string,
+  subject = 'Answer from the user'
 ): void {
   const db = runtime.getOrchestrationDb()
   const dispatch = db.getDispatchContextById(dispatchId)
@@ -130,7 +177,7 @@ export function sendToWorkerSeat(
     from,
     to: dispatch.assignee_handle,
     type: 'status',
-    subject: 'Answer from the user',
+    subject,
     body: text,
     runId: dispatch.run_id
   })

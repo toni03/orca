@@ -117,6 +117,14 @@ export function waitReasonLabel(reason: AgentTeamWaitReason, state: AgentTeamSta
     }
     case 'no-free-seat':
       return translate('auto.components.agentTeam.labels.waitSeat', 'Waiting · no free seat')
+    case 'seat-busy':
+      return translate(
+        'auto.components.agentTeam.labels.waitSameSeat',
+        'Waiting for {{seat}} · it took this step before and keeps its session',
+        {
+          seat: state.seats.find((candidate) => candidate.id === reason.seatId)?.name ?? '?'
+        }
+      )
     case 'plan-limit':
       return translate(
         'auto.components.agentTeam.labels.waitPlanLimit',

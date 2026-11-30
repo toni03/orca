@@ -21,6 +21,10 @@ export function describeWaitReason(reason: AgentTeamWaitReason, state: AgentTeam
     }
     case 'no-free-seat':
       return 'no free seat'
+    case 'seat-busy': {
+      const seat = state.seats.find((candidate) => candidate.id === reason.seatId)?.name ?? '?'
+      return `waiting for ${seat}, which took this step before and keeps its session`
+    }
     case 'seats-paused':
       return 'every seat of this step is paused'
     case 'plan-limit':

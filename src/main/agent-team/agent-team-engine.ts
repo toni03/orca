@@ -18,6 +18,8 @@ import type {
 import { launchAgentTeamStep } from './agent-team-step-launch'
 import {
   closeAgentTeamSession,
+  closeFinishedAgentTeamSessions,
+  endAgentTeamStepSession,
   removeFinishedAgentTeamWorktree,
   type AgentTeamLauncher
 } from './agent-team-launcher'
@@ -100,7 +102,7 @@ export class AgentTeamEngine {
         role,
         assignment
       })
-      this.recordLaunch(issue.id, assignment.id, launched.terminalHandle, launched.issuePatch)
+      this.recordLaunch(issue.id, assignment.id, launched)
     } catch (error) {
       this.stopAssignment(
         assignment.id,
@@ -113,22 +115,15 @@ export class AgentTeamEngine {
   private recordLaunch(
     issueId: string,
     assignmentId: string,
-    terminalHandle: string,
-    issuePatch: Partial<AgentTeamIssue>
+    launched: Awaited<ReturnType<typeof launchAgentTeamStep>>
   ): void {
-    this.store.update((current) => {
-      const issue = current.issues.find((candidate) => candidate.id === issueId)
-      if (!issue) {
-        return current
-      }
-      return replaceAgentTeamIssue(current, {
-        ...issue,
-        ...issuePatch,
-        assignments: issue.assignments.map((assignment) =>
-          assignment.id === assignmentId ? { ...assignment, terminalHandle } : assignment
-        )
-      })
-    })
+    const { terminalHandle } = launched
+    this.patchAssignment(
+      issueId,
+      assignmentId,
+      { terminalHandle, ...(launched.continued ? { continued: true as const } : {}) },
+      launched.issuePatch
+    )
     this.launcher.watchExit(
       terminalHandle,
       () =>
@@ -190,10 +185,46 @@ export class AgentTeamEngine {
       now: this.now()
     })
     this.store.update((current) => replaceAgentTeamIssue(current, next))
-    // The step is over: its record lives in the issue history and the tracker, not an open tab.
-    closeAgentTeamSession(this.launcher, found.assignment)
+    // A worker seat keeps its session for the issue's next round; a terminal seat closes.
+    endAgentTeamStepSession(this.launcher, found.assignment)
+    if (next.worktreeId) {
+      void this.recordReportedHead(next.id, assignmentId, next.worktreeId)
+    }
     void this.tick()
     return next
+  }
+
+  /** What the step saw, so the seat's next review of this issue can diff from it. */
+  private async recordReportedHead(
+    issueId: string,
+    assignmentId: string,
+    worktreeId: string
+  ): Promise<void> {
+    const head = await this.launcher.worktreeHead(worktreeId).catch(() => null)
+    if (head) {
+      this.patchAssignment(issueId, assignmentId, { reportedHead: head })
+    }
+  }
+
+  private patchAssignment(
+    issueId: string,
+    assignmentId: string,
+    patch: Partial<AgentTeamAssignment>,
+    issuePatch: Partial<AgentTeamIssue> = {}
+  ): void {
+    this.store.update((current) => {
+      const issue = current.issues.find((candidate) => candidate.id === issueId)
+      if (!issue) {
+        return current
+      }
+      return replaceAgentTeamIssue(current, {
+        ...issue,
+        ...issuePatch,
+        assignments: issue.assignments.map((assignment) =>
+          assignment.id === assignmentId ? { ...assignment, ...patch } : assignment
+        )
+      })
+    })
   }
 
   /** The session waits for input, finished its turn without reporting, or exited. */
@@ -284,6 +315,7 @@ export class AgentTeamEngine {
     if (decision.kind !== 'resume' && waiting) {
       closeAgentTeamSession(this.launcher, waiting)
     }
+    closeFinishedAgentTeamSessions(this.launcher, next)
     removeFinishedAgentTeamWorktree(this.launcher, next)
     void this.tick()
     return next

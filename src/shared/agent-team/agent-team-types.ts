@@ -158,6 +158,10 @@ export type AgentTeamAssignment = {
   stopReason?: 'exited' | 'needs-input' | 'errored' | 'launch-failed' | 'cancelled'
   stopDetail?: string
   usage?: AgentTeamAssignmentUsage
+  /** The seat's own session from its previous turn on this step took this one, instead of a new session. */
+  continued?: true
+  /** The worktree's HEAD when the step reported, so the seat's next review can diff from it. */
+  reportedHead?: string
 }
 
 export type AgentTeamBotItemLink = {

@@ -237,4 +237,48 @@ describe('agent team scheduler', () => {
     })
     expect(planAgentTeamAssignments(state([reworked])).assignments[0].seatId).toBe('d2')
   })
+
+  it('keeps a reworked issue waiting for its developer while that seat is busy', () => {
+    const reworked = issue('i1', {
+      status: 'working',
+      round: 2,
+      assignments: [
+        {
+          id: 'x',
+          seatId: 'd2',
+          stepId: 'build',
+          round: 1,
+          roleVersion: 1,
+          startedAt: 0,
+          endedAt: 1
+        }
+      ]
+    })
+    const plan = planAgentTeamAssignments(
+      state([reworked, started('i2', 'd2', { repoId: 'repo-b' })])
+    )
+    expect(plan.assignments).toEqual([])
+    expect(plan.waiting.i1).toEqual({ kind: 'seat-busy', stepId: 'build', seatId: 'd2' })
+  })
+
+  it('gives a reworked issue to another seat once its developer is paused', () => {
+    const reworked = issue('i1', {
+      status: 'working',
+      round: 2,
+      assignments: [
+        {
+          id: 'x',
+          seatId: 'd2',
+          stepId: 'build',
+          round: 1,
+          roleVersion: 1,
+          startedAt: 0,
+          endedAt: 1
+        }
+      ]
+    })
+    const paused = state([reworked])
+    paused.seats = paused.seats.map((seat) => (seat.id === 'd2' ? { ...seat, paused: true } : seat))
+    expect(planAgentTeamAssignments(paused).assignments[0].seatId).toBe('d1')
+  })
 })

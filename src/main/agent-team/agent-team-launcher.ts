@@ -1,5 +1,9 @@
 import { previousRoundFindings } from '../../shared/agent-team/agent-team-pipeline'
-import { composeAgentTeamSessionPrompt } from '../../shared/agent-team/agent-team-session-prompt'
+import {
+  composeAgentTeamFollowUpPrompt,
+  composeAgentTeamSessionPrompt,
+  type AgentTeamDelivery
+} from '../../shared/agent-team/agent-team-session-prompt'
 import type {
   AgentTeamAssignment,
   AgentTeamIssue,
@@ -57,6 +61,23 @@ export type AgentTeamLauncher = {
   sendToSession(terminalHandle: string, text: string): Promise<void>
   /** Closes a session whose step is over; its transcript stays with the agent CLI. */
   closeSession(terminalHandle: string): Promise<void>
+  /** The step reported: a worker seat's session is kept for its next round; a terminal closes. */
+  endStepSession(terminalHandle: string): Promise<void>
+  /** Ends a session kept for a later round, once its issue is done or discarded. */
+  closeKeptSession(terminalHandle: string): Promise<void>
+  /**
+   * A later round in the session the seat used last time on this step. `continued` is false when
+   * the agent kept no conversation and got `fullPrompt` in a new one; null when it cannot continue.
+   */
+  continueSession(args: {
+    teamId: string
+    terminalHandle: string
+    prompt: string
+    fullPrompt: string
+    title: string
+  }): Promise<{ terminalHandle: string; continued: boolean } | null>
+  /** The worktree's HEAD commit, or null when it cannot be read. */
+  worktreeHead(worktreeId: string): Promise<string | null>
   /** The open or latest merge or pull request of a branch, from the project host. */
   findMergeRequest(
     repoId: string,
@@ -87,22 +108,58 @@ export async function agentTeamStepPrompt(
       const text = launcher.orcaSkillText(name)
       return text ? [{ name, text }] : []
     }),
-    delivery: {
-      folder: launcher.isFolderProject(issue.repoId),
-      baseBranch: project?.baseBranch?.trim() || null,
-      ...(issue.mergeRequest ? { mergeRequestUrl: issue.mergeRequest.url } : {}),
-      ...(issue.mergeRequests ? { mergeRequestUrls: issue.mergeRequests.map((mr) => mr.url) } : {}),
-      ...(issue.tracker ? { tracker: issue.tracker } : {}),
-      ...(issue.linkedWorktrees?.length
-        ? {
-            linked: issue.linkedWorktrees.map((linked) => ({
-              name: launcher.repoName(linked.repoId),
-              path: linked.path
-            }))
-          }
-        : {})
-    }
+    delivery: agentTeamDelivery(launcher, issue, project)
   })
+}
+
+/** A later round for the seat's own session: the contract for this assignment and what changed. */
+export function agentTeamFollowUpPrompt(
+  launcher: AgentTeamLauncher,
+  args: {
+    role: AgentTeamRole
+    issue: AgentTeamIssue
+    assignment: AgentTeamAssignment
+    project: AgentTeamProject | undefined
+    /** The seat's previous turn on this step. */
+    previous: AgentTeamAssignment
+  }
+): string {
+  const { role, issue, project } = args
+  return composeAgentTeamFollowUpPrompt({
+    stepType: role.stepType,
+    issue,
+    assignment: args.assignment,
+    // In the same round the seat was blocked and the user answered: no review is behind it.
+    previousFindings:
+      role.stepType === 'build' && args.previous.round < issue.round
+        ? previousRoundFindings(issue)
+        : null,
+    reviewedHead: role.stepType === 'check' ? (args.previous.reportedHead ?? null) : null,
+    cliCommand: launcher.cliCommand(),
+    delivery: agentTeamDelivery(launcher, issue, project)
+  })
+}
+
+function agentTeamDelivery(
+  launcher: AgentTeamLauncher,
+  issue: AgentTeamIssue,
+  project: AgentTeamProject | undefined
+): AgentTeamDelivery {
+  return {
+    folder: launcher.isFolderProject(issue.repoId),
+    baseBranch: project?.baseBranch?.trim() || null,
+    ...(issue.mergeRequest ? { mergeRequestUrl: issue.mergeRequest.url } : {}),
+    ...(issue.mergeRequests ? { mergeRequestUrls: issue.mergeRequests.map((mr) => mr.url) } : {}),
+    ...(issue.tracker ? { tracker: issue.tracker } : {}),
+    ...(issue.linkedWorktrees?.length
+      ? {
+          linked: issue.linkedWorktrees.map((linked) => ({
+            name: launcher.repoName(linked.repoId),
+            path: linked.path
+          }))
+        }
+      : {})
+  }
 }
 
 export function agentTeamWorktreeName(issue: AgentTeamIssue): string {
@@ -122,6 +179,30 @@ export function closeAgentTeamSession(
 ): void {
   if (assignment.terminalHandle) {
     void launcher.closeSession(assignment.terminalHandle).catch(() => undefined)
+  }
+}
+
+/** The step reported: a worker seat keeps its session for the next round, a terminal closes. */
+export function endAgentTeamStepSession(
+  launcher: AgentTeamLauncher,
+  assignment: AgentTeamAssignment
+): void {
+  if (assignment.terminalHandle) {
+    void launcher.endStepSession(assignment.terminalHandle).catch(() => undefined)
+  }
+}
+
+/** A done or discarded issue has no next round: end the sessions its seats kept. */
+export function closeFinishedAgentTeamSessions(
+  launcher: AgentTeamLauncher,
+  issue: AgentTeamIssue
+): void {
+  if (issue.status !== 'done' && issue.status !== 'discarded') {
+    return
+  }
+  const handles = new Set(issue.assignments.flatMap((a) => a.terminalHandle ?? []))
+  for (const handle of handles) {
+    void launcher.closeKeptSession(handle).catch(() => undefined)
   }
 }
 

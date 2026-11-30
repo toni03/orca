@@ -25,6 +25,25 @@ export function assignmentResultLabel(assignment: AgentTeamAssignment): string {
     : '—'
 }
 
+/** Marks a turn that continued the seat's session from its previous round. */
+export function ContinuedSessionNote({
+  assignment
+}: {
+  assignment: AgentTeamAssignment
+}): React.JSX.Element | null {
+  if (!assignment.continued) {
+    return null
+  }
+  return (
+    <span className="block text-2xs text-muted-foreground">
+      {translate(
+        'auto.components.agentTeam.TeamIssueSheet.sameSession',
+        'Same session as its previous round'
+      )}
+    </span>
+  )
+}
+
 export function AssignmentTokens({
   assignment
 }: {
