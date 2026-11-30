@@ -14,7 +14,11 @@ import type {
   AgentTeamState
 } from '../../../../shared/agent-team/agent-team-types'
 import { formatDuration, issueKey } from './team-labels'
-import { AssignmentTokens, assignmentResultLabel } from './TeamAssignmentResult'
+import {
+  AssignmentTokens,
+  assignmentResultLabel,
+  ContinuedSessionNote
+} from './TeamAssignmentResult'
 import { revealSession, useSessionStatus } from './team-session-pane'
 
 const SEVERITIES: AgentTeamFinding['severity'][] = ['blocker', 'major', 'minor', 'info']
@@ -154,7 +158,10 @@ function SessionRow({
       <td className="whitespace-nowrap px-3 py-2">
         {stepName(state, issue, assignment.stepId)} · {assignment.round}
       </td>
-      <td className="whitespace-nowrap px-3 py-2">{seat?.name ?? '—'}</td>
+      <td className="whitespace-nowrap px-3 py-2">
+        {seat?.name ?? '—'}
+        <ContinuedSessionNote assignment={assignment} />
+      </td>
       <td className="px-3 py-2">
         <span className="font-medium">{assignmentResultLabel(assignment)}</span>
         {detail ? (

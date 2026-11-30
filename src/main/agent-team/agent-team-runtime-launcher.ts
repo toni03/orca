@@ -1,17 +1,19 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AgentTeamProject, AgentTeamSeat } from '../../shared/agent-team/agent-team-types'
-import type { AgentLaunchPreferences } from '../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
+import type { AgentTeamProject } from '../../shared/agent-team/agent-team-types'
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { effectiveProjectSpecStorage } from '../../shared/agent-team/agent-team-spec-storage'
-import { quoteStartupArg } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { resolveAgentTeamCliCommand } from './agent-team-cli-command'
+import {
+  extraDirArgs,
+  seatLaunchPreferences as launchPreferences
+} from './agent-team-seat-launch-args'
 import type { AgentTeamLauncher } from './agent-team-launcher'
 import { BOT_TEMPLATE_SKILLS, type BotTemplateSkill } from '../../shared/bots/bot-templates'
 import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
 import type { Bot } from '../../shared/bot-types'
+import { keptSessionMethods } from './agent-team-kept-sessions'
 import {
   liveWorkerSeats,
   sendToWorkerSeat,
@@ -27,23 +29,6 @@ const CLOSE_AFTER_REPORT_MS = 5_000
 
 /** Repository-stored specs live at this path in the project's main checkout. */
 export const AGENT_TEAM_PROJECT_SPEC_PATH = join('.orca', 'agent-team.md')
-
-function launchPreferences(seat: AgentTeamSeat): AgentLaunchPreferences | undefined {
-  return seat.model || seat.effort
-    ? {
-        ...(seat.model ? { model: seat.model } : {}),
-        ...(seat.effort ? { effort: seat.effort } : {})
-      }
-    : undefined
-}
-
-/** Claude edits outside its cwd only for added dirs; other agents get the linked paths in the prompt. */
-function extraDirArgs(agent: TuiAgent, dirs: readonly string[] | undefined): string | undefined {
-  if (agent !== 'claude' || !dirs?.length) {
-    return undefined
-  }
-  return dirs.map((dir) => `--add-dir ${quoteStartupArg(dir, 'posix')}`).join(' ')
-}
 
 export async function readRepositoryProjectSpec(repoPath: string): Promise<string | null> {
   try {
@@ -74,6 +59,14 @@ export function createAgentTeamRuntimeLauncher(
   const workerManager = (teamId: string, extraDirs: string[] | undefined): Bot | null => {
     const manager = extraDirs?.length || !runtime.bots.enabled() ? null : managerFor(teamId)
     return manager?.chatSessionId ? manager : null
+  }
+  const closeSession = async (terminalHandle: string): Promise<void> => {
+    const dispatchId = workerSeatDispatch(terminalHandle)
+    if (dispatchId) {
+      workers.forget(dispatchId)
+    }
+    await new Promise((resolve) => setTimeout(resolve, CLOSE_AFTER_REPORT_MS))
+    await (dispatchId ? stopWorkerSeat(runtime, dispatchId) : runtime.closeTerminal(terminalHandle))
   }
 
   return {
@@ -265,15 +258,11 @@ export function createAgentTeamRuntimeLauncher(
         inputKind: 'driving'
       })
     },
-    async closeSession(terminalHandle) {
-      const dispatchId = workerSeatDispatch(terminalHandle)
-      if (dispatchId) {
-        workers.forget(dispatchId)
-      }
-      await new Promise((resolve) => setTimeout(resolve, CLOSE_AFTER_REPORT_MS))
-      await (dispatchId
-        ? stopWorkerSeat(runtime, dispatchId)
-        : runtime.closeTerminal(terminalHandle))
+    closeSession,
+    ...keptSessionMethods({ runtime, workers, workerManager, closeSession }),
+    async worktreeHead(worktreeId) {
+      const worktree = await runtime.showManagedWorktree(`id:${worktreeId}`).catch(() => null)
+      return worktree?.head || null
     },
     async findMergeRequest(repoId, branch) {
       const reply = await runtime.getHostedReviewForBranch({

@@ -15,6 +15,8 @@ export type AgentTeamWaitReason =
   /** `team` when only the issue's own team is held; dependencies always cross teams. */
   | { kind: 'project-locked'; byIssueId: string; byTeamId: string; scope: 'team' | 'project' }
   | { kind: 'no-free-seat'; stepId: string }
+  /** The seat that took this step in an earlier round is busy; its session keeps that context. */
+  | { kind: 'seat-busy'; stepId: string; seatId: string }
   | { kind: 'seats-paused'; stepId: string }
   | { kind: 'plan-limit'; stepId: string }
   | { kind: 'no-seat'; stepId: string }
@@ -64,18 +66,23 @@ function projectLock(
   return undefined
 }
 
-function preferredSeat(issue: AgentTeamIssue, stepId: string, free: readonly AgentTeamSeat[]) {
-  for (let index = issue.assignments.length - 1; index >= 0; index -= 1) {
-    const previous = issue.assignments[index]
-    if (previous.stepId === stepId) {
-      const same = free.find((seat) => seat.id === previous.seatId)
-      if (same) {
-        return same
-      }
-      break
-    }
+/**
+ * The seat that took this step before keeps the issue, so its session carries the earlier rounds:
+ * the issue waits while that seat is busy. Another seat takes it only when that one is paused,
+ * retired, out of plan or no longer in the step.
+ */
+function pickSeat(
+  issue: AgentTeamIssue,
+  stepId: string,
+  active: readonly AgentTeamSeat[],
+  busySeatIds: ReadonlySet<string>
+): AgentTeamSeat | AgentTeamWaitReason {
+  const previous = issue.assignments.findLast((assignment) => assignment.stepId === stepId)
+  const same = previous && active.find((seat) => seat.id === previous.seatId)
+  if (same) {
+    return busySeatIds.has(same.id) ? { kind: 'seat-busy', stepId, seatId: same.id } : same
   }
-  return free[0]
+  return active.find((seat) => !busySeatIds.has(seat.id)) ?? { kind: 'no-free-seat', stepId }
 }
 
 /** Which free seat takes which issue next, plus why every other runnable issue waits. */
@@ -145,13 +152,9 @@ export function planAgentTeamAssignments(
       waiting[issue.id] = { kind: 'plan-limit', stepId: step.id }
       continue
     }
-    const seat = preferredSeat(
-      issue,
-      step.id,
-      activeSeats.filter((candidate) => !busySeatIds.has(candidate.id))
-    )
-    if (!seat) {
-      waiting[issue.id] = { kind: 'no-free-seat', stepId: step.id }
+    const seat = pickSeat(issue, step.id, activeSeats, busySeatIds)
+    if ('kind' in seat) {
+      waiting[issue.id] = seat
       continue
     }
     busySeatIds.add(seat.id)
