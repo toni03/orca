@@ -884,8 +884,7 @@ module.exports = {
     category: 'Development;IDE'
   },
   appImage: {
-    // Forks swap the upstream `orca-` prefix for their own, as the Windows installer does.
-    artifactName: `${releaseDistribution.artifactPrefix}-${isLinuxArm64Release ? 'linux-arm64' : 'linux'}.\${ext}`
+    artifactName: isLinuxArm64Release ? 'orca-linux-arm64.${ext}' : 'orca-linux.${ext}'
   },
   deb: {
     packageName: 'orca-ide',

@@ -288,7 +288,7 @@ jobs:
           echo "Assets on $TAG:"
           echo "$assets"
           for required in latest.yml orca-itg-windows-setup.exe orca-itg-windows-setup.exe.blockmap \
-            latest-linux.yml orca-itg-linux.AppImage; do
+            latest-linux.yml orca-linux.AppImage; do
             if ! grep -qx "$required" <<<"$assets"; then
               echo "::error::$TAG is missing $required."
               exit 1
