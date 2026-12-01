@@ -28,7 +28,8 @@ The release notes come from `config/scripts/itg-release-notes.sh`: a link to the
 notes of the base version, then the ITG changes on `main` that upstream does not have and that came
 after the previous ITG release (the first release lists them all; a release with none is just the
 upstream upgrade). Feature branches are listed by their upstream PR; ITG-only branches by their
-commit subjects, leaving out `ci`, `build` and `chore` commits.
+commit subjects, leaving out `ci`, `build` and `chore` commits. The full list of what Orca ITG has
+over Orca, with the state of each upstream PR, is in [itg-changes.md](./itg-changes.md).
 
 ### Daily upstream sync
 
