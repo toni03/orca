@@ -171,7 +171,7 @@ export function agentTeamContract(
   ]
   if (stepType === 'build') {
     lines.push(
-      '- When your question is a choice (allow a dependency, pick an approach), add each choice with --option so the user can answer with one click.'
+      '- When your question is a choice (allow a dependency, pick an approach), add each choice with --option so the user can answer with one click. Options are answers to you: do not offer to park, hold or wait, Orca already lets the user hold the issue.'
     )
   }
   if (stepType === 'check') {

@@ -7,9 +7,10 @@ import { managerBotIdFor } from '../../shared/agent-team/agent-team-manager-bots
 import {
   needsYouAsk,
   needsYouItemTitle,
-  needsYouReplyDecision
+  needsYouReplyDecision,
+  type AgentTeamNeedsYouReply
 } from '../../shared/agent-team/agent-team-needs-you-ask'
-import type { AgentTeamUserDecision } from '../../shared/agent-team/agent-team-pipeline'
+import type { AgentTeamCommand } from '../../shared/agent-team/agent-team-commands'
 import type {
   AgentTeamBotItemLink,
   AgentTeamIssue,
@@ -26,7 +27,7 @@ const EVENTS_PAGE = 50
 type ItemsDeps = {
   store: Pick<AgentTeamStore, 'get' | 'update' | 'subscribe'>
   runtime: OrcaRuntimeService
-  decide: (issueId: string, decision: AgentTeamUserDecision) => void
+  execute: (command: AgentTeamCommand) => void
 }
 
 function itemStatusFor(status: AgentTeamIssueStatus): BotItemStatus {
@@ -145,7 +146,9 @@ export class AgentTeamNeedsYouItems {
           title: needsYouItemTitle(issue),
           description: issue.body.slice(0, 20_000),
           status: 'working',
-          links: issue.mergeRequest ? [{ kind: 'url', ref: issue.mergeRequest.url }] : []
+          links: [issue.tracker?.url, issue.mergeRequest?.url]
+            .filter((url): url is string => Boolean(url))
+            .map((ref) => ({ kind: 'url' as const, ref }))
         },
         actor
       )
@@ -174,7 +177,7 @@ export class AgentTeamNeedsYouItems {
     if (events.length === 0) {
       return
     }
-    let decision: AgentTeamUserDecision | null = null
+    let decision: AgentTeamNeedsYouReply | null = null
     for (const event of events) {
       if (event.actor.kind !== 'owner') {
         continue
@@ -189,8 +192,10 @@ export class AgentTeamNeedsYouItems {
       }
     }
     this.record(issue.id, { ...link, seenEventId: events.at(-1)!.id })
-    if (decision) {
-      this.deps.decide(issue.id, decision)
+    if (decision?.kind === 'hold') {
+      this.deps.execute({ kind: 'issue.hold', issueIds: [issue.id] })
+    } else if (decision) {
+      this.deps.execute({ kind: 'issue.decide', issueId: issue.id, decision })
     }
   }
 

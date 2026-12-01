@@ -1,6 +1,6 @@
 // The team's background work beside the engine tick: usage, tracker moves, Needs you items, Manager
 // bots, plan limits and phone alerts. Each returns its own stop.
-import type { AgentTeamUserDecision } from '../../shared/agent-team/agent-team-pipeline'
+import type { AgentTeamCommand } from '../../shared/agent-team/agent-team-commands'
 import { getRepoRoutingConnectionId } from '../../shared/execution-host/execution-host'
 import type { Store } from '../persistence/loading-store/store'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
@@ -24,7 +24,7 @@ export function startAgentTeamBackground(deps: {
   usage: AgentTeamUsageSources
   planLimits: RateLimitService | null
   trackerSync: AgentTeamTrackerSync
-  decide: (issueId: string, decision: AgentTeamUserDecision) => void
+  execute: (command: AgentTeamCommand) => void
   tick: () => void
 }): (() => void)[] {
   const { store, runtime, repos } = deps
@@ -41,7 +41,7 @@ export function startAgentTeamBackground(deps: {
       deps.usage
     ),
     deps.trackerSync.start(),
-    new AgentTeamNeedsYouItems({ store, runtime, decide: deps.decide }).start(),
+    new AgentTeamNeedsYouItems({ store, runtime, execute: deps.execute }).start(),
     watchAgentTeamPlanLimits(deps.planLimits, store, deps.tick),
     startAgentTeamMobileAlerts({
       getState: () => store.get(),

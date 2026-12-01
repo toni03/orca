@@ -47,4 +47,11 @@ describe('agent team Needs you items', () => {
       note: 'Keep v1'
     })
   })
+
+  it('holds the issue from its Hold reply instead of answering the seat with it', () => {
+    const issue = waiting('question', ['Use v2', 'Hold'])
+    const ask = needsYouAsk(issue, 'Build')!
+    expect(ask.questions[0].options.map((option) => option.label)).toEqual(['Use v2', 'Hold'])
+    expect(needsYouReplyDecision(issue, ask, { text: 'Hold' })).toEqual({ kind: 'hold' })
+  })
 })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ExternalLink, FolderGit2, GitPullRequest, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import { Badge } from '@/components/ui/badge'
@@ -14,15 +14,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatTokens } from '@/components/stats/usage-formatters'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import type { AgentTeamIssue, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
-import {
-  formatDuration,
-  issueKey,
-  issueStatusLabel,
-  openReviewLabel,
-  trackerLabel
-} from './team-labels'
+import { formatDuration, issueKey, issueStatusLabel, trackerLabel } from './team-labels'
 import { TeamDecisionForm } from './TeamDecisionForm'
-import { TeamIconButton, TeamIconLink } from './TeamIconButton'
+import { TeamIconButton } from './TeamIconButton'
+import { TeamIssueLinks } from './TeamIssueLinks'
 import { changeTotals, TeamIssueChanges, useIssueBranchChanges } from './TeamIssueChanges'
 import { TeamProjectAvatar } from './TeamProjectAvatar'
 import { IssueDetails, RoundReports, SessionsByRound } from './TeamIssueSheetSections'
@@ -35,9 +30,6 @@ type Props = {
   state: AgentTeamState
   onClose: () => void
 }
-
-const linkClass =
-  'inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground'
 
 /** Opens the worktree with Orca's review panel, where its merge and checks live. */
 function useRevealReviewPanel(): (worktreeId: string) => void {
@@ -94,43 +86,7 @@ function SheetBody({
               <Badge variant="outline">{trackerLabel(issue.tracker.provider)}</Badge>
             ) : null}
             <span className="ml-auto flex items-center gap-0.5">
-              {issue.tracker?.url ? (
-                <TeamIconLink
-                  href={issue.tracker.url}
-                  className={linkClass}
-                  label={translate(
-                    'auto.components.agentTeam.TeamIssueCard.openTracker',
-                    'Open {{key}} in the tracker',
-                    { key: issueKey(issue) }
-                  )}
-                >
-                  <ExternalLink className="size-3.5" />
-                </TeamIconLink>
-              ) : null}
-              {issue.mergeRequest ? (
-                <TeamIconLink
-                  href={issue.mergeRequest.url}
-                  className={linkClass}
-                  label={openReviewLabel(issue.mergeRequest.url)}
-                >
-                  <GitPullRequest className="size-3.5" />
-                </TeamIconLink>
-              ) : null}
-              {worktreeId ? (
-                <TeamIconButton
-                  size="icon-sm"
-                  label={translate(
-                    'auto.components.agentTeam.TeamIssueHistoryDialog.openWorktree',
-                    'Open the worktree'
-                  )}
-                  onClick={() => {
-                    activateAndRevealWorktree(worktreeId)
-                    onClose()
-                  }}
-                >
-                  <FolderGit2 />
-                </TeamIconButton>
-              ) : null}
+              <TeamIssueLinks issue={issue} onOpenWorktree={onClose} />
               <TeamIconButton
                 size="icon-sm"
                 label={translate('auto.components.agentTeam.TeamIssueSheet.close', 'Close')}

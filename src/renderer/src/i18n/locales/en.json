@@ -21398,7 +21398,8 @@
           "changesPlaceholder": "Changes to request for a new round…",
           "shortcut": "{{keys}} sends",
           "merge": "Merge in Orca",
-          "quickAnswers": "Quick answers"
+          "quickAnswers": "Quick answers",
+          "hold": "Hold for later"
         },
         "TeamInbox": {
           "all": "All",
