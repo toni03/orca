@@ -15,14 +15,22 @@ export const AGENT_TEAM_ITEM_PREFIX = 'Team ·'
 
 const MARK_DONE = 'Mark done'
 const RETRY = 'Retry'
+/** Parks the issue in Not approved; the seat's own options cannot, they only answer it. */
+export const AGENT_TEAM_HOLD_REPLY = 'Hold'
+
+/** A reply to a Needs you item: a decision on the issue, or holding it. */
+export type AgentTeamNeedsYouReply = AgentTeamUserDecision | { kind: 'hold' }
 
 const PROMPTS: Record<AgentTeamNeedsYouReason, string> = {
   ready: 'Every step passed. Mark it done, or reply with what to change to send it back to Build.',
   escalated:
     'A Check step escalated it. Mark it done, or reply with what to change to send it back to Build.',
-  blocked: 'The seat is blocked. Pick an answer or reply with your own.',
-  question: 'The seat asks a question. Pick an answer or reply with your own.',
-  failed: 'The step failed. Retry it, or reply with what the seat should do differently.'
+  blocked:
+    'The seat is blocked. Pick an answer or reply with your own, or hold the issue for later.',
+  question:
+    'The seat asks a question. Pick an answer or reply with your own, or hold the issue for later.',
+  failed:
+    'The step failed. Retry it, reply with what the seat should do differently, or hold the issue for later.'
 }
 
 function clip(text: string, max: number): string {
@@ -40,12 +48,16 @@ function quickReplies(issue: AgentTeamIssue): string[] {
     return [MARK_DONE]
   }
   if (reason === 'failed') {
-    return [RETRY]
+    return [RETRY, AGENT_TEAM_HOLD_REPLY]
   }
-  return (issue.needsYou?.options ?? [])
+  const seatOptions = (issue.needsYou?.options ?? [])
     .map((option) => option.trim())
-    .filter((option, index, all) => option.length > 0 && all.indexOf(option) === index)
-    .slice(0, BOT_ITEM_ASK_LIMITS.options)
+    .filter(
+      (option, index, all) =>
+        option.length > 0 && option !== AGENT_TEAM_HOLD_REPLY && all.indexOf(option) === index
+    )
+    .slice(0, BOT_ITEM_ASK_LIMITS.options - 1)
+  return [...seatOptions, AGENT_TEAM_HOLD_REPLY]
 }
 
 /** The item's question for this Needs you; null when the issue does not wait for the user. */
@@ -65,7 +77,11 @@ export function needsYouAsk(issue: AgentTeamIssue, stepName: string | null): Bot
   return {
     context,
     questions: [
-      { prompt: PROMPTS[needsYou.reason], options, ...(options.length ? { recommended: 0 } : {}) }
+      {
+        prompt: PROMPTS[needsYou.reason],
+        options,
+        ...(options[0] && options[0].label !== AGENT_TEAM_HOLD_REPLY ? { recommended: 0 } : {})
+      }
     ]
   }
 }
@@ -75,7 +91,7 @@ export function needsYouReplyDecision(
   issue: AgentTeamIssue,
   ask: BotItemAsk,
   reply: Record<string, unknown>
-): AgentTeamUserDecision | null {
+): AgentTeamNeedsYouReply | null {
   const reason = issue.needsYou?.reason
   if (issue.status !== 'needs-you' || !reason) {
     return null
@@ -87,6 +103,9 @@ export function needsYouReplyDecision(
   }
   if (picked === RETRY) {
     return { kind: 'resume' }
+  }
+  if (picked === AGENT_TEAM_HOLD_REPLY && reason !== 'ready' && reason !== 'escalated') {
+    return { kind: 'hold' }
   }
   const text = (picked ?? (typeof reply.text === 'string' ? reply.text : '')).trim()
   if (!text) {

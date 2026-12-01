@@ -172,8 +172,15 @@ export function TeamIssueActions({
   const running = openAssignment(issue) !== undefined
   const stepCount = state.teams.find((team) => team.id === issue.teamId)?.steps.length ?? 0
   // A started issue keeps its step, branch and worktree; one that passed every step is finished instead.
+  // A seat waiting for an answer is held from the decision form, beside the answer.
+  const answering =
+    issue.status === 'needs-you' &&
+    (issue.needsYou?.reason === 'blocked' ||
+      issue.needsYou?.reason === 'question' ||
+      issue.needsYou?.reason === 'failed')
   const holdable =
-    issue.status === 'queued' || (issue.status !== 'registered' && issue.stepIndex < stepCount)
+    !answering &&
+    (issue.status === 'queued' || (issue.status !== 'registered' && issue.stepIndex < stepCount))
   const candidates = state.issues.filter(
     (other) => other.id !== issue.id && other.status !== 'discarded'
   )

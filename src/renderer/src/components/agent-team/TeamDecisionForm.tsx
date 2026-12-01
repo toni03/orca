@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GitMerge, GitPullRequest } from 'lucide-react'
+import { GitMerge, GitPullRequest, Pause } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -9,6 +9,7 @@ import { openAssignment } from '../../../../shared/agent-team/agent-team-pipelin
 import type { AgentTeamUserDecision } from '../../../../shared/agent-team/agent-team-pipeline'
 import type { AgentTeamIssue } from '../../../../shared/agent-team/agent-team-types'
 import { openReviewLabel } from './team-labels'
+import { useAgentTeamCommand } from './use-agent-team-state'
 
 type Props = {
   issue: AgentTeamIssue
@@ -32,6 +33,7 @@ export function TeamDecisionForm({
 }: Props): React.JSX.Element | null {
   // The draft belongs to one issue, so another issue starts empty.
   const [draft, setDraft] = useState<{ issueId: string; note: string } | null>(null)
+  const runCommand = useAgentTeamCommand()
   const note = draft && draft.issueId === issue.id ? draft.note : ''
   const reason = issue.needsYou?.reason
   if (issue.status !== 'needs-you' || !reason) {
@@ -43,6 +45,13 @@ export function TeamDecisionForm({
 
   const decide = async (decision: AgentTeamUserDecision): Promise<void> => {
     if (await run(decision)) {
+      setDraft(null)
+      onDecided?.()
+    }
+  }
+  // Parks the issue in Not approved; the seat's own options only answer it and run the step again.
+  const hold = async (): Promise<void> => {
+    if ((await runCommand({ kind: 'issue.hold', issueIds: [issue.id] })) !== null) {
       setDraft(null)
       onDecided?.()
     }
@@ -123,6 +132,10 @@ export function TeamDecisionForm({
             </Button>
             <Button size="sm" variant="outline" onClick={() => void decide({ kind: 'resume' })}>
               {translate('auto.components.agentTeam.TeamDecisionDialog.resume', 'Resume')}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => void hold()}>
+              <Pause />
+              {translate('auto.components.agentTeam.TeamDecisionForm.hold', 'Hold for later')}
             </Button>
           </>
         ) : (

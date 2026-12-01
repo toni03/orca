@@ -20860,7 +20860,8 @@
           "changesPlaceholder": "Cambios que pedir en una nueva ronda…",
           "shortcut": "{{keys}} envía",
           "merge": "Fusionar en Orca",
-          "quickAnswers": "Respuestas rápidas"
+          "quickAnswers": "Respuestas rápidas",
+          "hold": "Retener para más tarde"
         },
         "TeamInbox": {
           "all": "Todo",

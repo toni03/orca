@@ -82,7 +82,7 @@ export class AgentTeamService {
         usage: this.usage,
         planLimits: this.planLimits(),
         trackerSync: this.trackerSync,
-        decide: (issueId, decision) => this.execute({ kind: 'issue.decide', issueId, decision }),
+        execute: (command) => void this.execute(command),
         tick: () => void this.engine.tick()
       })
     )

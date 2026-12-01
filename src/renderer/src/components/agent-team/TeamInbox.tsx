@@ -22,6 +22,7 @@ import type {
   AgentTeamState
 } from '../../../../shared/agent-team/agent-team-types'
 import { TeamDecisionForm } from './TeamDecisionForm'
+import { TeamIssueLinks } from './TeamIssueLinks'
 import { TeamIssueSheet } from './TeamIssueSheet'
 import { TeamProjectAvatar } from './TeamProjectAvatar'
 import { formatDuration, issueKey, needsYouLabel, trackerLabel } from './team-labels'
@@ -291,9 +292,14 @@ export function TeamInbox({
                     </div>
                   )}
                 </div>
-                <span className="text-2xs text-muted-foreground">
-                  {issue.needsYou ? formatDuration(now - issue.needsYou.at) : ''}
-                </span>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="text-2xs text-muted-foreground">
+                    {issue.needsYou ? formatDuration(now - issue.needsYou.at) : ''}
+                  </span>
+                  <span className="flex items-center gap-0.5">
+                    <TeamIssueLinks issue={issue} />
+                  </span>
+                </div>
               </li>
             )
           })}
