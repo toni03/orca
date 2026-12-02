@@ -20890,6 +20890,9 @@
           "teams": "En pausa: {{teams}}. Los pasos en curso terminan y no empieza nada nuevo. Reanúdalos en Configuración › Team › Equipos.",
           "seats": "Sitios en pausa: {{seats}}. Su trabajo en cola pasa a los demás sitios. Reanúdalos en Configuración › Team › Equipos o Flujo."
         },
+        "TeamKeptWorktrees": {
+          "kept": "Orca ha conservado el worktree: {{reason}}. Ábrelo para guardar o descartar ese trabajo y luego bórralo."
+        },
         "TeamIssueHistoryDialog": {
           "openWorktree": "Abrir el worktree",
           "empty": "Ninguna sesión ha trabajado todavía en esta issue."

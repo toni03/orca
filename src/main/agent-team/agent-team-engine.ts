@@ -316,7 +316,7 @@ export class AgentTeamEngine {
       closeAgentTeamSession(this.launcher, waiting)
     }
     closeFinishedAgentTeamSessions(this.launcher, next)
-    removeFinishedAgentTeamWorktree(this.launcher, next)
+    removeFinishedAgentTeamWorktree(this.launcher, next, this.store)
     void this.tick()
     return next
   }

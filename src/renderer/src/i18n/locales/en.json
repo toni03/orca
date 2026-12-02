@@ -21599,6 +21599,9 @@
           "label": "Team",
           "working": "{{count}} working"
         },
+        "TeamKeptWorktrees": {
+          "kept": "Orca kept the worktree: {{reason}}. Open it to save or discard that work, then delete it."
+        },
         "TeamIssueHistoryDialog": {
           "openWorktree": "Open the worktree",
           "empty": "No session has worked on this issue yet."
