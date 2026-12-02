@@ -12,8 +12,16 @@ export const AGENT_TEAM_CHANNELS = {
   createManagerBot: 'agentTeam:createManagerBot',
   setManagerScope: 'agentTeam:setManagerScope',
   issueLiveStatus: 'agentTeam:issueLiveStatus',
+  listAgentDefinitions: 'agentTeam:listAgentDefinitions',
   changed: 'agentTeam:changed'
 } as const
+
+/** An installed agent definition a role can start its seats with. */
+export type AgentTeamAgentDefinition = {
+  name: string
+  description: string | null
+  source: string
+}
 
 /** The tracker issue and the branch's pull request as their services report them now. */
 export type AgentTeamIssueLiveStatus = {

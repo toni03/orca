@@ -5,6 +5,7 @@ import type { AgentTeamState } from '../../shared/agent-team/agent-team-types'
 import type { AgentTeamManagerScope } from '../../shared/agent-team/agent-team-manager-bots'
 import type { Bot } from '../../shared/bot-types'
 import type { AgentTeamService } from '../agent-team/agent-team-service'
+import { listAgentDefinitions } from '../agent-team/agent-team-agent-definitions'
 
 function broadcastAgentTeamState(state: AgentTeamState): void {
   for (const window of BrowserWindow.getAllWindows()) {
@@ -40,6 +41,7 @@ export function registerAgentTeamHandlers(service: AgentTeamService): () => void
   ipcMain.handle(AGENT_TEAM_CHANNELS.issueLiveStatus, (_event, issueId: string) =>
     service.issueLiveStatus(issueId)
   )
+  ipcMain.handle(AGENT_TEAM_CHANNELS.listAgentDefinitions, () => listAgentDefinitions())
   const unsubscribe = service.subscribe(broadcastAgentTeamState)
   return () => {
     unsubscribe()
@@ -50,7 +52,8 @@ export function registerAgentTeamHandlers(service: AgentTeamService): () => void
       AGENT_TEAM_CHANNELS.writeProjectSpec,
       AGENT_TEAM_CHANNELS.createManagerBot,
       AGENT_TEAM_CHANNELS.setManagerScope,
-      AGENT_TEAM_CHANNELS.issueLiveStatus
+      AGENT_TEAM_CHANNELS.issueLiveStatus,
+      AGENT_TEAM_CHANNELS.listAgentDefinitions
     ]) {
       ipcMain.removeHandler(channel)
     }

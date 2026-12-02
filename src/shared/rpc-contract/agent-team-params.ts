@@ -115,7 +115,9 @@ export const AgentTeamRoleUpdateParams = z.object({
   stepType: StepType.optional(),
   prompt: z.string().optional(),
   /** Replaces the skills; an empty list clears them. */
-  skills: z.array(z.string()).optional()
+  skills: z.array(z.string()).optional(),
+  /** Agent definition name; empty clears it. */
+  agent: z.string().optional()
 })
 
 export const AgentTeamRoleRefParams = z.object({

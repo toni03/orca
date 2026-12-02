@@ -80,6 +80,8 @@ export type AgentTeamStateCommand =
       name?: string
       prompt?: string
       skills?: string[]
+      /** Empty clears it. */
+      agent?: string
       stepType?: AgentTeamStepType
     }
   | { kind: 'role.reset'; roleId: string }
