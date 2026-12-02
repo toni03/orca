@@ -50,6 +50,11 @@ const TEAM_FLAG_HELP: Record<string, string> = {
   'prompt-file': line('--prompt-file <path>', 'Read the role prompt from a file'),
   skill: line('--skill <name>', 'Skill the role loads; repeat for several, replaces the list'),
   'no-skills': line('--no-skills', 'Clear the role skills'),
+  'agent-definition': line(
+    '--agent-definition <name>',
+    'Installed agent definition (plugin:agent) whose instructions head the role prompt'
+  ),
+  'no-agent-definition': line('--no-agent-definition', 'Clear the role agent definition'),
   model: line(
     '--model <model>',
     'Model id the agent CLI accepts, e.g. opus (not its display name)'

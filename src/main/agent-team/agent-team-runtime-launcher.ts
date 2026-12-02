@@ -14,6 +14,7 @@ import { BOT_TEMPLATE_SKILLS, type BotTemplateSkill } from '../../shared/bots/bo
 import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
 import type { Bot } from '../../shared/bot-types'
 import { keptSessionMethods } from './agent-team-kept-sessions'
+import { readAgentDefinition } from './agent-team-agent-definitions'
 import { finishedWorktreeRemoval } from './agent-team-worktree-cleanup'
 import { WORKSPACE_SELECTOR_NOT_FOUND } from '../runtime/workspaces/catalog/workspace-selector-candidates'
 import {
@@ -73,6 +74,7 @@ export function createAgentTeamRuntimeLauncher(
 
   return {
     cliCommand: resolveAgentTeamCliCommand,
+    readAgentDefinition,
     orcaSkillText: (name) =>
       (BOT_TEMPLATE_SKILLS as readonly string[]).includes(name)
         ? BOT_TEMPLATE_SKILL_TEXT[name as BotTemplateSkill]

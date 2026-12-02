@@ -220,6 +220,24 @@ export type AgentTeamSessionPromptInput = {
   delivery?: AgentTeamDelivery
   /** Orca's own skills among the role's, inlined: the seat's agent may not have them installed. */
   orcaSkills?: { name: string; text: string }[]
+  /** The role's agent definition, read where Orca runs; null text when it is not installed there. */
+  roleAgent?: { name: string; text: string | null }
+}
+
+/** The agent definition comes first, so the role prompt can narrow it. */
+function roleSection(role: AgentTeamRole, agent: AgentTeamSessionPromptInput['roleAgent']): string {
+  const parts = [`# Role: ${role.name}`]
+  if (agent?.text) {
+    parts.push(`<agent-definition name="${agent.name}">\n${agent.text.trim()}\n</agent-definition>`)
+  } else if (agent) {
+    parts.push(
+      `Act as the agent \`${agent.name}\`. Orca could not read its definition: if your agent CLI has it, follow it.`
+    )
+  }
+  if (role.prompt.trim()) {
+    parts.push(role.prompt.trim())
+  }
+  return parts.join('\n')
 }
 
 function orcaSkillsSection(skills: { name: string; text: string }[]): string {
@@ -273,7 +291,7 @@ export function composeAgentTeamFollowUpPrompt(input: AgentTeamFollowUpPromptInp
 export function composeAgentTeamSessionPrompt(input: AgentTeamSessionPromptInput): string {
   const sections = [
     agentTeamContract(input.role.stepType, input.assignment.id, input.cliCommand, input.delivery),
-    `# Role: ${input.role.name}\n${input.role.prompt.trim()}`
+    roleSection(input.role, input.roleAgent)
   ]
   if (input.role.skills.length > 0) {
     sections.push(`Use these skills when they apply: ${input.role.skills.join(', ')}.`)

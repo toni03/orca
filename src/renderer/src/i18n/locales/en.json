@@ -21571,7 +21571,10 @@
           "roleActions": "Role actions",
           "nameLabel": "Name",
           "skillsLabel": "Skills",
-          "unsaved": "Unsaved changes · saves as v{{version}}"
+          "unsaved": "Unsaved changes · saves as v{{version}}",
+          "agentLabel": "Agent definition",
+          "agentPlaceholder": "Pick an installed agent, e.g. plugin:developer…",
+          "agentHint": "Its instructions go first in the role, for any agent CLI. The prompt below adds to them."
         },
         "TeamSettingsTeams": {
           "removeStep": "Remove step {{name}}",

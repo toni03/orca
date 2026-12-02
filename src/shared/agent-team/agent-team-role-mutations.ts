@@ -23,7 +23,13 @@ export function createRole(
 export function updateRole(
   state: AgentTeamState,
   roleId: string,
-  patch: { name?: string; prompt?: string; skills?: string[]; stepType?: AgentTeamStepType },
+  patch: {
+    name?: string
+    prompt?: string
+    skills?: string[]
+    agent?: string
+    stepType?: AgentTeamStepType
+  },
   now: number
 ): AgentTeamState {
   return {
@@ -32,9 +38,13 @@ export function updateRole(
       if (role.id !== roleId) {
         return role
       }
-      const promptChanged = patch.prompt !== undefined && patch.prompt !== role.prompt
+      const agent = patch.agent === undefined ? role.agent : patch.agent.trim() || undefined
+      const promptChanged =
+        (patch.prompt !== undefined && patch.prompt !== role.prompt) || agent !== role.agent
+      const { agent: _previous, ...rest } = role
       return {
-        ...role,
+        ...rest,
+        ...(agent ? { agent } : {}),
         ...(patch.name?.trim() ? { name: patch.name.trim() } : {}),
         ...(patch.prompt !== undefined ? { prompt: patch.prompt } : {}),
         ...(patch.skills ? { skills: patch.skills.map((s) => s.trim()).filter(Boolean) } : {}),

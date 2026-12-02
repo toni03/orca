@@ -20857,7 +20857,10 @@
           "roleActions": "Acciones del rol",
           "nameLabel": "Nombre",
           "skillsLabel": "Skills",
-          "unsaved": "Cambios sin guardar · se guardará como v{{version}}"
+          "unsaved": "Cambios sin guardar · se guardará como v{{version}}",
+          "agentLabel": "Definición de agente",
+          "agentPlaceholder": "Elige un agente instalado, p. ej. plugin:developer…",
+          "agentHint": "Sus instrucciones van primero en el rol, con cualquier CLI de agente. El prompt de abajo se suma a ellas."
         },
         "TeamSettingsTeams": {
           "removeStep": "Quitar el paso {{name}}",

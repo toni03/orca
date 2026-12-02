@@ -12,6 +12,7 @@ export const agentTeamApi = {
   createManagerBot: (args) => ipcRenderer.invoke(AGENT_TEAM_CHANNELS.createManagerBot, args),
   setManagerScope: (scope) => ipcRenderer.invoke(AGENT_TEAM_CHANNELS.setManagerScope, scope),
   issueLiveStatus: (issueId) => ipcRenderer.invoke(AGENT_TEAM_CHANNELS.issueLiveStatus, issueId),
+  listAgentDefinitions: () => ipcRenderer.invoke(AGENT_TEAM_CHANNELS.listAgentDefinitions),
   onChanged: (callback) => {
     const listener = (_event: Electron.IpcRendererEvent, state: AgentTeamState): void =>
       callback(state)

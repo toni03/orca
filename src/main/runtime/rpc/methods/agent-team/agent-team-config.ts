@@ -89,7 +89,8 @@ export const AGENT_TEAM_CONFIG_METHODS = [
         ...(params.name !== undefined ? { name: params.name } : {}),
         ...(params.stepType ? { stepType: params.stepType } : {}),
         ...(params.prompt !== undefined ? { prompt: params.prompt } : {}),
-        ...(params.skills ? { skills: params.skills } : {})
+        ...(params.skills ? { skills: params.skills } : {}),
+        ...(params.agent !== undefined ? { agent: params.agent } : {})
       })
       const role = state.roles.find((candidate) => candidate.id === roleId)
       return { role: role ? roleView(state, role) : null }

@@ -23,6 +23,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { AgentTeamRole, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
 import { TeamIconButton } from './TeamIconButton'
 import { TeamSkillsInput } from './TeamSkillsInput'
+import { useTeamAgentDefinitionSuggestions } from './use-team-agent-definition-suggestions'
 import { stepTypeLabel } from './team-labels'
 import { useAgentTeamCommand } from './use-agent-team-state'
 import { sortByName } from '../../../../shared/agent-team/agent-team-name-order'
@@ -95,12 +96,17 @@ function RoleEditor({
   const [name, setName] = useState(role.name)
   const [prompt, setPrompt] = useState(role.prompt)
   const [skills, setSkills] = useState(role.skills)
+  const [agent, setAgent] = useState(role.agent ?? '')
   const usedBy = state.teams.flatMap((team) =>
     team.steps
       .filter((step) => step.roleId === role.id)
       .map((step) => `${team.name} › ${step.name}`)
   )
-  const dirty = name !== role.name || prompt !== role.prompt || !sameSkills(skills, role.skills)
+  const dirty =
+    name !== role.name ||
+    prompt !== role.prompt ||
+    !sameSkills(skills, role.skills) ||
+    agent !== (role.agent ?? '')
 
   return (
     <section className="flex min-w-0 flex-col gap-5">
@@ -158,6 +164,28 @@ function RoleEditor({
         </div>
       </div>
       <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`agent-team-role-agent-${role.id}`}>
+          {translate('auto.components.agentTeam.TeamSettingsRoles.agentLabel', 'Agent definition')}
+        </Label>
+        <TeamSkillsInput
+          id={`agent-team-role-agent-${role.id}`}
+          skills={agent ? [agent] : []}
+          onChange={(names) => setAgent(names[0] ?? '')}
+          useSuggestions={useTeamAgentDefinitionSuggestions}
+          placeholder={translate(
+            'auto.components.agentTeam.TeamSettingsRoles.agentPlaceholder',
+            'Pick an installed agent, e.g. plugin:developer…'
+          )}
+          max={1}
+        />
+        <span className="text-xs text-muted-foreground">
+          {translate(
+            'auto.components.agentTeam.TeamSettingsRoles.agentHint',
+            'Its instructions go first in the role, for any agent CLI. The prompt below adds to them.'
+          )}
+        </span>
+      </div>
+      <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <Label htmlFor={`agent-team-role-prompt-${role.id}`}>
             {translate('auto.components.agentTeam.TeamSettingsRoles.prompt', 'Prompt')}
@@ -205,6 +233,7 @@ function RoleEditor({
               setName(role.name)
               setPrompt(role.prompt)
               setSkills(role.skills)
+              setAgent(role.agent ?? '')
             }}
           >
             {translate('auto.components.agentTeam.TeamSettingsRoles.revert', 'Revert')}
@@ -212,7 +241,9 @@ function RoleEditor({
           <Button
             size="sm"
             disabled={!name.trim()}
-            onClick={() => void run({ kind: 'role.update', roleId: role.id, name, prompt, skills })}
+            onClick={() =>
+              void run({ kind: 'role.update', roleId: role.id, name, prompt, skills, agent })
+            }
           >
             {translate('auto.components.agentTeam.TeamSettingsRoles.save', 'Save role')}
           </Button>

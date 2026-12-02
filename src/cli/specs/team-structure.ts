@@ -108,9 +108,9 @@ export const TEAM_STRUCTURE_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['team', 'role', 'update'],
-    summary: 'Change the name, step type, prompt or skills of a role',
+    summary: 'Change the name, step type, prompt, skills or agent definition of a role',
     usage:
-      'orca team role update --role <roleId> [--name <text>] [--type <build|check>] [--prompt <text> | --prompt-file <file>] [--skill <name>]... [--no-skills] [--json]',
+      'orca team role update --role <roleId> [--name <text>] [--type <build|check>] [--prompt <text> | --prompt-file <file>] [--skill <name>]... [--no-skills] [--agent-definition <name> | --no-agent-definition] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'role',
@@ -119,12 +119,15 @@ export const TEAM_STRUCTURE_COMMAND_SPECS: CommandSpec[] = [
       'prompt',
       'prompt-file',
       'skill',
-      'no-skills'
+      'no-skills',
+      'agent-definition',
+      'no-agent-definition'
     ],
     repeatableFlags: ['skill'],
     notes: [
       'A new prompt bumps the role version; sessions already running keep the version they started with.',
-      '--skill replaces the whole list; --no-skills clears it.'
+      '--skill replaces the whole list; --no-skills clears it.',
+      '--agent-definition names an installed Claude Code agent (plugin:agent); its instructions head the role prompt for any agent CLI.'
     ],
     examples: ['orca team role update --role Reviewer --prompt-file reviewer.md']
   },

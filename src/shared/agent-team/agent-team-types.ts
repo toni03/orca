@@ -13,6 +13,8 @@ export type AgentTeamRole = {
   stepType: AgentTeamStepType
   prompt: string
   skills: string[]
+  /** Agent definition (`plugin:agent` or `agent`) whose instructions head this role's prompt. */
+  agent?: string
   /** Bumped on every prompt edit; sessions record the version they used. */
   version: number
   origin: AgentTeamTemplateOrigin

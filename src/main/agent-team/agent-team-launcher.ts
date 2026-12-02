@@ -22,6 +22,8 @@ export type AgentTeamLauncher = {
   isFolderProject(repoId: string): boolean
   /** SKILL.md of one of Orca's bot template skills, or null for any other name. */
   orcaSkillText(name: string): string | null
+  /** Instructions of an installed agent definition, or null when it is not installed. */
+  readAgentDefinition(name: string): Promise<string | null>
   /** The project's name as Orca shows it, for prompts that list several repos. */
   repoName(repoId: string): string
   /** Build step without a worktree yet: create one from the base branch and start the agent in it. */
@@ -105,6 +107,9 @@ export async function agentTeamStepPrompt(
     ...args,
     projectSpec: await launcher.readProjectSpec(project, issue.repoId),
     previousFindings: role.stepType === 'build' ? previousRoundFindings(issue) : null,
+    ...(role.agent
+      ? { roleAgent: { name: role.agent, text: await launcher.readAgentDefinition(role.agent) } }
+      : {}),
     cliCommand: launcher.cliCommand(),
     orcaSkills: role.skills.flatMap((name) => {
       const text = launcher.orcaSkillText(name)

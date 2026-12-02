@@ -39,6 +39,7 @@ function formatRole(role: RoleView): string {
   return [
     roleLine(role),
     `Skills: ${role.skills.length > 0 ? role.skills.join(', ') : 'none'}`,
+    `Agent definition: ${role.agent ?? 'none'}`,
     '',
     role.prompt || '(empty prompt)'
   ].join('\n')
@@ -141,13 +142,19 @@ export const TEAM_CONFIG_HANDLERS: Record<string, CommandHandler> = {
     if (clearSkills && skills.length > 0) {
       throw new Error('Pass --skill or --no-skills, not both.')
     }
+    const agent = getOptionalStringFlag(flags, 'agent-definition')
+    const clearAgent = flags.get('no-agent-definition') === true
+    if (clearAgent && agent !== undefined) {
+      throw new Error('Pass --agent-definition or --no-agent-definition, not both.')
+    }
     const stepType = stepTypeFlag(flags)
     const response = await client.call<{ role: RoleView | null }>('team.roleUpdate', {
       roleId: getRequiredStringFlag(flags, 'role'),
       ...(name !== undefined ? { name } : {}),
       ...(stepType ? { stepType } : {}),
       ...(prompt !== undefined ? { prompt } : {}),
-      ...(skills.length > 0 || clearSkills ? { skills } : {})
+      ...(skills.length > 0 || clearSkills ? { skills } : {}),
+      ...(agent !== undefined || clearAgent ? { agent: agent ?? '' } : {})
     })
     printResult(response, json, (result) =>
       result.role ? `Updated ${roleLine(result.role)}` : 'Updated.'
