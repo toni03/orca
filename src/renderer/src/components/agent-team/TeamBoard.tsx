@@ -33,6 +33,7 @@ import { TeamProjectAvatar } from './TeamProjectAvatar'
 import { TeamBoardNoIssues, TeamBoardNoTeams } from './TeamBoardEmpty'
 import { TeamBoardLane } from './TeamBoardLane'
 import { TeamLaunchFailures } from './TeamLaunchFailures'
+import { TeamKeptWorktreesBanner } from './TeamKeptWorktreesBanner'
 import { TeamSeatStrip } from './TeamSeatStrip'
 import { TeamTrackerSyncStatus } from './TeamTrackerSyncStatus'
 import { trackerLabel } from './team-labels'
@@ -246,6 +247,7 @@ export function TeamBoard({ state, onOpenSettings, onOpenManager }: Props): Reac
   return (
     <div className="flex min-h-0 flex-col gap-3">
       <TeamLaunchFailures state={state} onOpenSettings={onOpenSettings} />
+      <TeamKeptWorktreesBanner state={state} />
       <TeamSeatStrip state={state} now={now} onOpenIssue={setSheetId} />
       <div className="flex flex-wrap items-center gap-2">
         <Select value={teamFilter} onValueChange={setTeamFilter}>

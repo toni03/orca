@@ -16,10 +16,31 @@ const untracked = (path: string): GitStatusEntry => ({
   area: 'untracked'
 })
 
+function submodule(
+  path: string,
+  changes: Partial<NonNullable<GitStatusEntry['submodule']>>
+): GitStatusEntry {
+  return {
+    path,
+    status: 'modified',
+    area: 'unstaged',
+    submodule: { commitChanged: false, trackedChanges: false, untrackedChanges: false, ...changes }
+  }
+}
+
 describe('finished agent team worktree removal', () => {
-  it('forces past the files the seats left untracked', () => {
+  it('forces past the files the seats left untracked and edits inside submodules', () => {
     expect(finishedWorktreeRemoval(status([untracked('findings.json')]))).toEqual({ force: true })
-    expect(finishedWorktreeRemoval(status([]))).toEqual({ force: false })
+    expect(finishedWorktreeRemoval(status([]))).toEqual({ force: true })
+    const rebuilt = submodule('web/src/@fuse', { trackedChanges: true, untrackedChanges: true })
+    expect(finishedWorktreeRemoval(status([rebuilt]))).toEqual({ force: true })
+  })
+
+  it('keeps a worktree whose submodule points at a commit the parent did not record', () => {
+    const moved = submodule('web/src/@fuse', { commitChanged: true })
+    expect(finishedWorktreeRemoval(status([moved]))).toEqual({
+      kept: 'uncommitted changes (web/src/@fuse (submodule commit))'
+    })
   })
 
   it('keeps a worktree with uncommitted edits or unpushed commits', () => {

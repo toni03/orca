@@ -15,6 +15,7 @@ import { TeamBoard } from './TeamBoard'
 import { TeamIconButton } from './TeamIconButton'
 import { TeamActivity } from './TeamActivity'
 import { TeamInbox } from './TeamInbox'
+import { TeamKeptWorktreesBanner } from './TeamKeptWorktreesBanner'
 import { TeamManagerButton, useManagerEntries } from './TeamManagerButton'
 import { TeamManagerChat } from './TeamManagerChat'
 import { useTeamManagerView } from './team-manager-view'
@@ -194,7 +195,8 @@ export default function TeamPage(): React.JSX.Element {
               </div>
             </TabsContent>
             <TabsContent value="needs-you" className="min-h-0 flex-1">
-              <div className="h-full overflow-auto px-5 py-4 scrollbar-sleek">
+              <div className="flex h-full flex-col gap-3 overflow-auto px-5 py-4 scrollbar-sleek">
+                <TeamKeptWorktreesBanner state={state} />
                 <TeamInbox state={state} active={tab === 'needs-you'} />
               </div>
             </TabsContent>

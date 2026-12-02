@@ -6,6 +6,22 @@ import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import type { AgentTeamIssue } from '../../../../shared/agent-team/agent-team-types'
 
+/** The worktrees a finished issue left on disk that still exist. */
+export function useKeptWorktrees(
+  issue: AgentTeamIssue
+): NonNullable<AgentTeamIssue['keptWorktrees']> {
+  // A joined string keeps the selector stable between renders.
+  const present = useAppStore((s) =>
+    (issue.keptWorktrees ?? [])
+      .filter((entry) => findWorktreeById(s, entry.worktreeId))
+      .map((entry) => entry.worktreeId)
+      .join('\n')
+  )
+  return (issue.keptWorktrees ?? []).filter((entry) =>
+    present.split('\n').includes(entry.worktreeId)
+  )
+}
+
 /** The worktrees a finished issue left on disk, and why, until they are removed. */
 export function TeamKeptWorktrees({
   issue,
@@ -14,16 +30,7 @@ export function TeamKeptWorktrees({
   issue: AgentTeamIssue
   onOpen: () => void
 }): React.JSX.Element | null {
-  // A joined string keeps the selector stable between renders.
-  const present = useAppStore((s) =>
-    (issue.keptWorktrees ?? [])
-      .filter((entry) => findWorktreeById(s, entry.worktreeId))
-      .map((entry) => entry.worktreeId)
-      .join('\n')
-  )
-  const kept = (issue.keptWorktrees ?? []).filter((entry) =>
-    present.split('\n').includes(entry.worktreeId)
-  )
+  const kept = useKeptWorktrees(issue)
   if (kept.length === 0) {
     return null
   }
