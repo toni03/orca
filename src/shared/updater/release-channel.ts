@@ -1,8 +1,17 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
+import {
+  IS_FORK_DISTRIBUTION,
+  isForkBetaVersion,
+  isForkReleaseVersion,
+  RELEASE_REPOSITORY
+} from '../release-distribution'
 
 export type ReleaseChannel = 'stable' | 'rc' | 'hourly' | 'adhoc'
 
-export const RELEASE_CHANNELS: readonly ReleaseChannel[] = ['stable', 'rc', 'hourly', 'adhoc']
+// Forks publish only stable builds; the other channels' repos would install upstream builds over the fork.
+export const RELEASE_CHANNELS: readonly ReleaseChannel[] = IS_FORK_DISTRIBUTION
+  ? ['stable']
+  : ['stable', 'rc', 'hourly', 'adhoc']
 
 export const RELEASE_CHANNEL_LABELS: Readonly<Record<ReleaseChannel, string>> = {
   stable: 'Stable',
@@ -14,7 +23,7 @@ export const RELEASE_CHANNEL_LABELS: Readonly<Record<ReleaseChannel, string>> = 
 /** Keep dev tags out of the 10-entry main releases feed, where hourlies would evict stable/RC updates. */
 export const HOURLY_RELEASE_REPO = 'stablyai/orca-hourly'
 export const ADHOC_RELEASE_REPO = 'stablyai/orca-adhoc'
-export const MAIN_RELEASE_REPO = 'stablyai/orca'
+export const MAIN_RELEASE_REPO = RELEASE_REPOSITORY
 
 /** The dev channels, each published to its own repo rather than the main one. */
 const DEDICATED_REPO_CHANNELS = ['hourly', 'adhoc'] as const
@@ -152,6 +161,10 @@ export function getVersionChannel(version: string): ReleaseChannel | null {
   }
   if (isAdhocVersion(normalized)) {
     return 'adhoc'
+  }
+  // Fork betas live in the fork's own repo; filing them under Stable lets the build picker pin them.
+  if (isForkReleaseVersion(normalized) || isForkBetaVersion(normalized)) {
+    return 'stable'
   }
   // Why the dev channels are tested first: they are prereleases too, so this
   // catch-all would otherwise file every one of them under rc.

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { ListTodo } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { useRepoById } from '@/store/repos/use-repository-catalog'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
@@ -116,6 +117,14 @@ export function useRightSidebarActivityItems({
       showsHomeTab,
       needsYou,
       connectorsNeedingOwner
+    })
+    // ITG quick tasks tab, kept just before Ports as before the defaults were extracted.
+    const portsIndex = builtInItems.findIndex((item) => item.id === 'ports')
+    builtInItems.splice(portsIndex === -1 ? builtInItems.length : portsIndex, 0, {
+      id: 'tasks',
+      icon: ListTodo,
+      title: t('auto.components.right.sidebar.index.quickTasks', 'Tasks'),
+      shortcut: ''
     })
     return [
       ...builtInItems,

@@ -7,6 +7,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { createInheritedOrcaIdentityFirstGuardPlugin } from './config/build-plugins/inherited-orca-identity-banner'
 import { createMainCjsEntryShimPlugin } from './config/build-plugins/main-cjs-entry-shim'
+import { createMainChunkBudgetGuardPlugin } from './config/build-plugins/main-chunk-budget-guard'
+import { createMainChunkGrouping } from './config/build-plugins/main-chunk-groups'
 import { createMainEntryPostBanner } from './config/build-plugins/main-entry-post-banner'
 import {
   createSandboxedScriptBundlesPlugin,
@@ -27,6 +29,7 @@ import {
   RENDERER_CHUNK_SIZE_WARNING_LIMIT_KB
 } from './config/build-plugins/rollup-warning-filter'
 import { reactPluginOptions } from './config/build-plugins/react-compiler'
+import { BUILD_DEFINES } from './config/build-plugins/build-defines'
 import { BUNDLED_MAIN_DEPENDENCIES } from './config/build-plugins/bundled-main-dependencies'
 import { resolveBuildSourceCommit } from './config/scripts/build-identity/build-source-commit.mjs'
 
@@ -52,7 +55,6 @@ const darkBuildSwitches: {
   darkBuildDefines: () => Record<string, string>
   darkBuildMarkers: () => { fileName: string; text: string }[]
 } = createRequire(import.meta.url)('./config/dark-build-switches.cjs')
-const DARK_BUILD_DEFINES = darkBuildSwitches.darkBuildDefines()
 
 /** Marks a dark switched-on main build so packaging refuses it. */
 function createDarkBuildMarkerPlugin(): Plugin {
@@ -183,6 +185,7 @@ function createStartupDiagnosticsBanner(chunkName: string): string {
 
 // Dev-only unminified main bundle exposes function names in V8 profiles; releases and pnpm build never read this flag.
 const MAIN_MINIFY: 'oxc' | false = process.env.ORCA_UNMINIFIED_MAIN === '1' ? false : 'oxc'
+const mainChunkGrouping = createMainChunkGrouping()
 
 export const electronViteConfig: UserConfig = {
   main: {
@@ -214,10 +217,13 @@ export const electronViteConfig: UserConfig = {
           charset: 'ascii',
           format: 'cjs',
           entryFileNames: '[name].js',
-          chunkFileNames: 'chunks/[name]-[hash].js',
+          chunkFileNames: mainChunkGrouping.chunkFileNames,
+          codeSplitting: mainChunkGrouping.codeSplitting,
           postBanner: (chunk) => createMainEntryPostBanner(chunk, createStartupDiagnosticsBanner)
         },
         plugins: [
+          mainChunkGrouping.plugin,
+          createMainChunkBudgetGuardPlugin(),
           createPlainNodeEntryGuardPlugin(),
           createInheritedOrcaIdentityFirstGuardPlugin(),
           createMainCjsEntryShimPlugin(),
@@ -233,7 +239,7 @@ export const electronViteConfig: UserConfig = {
       ORCA_POSTHOG_WRITE_KEY: ORCA_POSTHOG_WRITE_KEY_LITERAL,
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
-      ...DARK_BUILD_DEFINES
+      ...BUILD_DEFINES
     },
     // @xterm/headless declares exports:null; point Vite directly at its published CJS main to permit inlining.
     resolve: {
@@ -256,7 +262,7 @@ export const electronViteConfig: UserConfig = {
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
-      ...DARK_BUILD_DEFINES
+      ...BUILD_DEFINES
     },
     resolve: {
       alias: {

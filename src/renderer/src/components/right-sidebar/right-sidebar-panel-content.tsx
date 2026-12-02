@@ -19,6 +19,7 @@ const FolderWorkspaceWorktreesPanel = lazy(
 const FolderWorkspacePrChecksPanel = lazy(
   () => import('./hosted-review/folder-checks/FolderWorkspacePrChecksPanel')
 )
+const QuickTasksPanel = lazy(() => import('./QuickTasksPanel'))
 const PluginPanel = lazy(() => import('./plugin-panels/PluginPanel'))
 const BotActivityPanel = lazy(() => import('../bots/BotActivityPanel'))
 const BotConnectorsPanel = lazy(() => import('../bots/BotConnectorsPanel'))
@@ -66,6 +67,9 @@ export function RightSidebarPanelContent({
             focusSearch={focusVaultSearch}
             onFocusSearchHandled={onVaultSearchFocusHandled}
           />
+        )}
+        {effectiveTab === 'tasks' && (
+          <QuickTasksPanel isVisible={rightSidebarOpen && effectiveTab === 'tasks'} />
         )}
         {effectiveTab === 'workspaces' && <FolderWorkspaceWorktreesPanel />}
         {effectiveTab === 'pr-checks' && (

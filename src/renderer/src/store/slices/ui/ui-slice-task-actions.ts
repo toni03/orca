@@ -8,6 +8,7 @@ import {
 } from '../../../../../shared/work-items/task-providers'
 import { PER_REPO_FETCH_LIMIT } from '../../../../../shared/work-items/work-item-pagination'
 import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
+import { selectTaskProviderAvailability } from '../../task-provider-connections'
 import { getGitHubLandingQuery } from '../../../../../shared/work-items/task-github-search'
 
 const LINEAR_TASK_PREFETCH_LIMIT = 36
@@ -114,10 +115,7 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
       )
       const visibleTaskProviders = restoreAvailableDefaultTaskProvider(
         preferredVisibleTaskProviders,
-        {
-          gitlabInstalled: state.preflightStatus?.glab?.installed === true,
-          linearConnected: state.linearStatus?.connected === true
-        },
+        selectTaskProviderAvailability(state),
         state.settings?.defaultTaskSource
       )
       const resolvedSource = resolveVisibleTaskProvider(

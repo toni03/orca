@@ -16,6 +16,7 @@ import { getLocalProjectRuntimeWorkspace } from '../wsl/local-project-runtime-wo
 import { getActiveWorkspaceOwnerTarget } from '../../../lib/workspace/ownership/resolved-worktree-execution-host'
 import { getEnvironmentRuntimeContextKey } from '../observations/provider-runtime-context'
 import { getRendererAppPlatform } from '../../../app-shell/platform/renderer-app-platform'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   getProjectRuntimePreflightContext,
   getCachedLocalProjectRuntimeWslContext,
@@ -144,6 +145,11 @@ export function getLocalRepoProjectExecutionRuntimeContext(
     wslAvailable: wslContext.wslAvailable,
     availableWslDistros: wslContext.availableWslDistros
   })
+}
+
+/** Runtime whose forge CLIs preflight checks; keep in step with the preflight context's host. */
+export function getLocalPreflightTarget(state: AppState): RuntimeClientTarget {
+  return getActiveWorkspaceOwnerTarget(state) ?? defaultScopeHost(state.settings)
 }
 
 export function getLocalPreflightContext(

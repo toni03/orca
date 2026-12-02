@@ -1,0 +1,316 @@
+name: ITG Release
+
+# Fork-only: builds the unsigned "Orca ITG" Windows installer and Linux x64 packages (AppImage, deb, rpm)
+# and publishes them as one GitHub Release of this repository. The file keeps its Windows-only name
+# because the upstream sync automation dispatches it by name.
+# Version: <upstream stable>-itg.<n>, e.g. v1.4.242-itg.0 is the first ITG build over upstream 1.4.242.
+# The updater parses tags as semver, so a fourth numeric component (v1.4.242.0) would be ignored.
+# beta: true publishes v<base>-itg.<n>.beta.<k> as a prerelease over the fork's latest ITG release, for testing a branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag, or SHA to build
+        required: false
+        type: string
+        default: main
+      base_version:
+        description: Upstream version this build is based on (default latest stablyai/orca stable release)
+        required: false
+        type: string
+        default: ''
+      itg_index:
+        description: ITG build number over that base (default next free number)
+        required: false
+        type: string
+        default: ''
+      beta:
+        description: Publish a prerelease beta (<base>-itg.<n>.beta.<k>) that only manual installs or pinned updates receive
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itg-release-windows
+  cancel-in-progress: false
+
+env:
+  # Read by electron-builder (publish target, names) and the main build (updater feed).
+  ORCA_RELEASE_REPOSITORY: ${{ github.repository }}
+  ORCA_RELEASE_DISPLAY_NAME: Orca ITG
+  # Prerelease identifier of ITG versions; the app treats <upstream>-itg.<n> as a stable release.
+  ORCA_RELEASE_VERSION_TAG: itg
+
+jobs:
+  prepare:
+    if: github.repository != 'stablyai/orca'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      base: ${{ steps.version.outputs.base }}
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      sha: ${{ steps.version.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve the ITG version
+        id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_INPUT: ${{ inputs.base_version }}
+          INDEX_INPUT: ${{ inputs.itg_index }}
+          BETA: ${{ inputs.beta }}
+        run: |
+          set -euo pipefail
+          base="${BASE_INPUT#v}"
+          if [[ -z "$base" && "$BETA" == "true" ]]; then
+            # A beta sits on top of the ITG release users already run, so it starts from the fork's latest one.
+            latest="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+            base="$(sed -n "s/^v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)-.*/\1/p" <<<"$latest")"
+          fi
+          if [[ -z "$base" ]]; then
+            base="$(gh release view --repo stablyai/orca --json tagName --jq .tagName)"
+            base="${base#v}"
+          fi
+          if [[ ! "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::base_version must be X.Y.Z, got '$base'."
+            exit 1
+          fi
+          tags="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName')"
+          index="$INDEX_INPUT"
+          if [[ -z "$index" ]]; then
+            last="$(sed -n "s/^v${base//./\\.}-${ORCA_RELEASE_VERSION_TAG}\.\([0-9][0-9]*\)$/\1/p" <<<"$tags" | sort -n | tail -1)"
+            if [[ "$BETA" == "true" ]]; then
+              # Semver orders <base>-itg.<n> < <base>-itg.<n>.beta.<k> < <base>-itg.<n+1>: the next ITG release replaces the beta.
+              if [[ -z "$last" ]]; then
+                echo "::error::No ITG release over $base yet; publish v$base-$ORCA_RELEASE_VERSION_TAG.0 before a beta on it."
+                exit 1
+              fi
+              index="$last"
+            else
+              index=$(( ${last:--1} + 1 ))
+            fi
+          fi
+          if [[ ! "$index" =~ ^[0-9]+$ ]]; then
+            echo "::error::itg_index must be a non-negative integer, got '$index'."
+            exit 1
+          fi
+          version="${base}-${ORCA_RELEASE_VERSION_TAG}.${index}"
+          if [[ "$BETA" == "true" ]]; then
+            beta_last="$(sed -n "s/^v${version//./\\.}\.beta\.\([0-9][0-9]*\)$/\1/p" <<<"$tags" | sort -n | tail -1)"
+            version="${version}.beta.$(( ${beta_last:-0} + 1 ))"
+          fi
+          tag="v${version}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $tag already exists in $GITHUB_REPOSITORY."
+            exit 1
+          fi
+          echo "base=$base" >>"$GITHUB_OUTPUT"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >>"$GITHUB_OUTPUT"
+          echo "Building Orca ITG $tag from $(git rev-parse --short HEAD)"
+
+      # Create the draft at the built commit so electron-builder uploads into it instead of tagging the default branch.
+      - name: Create draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ steps.version.outputs.sha }}
+          BASE: ${{ steps.version.outputs.base }}
+          BETA: ${{ inputs.beta }}
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags https://github.com/stablyai/orca.git main
+          notes="$RUNNER_TEMP/itg-release-notes.md"
+          bash config/scripts/itg-release-notes.sh "$BASE" "$(git rev-parse FETCH_HEAD)" "$GITHUB_REPOSITORY_OWNER" >"$notes"
+          printf '\nBuilt from %s. Unsigned installer: Windows SmartScreen may warn on first install (More info → Run anyway). Linux x64: AppImage (updates itself), deb or rpm. Installed builds update themselves from this repository.\n' "$SHA" >>"$notes"
+          title="Orca ITG ${TAG#v}"
+          prerelease=()
+          if [[ "$BETA" == "true" ]]; then
+            # Routine update checks skip prereleases, so the team stays on the stable ITG build.
+            printf '\nBeta from `%s`, not offered as an automatic update: install it with the files below. The next ITG release replaces it.\n' "$REF" >>"$notes"
+            title="$title (beta)"
+            prerelease=(--prerelease)
+          fi
+          cat "$notes"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft "${prerelease[@]}" --target "$SHA" \
+            --title "$title" --notes-file "$notes"
+
+  build:
+    needs: prepare
+    strategy:
+      # Let the other platform finish: its log still helps, and publish waits for both anyway.
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            platform: windows
+            package_command: node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; pnpm exec electron-builder --config config/electron-builder.config.cjs --win --publish always
+            eb_cache_path: |
+              ~\AppData\Local\electron\Cache
+              ~\AppData\Local\electron-builder\Cache
+          # ubuntu-24.04, not ubuntu-latest: its GCC defaults to x86-64-v3 and would ship AVX in node-pty (upstream #41637).
+          - os: ubuntu-24.04
+            platform: linux
+            package_command: node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron && pnpm exec electron-builder --config config/electron-builder.config.cjs --linux AppImage deb rpm --x64 --publish always
+            eb_cache_path: |
+              ~/.cache/electron
+              ~/.cache/electron-builder
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    timeout-minutes: 120
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # AT-SPI bindings for the computer-use provider check, and rpm for electron-builder's fpm backend.
+      - name: Install Linux packaging dependencies
+        if: runner.os == 'Linux'
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y python3-gi gir1.2-atspi-2.0 at-spi2-core xclip xdotool rpm
+
+      - name: Ensure the Rust toolchain for the Windows CLI launcher
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            rustup toolchain install stable --profile minimal
+            rustup default stable
+          }
+          cargo --version
+
+      # pnpm must be on PATH before setup-node so setup-node can locate the store.
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      # pnpm's bundled node-gyp is not executable on Linux runners (upstream run 25081763129).
+      - name: Use external node-gyp
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          npm install -g node-gyp@11.5.0
+          echo "npm_config_node_gyp=$(npm root -g)/node-gyp/bin/node-gyp.js" >> "$GITHUB_ENV"
+
+      - name: Cache electron-builder downloads
+        uses: actions/cache@v5
+        with:
+          path: ${{ matrix.eb_cache_path }}
+          key: electron-builder-${{ matrix.platform }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            electron-builder-${{ matrix.platform }}-
+
+      - name: Install dependencies
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 10
+          max_attempts: 3
+          retry_wait_seconds: 30
+          command: pnpm install --frozen-lockfile
+
+      # Build required out/mobile-web from mobile's React Native/Expo install.
+      - uses: ./.github/actions/install-mobile-dependencies
+
+      # Ubuntu 20.04-floor Wayland clipboard, provider exec and journal lock helpers that the Linux package ships.
+      - uses: ./.github/actions/prepare-wayland-clipboard
+        if: runner.os == 'Linux'
+        with:
+          save-cache: 'true'
+
+      - name: Build app
+        shell: bash
+        run: pnpm build:release
+
+      - name: Package and upload ${{ matrix.platform }} artifacts
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 30
+          max_attempts: 2
+          retry_wait_seconds: 30
+          command: ${{ matrix.package_command }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORCA_LOCAL_BUILD_VERSION: ${{ needs.prepare.outputs.version }}
+          ORCA_BUILD_COMMIT: ${{ needs.prepare.outputs.sha }}
+          EP_GH_IGNORE_TIME: 'true'
+
+  # Publish only a complete release: the updater must never see a tag without its installers and manifests.
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Verify assets and publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          BETA: ${{ inputs.beta }}
+        run: |
+          set -euo pipefail
+          assets="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          echo "Assets on $TAG:"
+          echo "$assets"
+          for required in latest.yml orca-itg-windows-setup.exe orca-itg-windows-setup.exe.blockmap \
+            latest-linux.yml orca-linux.AppImage; do
+            if ! grep -qx "$required" <<<"$assets"; then
+              echo "::error::$TAG is missing $required."
+              exit 1
+            fi
+          done
+          for pattern in '^orca-ide_.*_amd64\.deb$' '^orca-ide-.*\.x86_64\.rpm$'; do
+            if ! grep -qE "$pattern" <<<"$assets"; then
+              echo "::error::$TAG has no asset matching $pattern."
+              exit 1
+            fi
+          done
+          for manifest_name in latest.yml latest-linux.yml; do
+            manifest="$(gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$manifest_name" --output -)"
+            echo "$manifest"
+            if ! grep -qx "version: $VERSION" <<<"$manifest"; then
+              echo "::error::$manifest_name on $TAG is not version $VERSION."
+              exit 1
+            fi
+          done
+          if [[ "$BETA" == "true" ]]; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
+          else
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          fi
+          echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
