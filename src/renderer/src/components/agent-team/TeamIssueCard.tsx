@@ -3,6 +3,7 @@ import {
   ArrowUp,
   Check,
   ExternalLink,
+  FolderGit2,
   GitPullRequest,
   LoaderCircle,
   X
@@ -25,6 +26,7 @@ import {
 } from './team-labels'
 import { TeamIconButton, TeamIconLink } from './TeamIconButton'
 import { TeamProjectAvatar } from './TeamProjectAvatar'
+import { useKeptWorktrees } from './TeamKeptWorktrees'
 
 type Props = {
   issue: AgentTeamIssue
@@ -120,6 +122,7 @@ export function TeamIssueCard({
   const indicators = checkIndicators(issue, state)
   const badge = needsYou ? needsYouBadge(issue, state) : null
   const key = position !== undefined ? `${position} · ${issueKey(issue)}` : issueKey(issue)
+  const kept = useKeptWorktrees(issue)
 
   return (
     <article
@@ -182,6 +185,17 @@ export function TeamIssueCard({
           <span className="inline-flex h-5 items-center rounded-full border border-agent-question/45 bg-agent-question/10 px-2 font-medium text-agent-question-text">
             {badge}
           </span>
+        ) : null}
+        {kept.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => onOpen(issue)}
+            title={kept.map((entry) => entry.reason).join('\n')}
+            className="inline-flex h-5 items-center gap-1 rounded-full border border-agent-question/45 bg-agent-question/10 px-2 font-medium text-agent-question-text hover:bg-agent-question/20"
+          >
+            <FolderGit2 className="size-3" />
+            {translate('auto.components.agentTeam.TeamIssueCard.worktreeKept', 'Worktree kept')}
+          </button>
         ) : null}
         {seat ? <Badge variant="secondary">{seat.name}</Badge> : null}
         {issue.assignments.length > 0 && !needsYou ? (

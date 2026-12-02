@@ -1,5 +1,5 @@
-// A worker seat keeps its session across an issue's rounds: reporting leaves it to Orca's release,
-// the next round continues it as a follow-up, and the issue's end stops it.
+// A worker seat keeps its session across an issue's rounds: reporting keeps its worker open, the
+// next round continues it as a follow-up, and the issue's end stops it.
 import type { Bot } from '../../shared/bot-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { AgentTeamLauncher } from './agent-team-launcher'
@@ -25,8 +25,14 @@ export function keptSessionMethods(deps: {
         await deps.closeSession(terminalHandle)
         return
       }
-      // Orca releases the worker after its worker_done; a follow-up reopens its conversation.
       workers.forget(dispatchId)
+      // Why: Orca releases a finished worker, and reopening a released Claude chat is refused as
+      // "may still be running"; a live chat takes the next round as a follow-up instead.
+      try {
+        runtime.getOrchestrationDb().retainWorkerTerminalResource(dispatchId)
+      } catch {
+        // Not retainable (already released or gone): the next round reopens or starts fresh.
+      }
     },
     async closeKeptSession(terminalHandle) {
       const dispatchId = workerSeatDispatch(terminalHandle)

@@ -21427,7 +21427,8 @@
           "escalated": "Escalated · {{round}}/{{rounds}}",
           "readyToMerge": "Ready to merge",
           "openPullRequest": "Open the pull request",
-          "exclusiveTeam": "Locks team"
+          "exclusiveTeam": "Locks team",
+          "worktreeKept": "Worktree kept"
         },
         "TeamNewIssueDialog": {
           "title": "New issue",
@@ -21765,6 +21766,9 @@
           "collapse": "Show the board beside the Manager",
           "expand": "Show only the Manager",
           "close": "Hide Manager"
+        },
+        "TeamKeptWorktreesBanner": {
+          "title": "{{key}} is finished, but Orca kept its worktree"
         }
       },
       "ManagedSignInGate": {
