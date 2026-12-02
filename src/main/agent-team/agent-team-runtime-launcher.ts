@@ -14,6 +14,8 @@ import { BOT_TEMPLATE_SKILLS, type BotTemplateSkill } from '../../shared/bots/bo
 import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
 import type { Bot } from '../../shared/bot-types'
 import { keptSessionMethods } from './agent-team-kept-sessions'
+import { finishedWorktreeRemoval } from './agent-team-worktree-cleanup'
+import { WORKSPACE_SELECTOR_NOT_FOUND } from '../runtime/workspaces/catalog/workspace-selector-candidates'
 import {
   liveWorkerSeats,
   sendToWorkerSeat,
@@ -274,7 +276,21 @@ export function createAgentTeamRuntimeLauncher(
       return review ? { url: review.url, state: review.state, updatedAt: review.updatedAt } : null
     },
     async removeWorktree(worktreeId) {
-      await runtime.removeManagedWorktree(`id:${worktreeId}`)
+      const selector = `id:${worktreeId}`
+      const status = await runtime.getRuntimeGitStatus(selector).catch(() => null)
+      const removal = finishedWorktreeRemoval(status)
+      if ('kept' in removal) {
+        return removal.kept
+      }
+      try {
+        await runtime.removeManagedWorktree(selector, { force: removal.force })
+        return null
+      } catch (error) {
+        // Already removed by hand: nothing was kept.
+        return error instanceof Error && error.message === WORKSPACE_SELECTOR_NOT_FOUND
+          ? null
+          : String(error instanceof Error ? error.message : error)
+      }
     },
     watchExit(terminalHandle, onExit, knownPtyId) {
       const dispatchId = workerSeatDispatch(terminalHandle)

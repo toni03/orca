@@ -11,6 +11,8 @@ import type {
   AgentTeamRole,
   AgentTeamSeat
 } from '../../shared/agent-team/agent-team-types'
+import type { AgentTeamStore } from './agent-team-store'
+import { recordKeptWorktree } from './agent-team-worktree-cleanup'
 
 /** What the engine needs from Orca to start and end a seat's session. */
 export type AgentTeamLauncher = {
@@ -83,8 +85,8 @@ export type AgentTeamLauncher = {
     repoId: string,
     branch: string
   ): Promise<{ url: string; state: string; updatedAt: string } | null>
-  /** Removes the worktree of an issue that is done or discarded. */
-  removeWorktree(worktreeId: string): Promise<void>
+  /** Removes the worktree of an issue that is done or discarded; resolves to why it stayed, or null. */
+  removeWorktree(worktreeId: string): Promise<string | null>
 }
 
 /** The whole prompt of one step: Orca contract, delivery rules for this project, role, spec, seat, issue. */
@@ -209,7 +211,8 @@ export function closeFinishedAgentTeamSessions(
 /** A done or discarded issue no longer needs its worktrees; folder projects keep their folder. */
 export function removeFinishedAgentTeamWorktree(
   launcher: AgentTeamLauncher,
-  issue: AgentTeamIssue
+  issue: AgentTeamIssue,
+  store: Pick<AgentTeamStore, 'update'>
 ): void {
   const finished = issue.status === 'done' || issue.status === 'discarded'
   if (!finished || launcher.isFolderProject(issue.repoId)) {
@@ -220,7 +223,14 @@ export function removeFinishedAgentTeamWorktree(
     ...(issue.linkedWorktrees ?? []).map((linked) => linked.worktreeId)
   ]) {
     if (worktreeId) {
-      void launcher.removeWorktree(worktreeId).catch(() => undefined)
+      void launcher
+        .removeWorktree(worktreeId)
+        .catch((error: unknown) => (error instanceof Error ? error.message : String(error)))
+        .then(
+          (reason) =>
+            reason &&
+            store.update((current) => recordKeptWorktree(current, issue.id, worktreeId, reason))
+        )
     }
   }
 }

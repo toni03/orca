@@ -206,6 +206,8 @@ export type AgentTeamIssue = {
   mergeRequest?: { url: string }
   /** All merge requests of a grouped issue, mergeRequest first. */
   mergeRequests?: { url: string }[]
+  /** Worktrees left on disk when the issue finished, and why. */
+  keptWorktrees?: { worktreeId: string; reason: string }[]
   /** The Manager bot item that mirrors this issue's Needs you; replies on it decide the issue. */
   botItem?: AgentTeamBotItemLink
   createdAt: number

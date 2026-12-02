@@ -64,7 +64,11 @@ function formatIssues(result: IssueListReply): string {
       const team = result.teams.find((candidate) => candidate.id === issue.teamId)?.name ?? '?'
       const key = issue.tracker?.key ? ` ${issue.tracker.key}` : ''
       const waiting = result.waiting?.[issue.id] ? `  (${result.waiting[issue.id]})` : ''
-      return `${issue.id}${key}  [${issue.status}]  ${team} · round ${issue.round}  ${issue.title}${waiting}`
+      const kept = (issue.keptWorktrees ?? []).map(
+        (entry) =>
+          `\n    worktree kept: ${entry.reason}. Remove it with orca worktree rm --worktree id:${entry.worktreeId} --force`
+      )
+      return `${issue.id}${key}  [${issue.status}]  ${team} · round ${issue.round}  ${issue.title}${waiting}${kept.join('')}`
     })
     .join('\n')
 }

@@ -18,6 +18,7 @@ import { formatDuration, issueKey, issueStatusLabel, trackerLabel } from './team
 import { TeamDecisionForm } from './TeamDecisionForm'
 import { TeamIconButton } from './TeamIconButton'
 import { TeamIssueLinks } from './TeamIssueLinks'
+import { TeamKeptWorktrees } from './TeamKeptWorktrees'
 import { changeTotals, TeamIssueChanges, useIssueBranchChanges } from './TeamIssueChanges'
 import { TeamProjectAvatar } from './TeamProjectAvatar'
 import { IssueDetails, RoundReports, SessionsByRound } from './TeamIssueSheetSections'
@@ -131,6 +132,7 @@ function SheetBody({
         </SheetHeader>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4 scrollbar-sleek">
+        <TeamKeptWorktrees issue={issue} onOpen={onClose} />
         {issue.status === 'needs-you' && issue.needsYou ? (
           <section className="flex flex-col gap-2 rounded-lg border border-agent-question/45 bg-agent-question/5 p-3">
             <h3 className="text-sm font-semibold">
