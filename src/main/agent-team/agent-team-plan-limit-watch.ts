@@ -29,5 +29,5 @@ export function watchAgentTeamPlanLimits(
     onChange()
   }
   void limits.getState().then(apply)
-  return limits.onStateChange(apply)
+  return limits.onStateChange(({ rateLimits }) => apply(rateLimits))
 }
