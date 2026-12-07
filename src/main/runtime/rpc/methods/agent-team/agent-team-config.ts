@@ -30,6 +30,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
   defineMethod({
     name: 'team.seatUpdate',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamSeatUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -48,6 +49,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
   defineMethod({
     name: 'team.roles',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamRoleListParams,
     handler: (params) => {
       const state = requireAgentTeamService().getState()
@@ -58,6 +60,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
   defineMethod({
     name: 'team.roleCreate',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamRoleCreateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -79,6 +82,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
   defineMethod({
     name: 'team.roleUpdate',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamRoleUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -99,6 +103,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
   defineMethod({
     name: 'team.roleReset',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamRoleRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -111,6 +116,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
   defineMethod({
     name: 'team.roleDelete',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamRoleRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -125,6 +131,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
   defineMethod({
     name: 'team.projectShow',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamProjectShowParams,
     handler: async (params) => {
       const service = requireAgentTeamService()
@@ -134,6 +141,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
   defineMethod({
     name: 'team.projectUpdate',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamProjectUpdateParams,
     handler: async (params) => {
       const service = requireAgentTeamService()
@@ -164,6 +172,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
   defineMethod({
     name: 'team.groupUpdate',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamGroupUpdateParams,
     handler: async (params) => {
       const service = requireAgentTeamService()
@@ -200,6 +209,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
   defineMethod({
     name: 'team.groupRemove',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamGroupRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()

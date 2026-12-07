@@ -69,7 +69,7 @@ export async function createAgentTeamManagerBot(
     }
   })
   runtimeBotChats(runtime)
-    .sendToChat(bot.id, botFirstKickoff(bot), 'bot-created')
+    .sendToChat(bot.id, 'owner', botFirstKickoff(bot), 'bot-created')
     .catch((error: unknown) => console.warn('[agent-team] Manager first turn failed:', error))
   return bot
 }
@@ -111,7 +111,7 @@ export async function messageAgentTeamManagerBot(
   botId: string,
   text: string
 ): Promise<void> {
-  await runtimeBotChats(runtime).sendToChat(botId, text)
+  await runtimeBotChats(runtime).sendToChat(botId, 'owner', text)
 }
 
 type ManagerBotStore = Pick<AgentTeamStore, 'get' | 'update'>
