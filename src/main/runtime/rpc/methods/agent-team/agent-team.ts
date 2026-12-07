@@ -11,13 +11,11 @@ import {
   AgentTeamReportParams,
   AgentTeamSeatPauseParams
 } from '../../../../../shared/rpc-contract/agent-team-params'
-import type {
-  AgentTeamState,
-  AgentTeamStepResult
-} from '../../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamState } from '../../../../../shared/agent-team/agent-team-types'
 import { planRequestChanges } from '../../../../../shared/agent-team/agent-team-pipeline'
 import { describeWaiting } from '../../../../../shared/agent-team/agent-team-wait-reason'
 import { requireAgentTeamService } from '../../../../agent-team/agent-team-service-registry'
+import { stepResult } from './agent-team-step-result'
 
 /** An issue by its Orca id or, when unambiguous, its tracker key (`#48`, `API-128`). */
 function resolveIssueId(state: AgentTeamState, ref: string): string {
@@ -40,49 +38,18 @@ function resolveIssueId(state: AgentTeamState, ref: string): string {
   )
 }
 
-function stepResult(params: {
-  result: 'done' | 'blocked' | 'pass' | 'changes'
-  summary: string
-  questions?: string[]
-  options?: string[]
-  mergeRequestUrl?: string
-  mergeRequestUrls?: string[]
-  findings?: Extract<AgentTeamStepResult, { kind: 'changes' }>['findings']
-}): AgentTeamStepResult {
-  switch (params.result) {
-    case 'done':
-      return {
-        kind: 'done',
-        summary: params.summary,
-        ...(params.mergeRequestUrl ? { mergeRequestUrl: params.mergeRequestUrl } : {}),
-        ...(params.mergeRequestUrls && params.mergeRequestUrls.length > 1
-          ? { mergeRequestUrls: params.mergeRequestUrls }
-          : {})
-      }
-    case 'blocked':
-      return {
-        kind: 'blocked',
-        summary: params.summary,
-        questions: params.questions ?? [],
-        ...(params.options && params.options.length > 0 ? { options: params.options } : {})
-      }
-    case 'pass':
-      return { kind: 'pass', summary: params.summary, findings: params.findings ?? [] }
-    case 'changes':
-      return { kind: 'changes', summary: params.summary, findings: params.findings ?? [] }
-  }
-}
-
 export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.context',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamContextParams,
     handler: () => requireAgentTeamService().context()
   }),
   defineMethod({
     name: 'team.report',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamReportParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -97,6 +64,7 @@ export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.issueAnswer',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamIssueAnswerParams,
     handler: (params) => {
       requireAgentTeamService().execute({
@@ -110,6 +78,7 @@ export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.issueRequestChanges',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamIssueRequestChangesParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -145,6 +114,7 @@ export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.issueDecide',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamIssueDecideParams,
     handler: (params) => {
       requireAgentTeamService().execute({
@@ -158,6 +128,7 @@ export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.seatPause',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamSeatPauseParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -186,6 +157,7 @@ export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.issues',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamIssueListParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -205,6 +177,7 @@ export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.issueApprove',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamIssueIdsParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -216,6 +189,7 @@ export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.issueHold',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamIssueIdsParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -227,6 +201,7 @@ export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.issueUpdate',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamIssueUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -249,6 +224,7 @@ export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.issueDiscard',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamIssueIdsParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -262,6 +238,7 @@ export const AGENT_TEAM_METHODS = [
   defineMethod({
     name: 'team.issueCreate',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamIssueCreateParams,
     handler: (params) => {
       const service = requireAgentTeamService()

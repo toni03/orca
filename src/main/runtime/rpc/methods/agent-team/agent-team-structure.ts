@@ -35,6 +35,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
   defineMethod({
     name: 'team.show',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamRefParams,
     handler: (params) => {
       const state = requireAgentTeamService().getState()
@@ -44,6 +45,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
   defineMethod({
     name: 'team.create',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamCreateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -59,6 +61,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
   defineMethod({
     name: 'team.update',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -72,6 +75,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
   defineMethod({
     name: 'team.delete',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -83,6 +87,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
   defineMethod({
     name: 'team.stepAdd',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamStepAddParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -104,6 +109,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
   defineMethod({
     name: 'team.stepUpdate',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamStepUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -134,6 +140,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
   defineMethod({
     name: 'team.stepRemove',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamStepRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -146,6 +153,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
   defineMethod({
     name: 'team.seatAdd',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamSeatAddParams,
     handler: (params) => {
       if (!isTuiAgent(params.agent)) {
@@ -172,6 +180,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
   defineMethod({
     name: 'team.seatRetire',
     permission: 'workspace',
+    share: 'not-shared',
     params: AgentTeamSeatRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()
