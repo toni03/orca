@@ -15,6 +15,8 @@ import type { AgentTeamState } from '../../../../../shared/agent-team/agent-team
 import { planRequestChanges } from '../../../../../shared/agent-team/agent-team-pipeline'
 import { describeWaiting } from '../../../../../shared/agent-team/agent-team-wait-reason'
 import { requireAgentTeamService } from '../../../../agent-team/agent-team-service-registry'
+import { isAgentTeamProjectRepo } from '../../../../agent-team/agent-team-context-build'
+import { resolveIssueTarget } from '../../../../agent-team/agent-team-issue-target'
 import { stepResult } from './agent-team-step-result'
 
 /** An issue by its Orca id or, when unambiguous, its tracker key (`#48`, `API-128`). */
@@ -242,33 +244,26 @@ export const AGENT_TEAM_METHODS = [
     params: AgentTeamIssueCreateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
-      const before = new Set(service.getState().issues.map((issue) => issue.id))
-      const provider = service
-        .getState()
-        .projects.find((project) => project.repoId === params.repoId)?.tracker?.provider
-      if (params.trackerKey && !provider) {
-        throw new Error(
-          'Link a tracker to this project in Team settings before recording a tracker key.'
-        )
-      }
+      const current = service.getState()
+      const before = new Set(current.issues.map((issue) => issue.id))
+      const target = resolveIssueTarget(
+        current,
+        service.repoCatalog().repos.filter(isAgentTeamProjectRepo),
+        {
+          repo: params.repoId,
+          team: params.teamId,
+          trackerKey: params.trackerKey,
+          trackerUrl: params.trackerUrl
+        }
+      )
       const state = service.execute({
         kind: 'issue.create',
-        repoId: params.repoId,
-        teamId: params.teamId,
+        ...target,
         title: params.title,
         ...(params.body !== undefined ? { body: params.body } : {}),
         ...(params.criteria ? { criteria: params.criteria } : {}),
         ...(params.scope ? { scope: params.scope } : {}),
         ...(params.dependsOn ? { dependsOn: params.dependsOn } : {}),
-        ...(params.trackerKey && provider
-          ? {
-              tracker: {
-                provider,
-                key: params.trackerKey,
-                ...(params.trackerUrl ? { url: params.trackerUrl } : {})
-              }
-            }
-          : {}),
         ...(params.approved ? { approved: true } : {})
       })
       return { issue: state.issues.find((issue) => !before.has(issue.id)) ?? null }
