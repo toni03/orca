@@ -9,10 +9,12 @@ import {
   composeAgentTeamManagerSkill
 } from '../../shared/agent-team/agent-team-manager-prompt'
 import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
+import type { BotTemplateSkill } from '../../shared/bots/bot-templates'
+import type { AgentTeamManagerConfig } from '../../shared/agent-team/agent-team-manager-config'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { runtimeBotChats } from '../bots/bot-chat-session'
 import { applyBotPackage } from '../bots/bot-package-apply'
-import { botHomeFolder } from '../bots/bot-home'
+import { BOT_MEMORY_SEED, botHomeFolder } from '../bots/bot-home'
 import { botShareCreateDeps } from '../runtime/rpc/methods/bots-share-create-deps'
 import { managerScopeOf, pruneManagerBots } from '../../shared/agent-team/agent-team-manager-bots'
 import type { AgentTeamStore } from './agent-team-store'
@@ -22,12 +24,21 @@ export type AgentTeamManagerBotInput = {
   /** The team it manages alone; absent for the Manager of every team. */
   team?: { id: string; name: string }
   cliCommand: string | null
+  config?: AgentTeamManagerConfig
 }
 
 function managerPurpose(team: AgentTeamManagerBotInput['team']): string {
   return team
     ? `Manages the ${team.name} agent team in Orca (team id ${team.id}): only that team's issues, seats and steps.`
     : "Manages the user's agent teams in Orca: issues, seats, steps and what waits for the user."
+}
+
+/** Orca's template skills a Manager gets: its own and any the user chose. */
+function managerTemplateSkills(config: AgentTeamManagerConfig | undefined): BotTemplateSkill[] {
+  const chosen = (config?.skills ?? []).filter((skill): skill is BotTemplateSkill =>
+    Object.hasOwn(BOT_TEMPLATE_SKILL_TEXT, skill)
+  )
+  return [...new Set<BotTemplateSkill>([...AGENT_TEAM_MANAGER_TEMPLATE_SKILLS, ...chosen])]
 }
 
 /** Creates the Manager bot with its skill and sends its first turn, as New bot does. */
@@ -49,12 +60,31 @@ export async function createAgentTeamManagerBot(
     files: [
       {
         to: `${BOT_OWN_SKILLS_FOLDER}/${AGENT_TEAM_MANAGER_SKILL}/SKILL.md`,
-        text: composeAgentTeamManagerSkill(input.cliCommand)
+        text: composeAgentTeamManagerSkill(input.cliCommand, input.config?.skills)
       },
-      ...AGENT_TEAM_MANAGER_TEMPLATE_SKILLS.map((skill) => ({
+      ...managerTemplateSkills(input.config).map((skill) => ({
         to: `${BOT_OWN_SKILLS_FOLDER}/${skill}/SKILL.md`,
         text: BOT_TEMPLATE_SKILL_TEXT[skill]
-      }))
+      })),
+      ...(input.config?.soul
+        ? [
+            {
+              to: 'SOUL.md',
+              text: `${input.config.soul}
+`
+            }
+          ]
+        : []),
+      ...(input.config?.memorySeed
+        ? [
+            {
+              to: 'MEMORY.md',
+              text: `${BOT_MEMORY_SEED}
+${input.config.memorySeed}
+`
+            }
+          ]
+        : [])
     ],
     tools: [],
     schedules: [],
@@ -74,28 +104,36 @@ export async function createAgentTeamManagerBot(
   return bot
 }
 
-/** Rewrites the skill of existing Manager bots, so they follow this build's CLI, and adds Orca's template
- *  skills they lack; a template skill the owner edited stays as it is. */
+/** Rewrites the skill of existing Manager bots, so they follow this build's CLI and the user's Manager
+ *  setup, writes that setup's SOUL.md, and adds the template skills they lack; a template skill the owner
+ *  edited stays as it is, and MEMORY.md is never touched. */
 export async function refreshAgentTeamManagerSkill(
   runtime: OrcaRuntimeService,
   botIds: readonly string[],
-  cliCommand: string | null
+  cliCommand: string | null,
+  config?: AgentTeamManagerConfig
 ): Promise<void> {
   const deps = botShareCreateDeps(runtime)
-  const text = composeAgentTeamManagerSkill(cliCommand)
-  for (const bot of runtime.bots.list().filter((entry) => botIds.includes(entry.id))) {
-    const folder = join(
-      botHomeFolder(bot, deps.botsRoot()),
-      BOT_OWN_SKILLS_FOLDER,
-      AGENT_TEAM_MANAGER_SKILL
-    )
-    await deps.filesystem.makeDirectory(folder)
-    const path = join(folder, 'SKILL.md')
-    if ((await deps.filesystem.readText(path)) !== text) {
-      await deps.filesystem.writeText(path, text)
+  const text = composeAgentTeamManagerSkill(cliCommand, config?.skills)
+  const writeIfChanged = async (path: string, next: string): Promise<void> => {
+    if ((await deps.filesystem.readText(path)) !== next) {
+      await deps.filesystem.writeText(path, next)
     }
-    for (const skill of AGENT_TEAM_MANAGER_TEMPLATE_SKILLS) {
-      const skillFolder = join(botHomeFolder(bot, deps.botsRoot()), BOT_OWN_SKILLS_FOLDER, skill)
+  }
+  for (const bot of runtime.bots.list().filter((entry) => botIds.includes(entry.id))) {
+    const home = botHomeFolder(bot, deps.botsRoot())
+    const folder = join(home, BOT_OWN_SKILLS_FOLDER, AGENT_TEAM_MANAGER_SKILL)
+    await deps.filesystem.makeDirectory(folder)
+    await writeIfChanged(join(folder, 'SKILL.md'), text)
+    if (config?.soul) {
+      await writeIfChanged(
+        join(home, 'SOUL.md'),
+        `${config.soul}
+`
+      )
+    }
+    for (const skill of managerTemplateSkills(config)) {
+      const skillFolder = join(home, BOT_OWN_SKILLS_FOLDER, skill)
       const skillPath = join(skillFolder, 'SKILL.md')
       if ((await deps.filesystem.readText(skillPath)) === null) {
         await deps.filesystem.makeDirectory(skillFolder)
@@ -131,6 +169,7 @@ export async function addAgentTeamManagerBot(
   const bot = await createAgentTeamManagerBot(runtime, {
     agent: args.agent,
     cliCommand: args.cliCommand,
+    config: state.managerConfig,
     ...(team ? { team: { id: team.id, name: team.name } } : {})
   })
   store.update((current) => {
@@ -162,5 +201,5 @@ export async function syncAgentTeamManagerBots(
   const ids = [pruned?.shared, ...Object.values(pruned?.teams ?? {})].filter(
     (id): id is string => typeof id === 'string'
   )
-  await refreshAgentTeamManagerSkill(runtime, ids, cliCommand)
+  await refreshAgentTeamManagerSkill(runtime, ids, cliCommand, store.get().managerConfig)
 }

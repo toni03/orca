@@ -22,6 +22,7 @@ import {
 } from '../../../../shared/agent-team/agent-team-manager-bots'
 import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
 import { useEnabledAgents } from './use-enabled-agents'
+import { TeamManagerConfigForm } from './TeamManagerConfigForm'
 
 type BotAgent = Bot['agent']
 
@@ -188,6 +189,7 @@ export function TeamSettingsManager({ state }: { state: AgentTeamState }): React
           )}
         </p>
       ) : null}
+      {window.api.agentTeam ? <TeamManagerConfigForm saved={state.managerConfig} /> : null}
     </div>
   )
 }

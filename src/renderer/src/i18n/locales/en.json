@@ -22428,6 +22428,21 @@
         },
         "TeamKeptWorktreesBanner": {
           "title": "{{key}} is finished, but Orca kept its worktree"
+        },
+        "TeamManagerConfigForm": {
+          "saved": "Manager setup saved and applied to your Manager bots.",
+          "title": "Manager setup",
+          "help": "Kept in Orca, not in the bot: every Manager you create starts with it, and saving rewrites the SOUL and skills of the Managers you have. Their memory is never changed. Export it to give colleagues the same setup.",
+          "import": "Import",
+          "export": "Export",
+          "soul": "SOUL",
+          "soulHint": "Who the Manager is and how it works, written to its SOUL.md. Empty keeps each bot's own.",
+          "skills": "Skills",
+          "skillsHint": "Named in the Manager's orca-team skill, so plugin skills stay versioned in their plugin. Orca's template skills are copied into the bot.",
+          "memory": "Starting memory",
+          "memoryHint": "Added to a new Manager's MEMORY.md, one line per fact. Existing Managers keep theirs.",
+          "save": "Save",
+          "revert": "Revert"
         }
       },
       "ManagedSignInGate": {

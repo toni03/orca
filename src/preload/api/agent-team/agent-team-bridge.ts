@@ -11,6 +11,10 @@ export const agentTeamApi = {
     ipcRenderer.invoke(AGENT_TEAM_CHANNELS.writeProjectSpec, repoId, text),
   createManagerBot: (args) => ipcRenderer.invoke(AGENT_TEAM_CHANNELS.createManagerBot, args),
   setManagerScope: (scope) => ipcRenderer.invoke(AGENT_TEAM_CHANNELS.setManagerScope, scope),
+  setManagerConfig: (config) => ipcRenderer.invoke(AGENT_TEAM_CHANNELS.setManagerConfig, config),
+  exportManagerConfig: (config) =>
+    ipcRenderer.invoke(AGENT_TEAM_CHANNELS.exportManagerConfig, config),
+  importManagerConfig: () => ipcRenderer.invoke(AGENT_TEAM_CHANNELS.importManagerConfig),
   issueLiveStatus: (issueId) => ipcRenderer.invoke(AGENT_TEAM_CHANNELS.issueLiveStatus, issueId),
   listAgentDefinitions: () => ipcRenderer.invoke(AGENT_TEAM_CHANNELS.listAgentDefinitions),
   onChanged: (callback) => {

@@ -23,7 +23,12 @@ import {
 } from './agent-team-runtime-launcher'
 import { AgentTeamStore } from './agent-team-store'
 import { buildAgentTeamContext } from './agent-team-context-build'
-import { addAgentTeamManagerBot } from './agent-team-manager-bot'
+import { addAgentTeamManagerBot, syncAgentTeamManagerBots } from './agent-team-manager-bot'
+import {
+  isEmptyManagerConfig,
+  normalizeManagerConfig,
+  type AgentTeamManagerConfig
+} from '../../shared/agent-team/agent-team-manager-config'
 import { startAgentTeamBackground } from './agent-team-background'
 import type { AgentTeamUsageSources } from './agent-team-usage-collector'
 import { resolveAgentTeamCliCommand } from './agent-team-cli-command'
@@ -162,6 +167,19 @@ export class AgentTeamService {
 
   setManagerScope(scope: AgentTeamManagerScope): AgentTeamState {
     return this.store.update((state) => ({ ...state, managerScope: scope }))
+  }
+
+  /** Saves the user's Manager setup and rewrites the SOUL and skills of every Manager bot to match. */
+  setManagerConfig(config: AgentTeamManagerConfig | null): AgentTeamState {
+    const normalized = config ? normalizeManagerConfig(config) : undefined
+    const next = this.store.update((state) => {
+      const { managerConfig: _previous, ...rest } = state
+      return isEmptyManagerConfig(normalized) ? rest : { ...rest, managerConfig: normalized }
+    })
+    void syncAgentTeamManagerBots(this.runtime, this.store, resolveAgentTeamCliCommand()).catch(
+      (error: unknown) => console.warn('[agent-team] applying the Manager setup failed:', error)
+    )
+    return next
   }
 
   /** Orca's repos and project groups, for CLI commands that name a project or group. */
