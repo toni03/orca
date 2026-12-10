@@ -165,14 +165,16 @@ export function renderMobileSettingsSection(
               'Control terminals and agents from your phone.'
             )
           : t(
-              'components.settings.mobile.localOnlyNotice',
-              'Control terminals and agents from your phone. These settings apply to this computer, not {{host}}.',
+              'components.settings.mobile.remoteHostDescription',
+              'Control terminals and agents on {{host}} from your phone.',
               { host: serverName }
             )
       }
       searchEntries={navigation.getSectionSearchEntries('mobile')}
     >
-      {view.isSectionMounted('mobile') ? <MobileSettingsPane /> : null}
+      {view.isSectionMounted('mobile') ? (
+        <MobileSettingsPane hostScope={model.settingsHostScope} />
+      ) : null}
     </SettingsSection>
   ) : null
 }
@@ -322,3 +324,5 @@ export function renderWorkspaceCleanupSettingsSection(
     </SettingsSection>
   ) : null
 }
+
+export { renderTeamSettingsSection } from '../team/team-settings-section'
