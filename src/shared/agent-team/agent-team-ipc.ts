@@ -11,6 +11,9 @@ export const AGENT_TEAM_CHANNELS = {
   writeProjectSpec: 'agentTeam:writeProjectSpec',
   createManagerBot: 'agentTeam:createManagerBot',
   setManagerScope: 'agentTeam:setManagerScope',
+  setManagerConfig: 'agentTeam:setManagerConfig',
+  exportManagerConfig: 'agentTeam:exportManagerConfig',
+  importManagerConfig: 'agentTeam:importManagerConfig',
   issueLiveStatus: 'agentTeam:issueLiveStatus',
   listAgentDefinitions: 'agentTeam:listAgentDefinitions',
   changed: 'agentTeam:changed'

@@ -21048,6 +21048,21 @@
           "remove": "Quitar {{skill}}",
           "add": "Añadir skill…"
         },
+        "TeamManagerConfigForm": {
+          "saved": "Configuración del Manager guardada y aplicada a tus bots Manager.",
+          "title": "Configuración del Manager",
+          "help": "Se guarda en Orca, no en el bot: cada Manager que crees parte de ella, y al guardar se reescriben el SOUL y las skills de los Managers que ya tienes. Su memoria no se toca nunca. Expórtala para que tus compañeros partan de la misma.",
+          "import": "Importar",
+          "export": "Exportar",
+          "soul": "SOUL",
+          "soulHint": "Quién es el Manager y cómo trabaja; se escribe en su SOUL.md. Vacío, cada bot conserva el suyo.",
+          "skills": "Skills",
+          "skillsHint": "Se nombran en la skill orca-team del Manager, así las skills de plugin siguen versionadas en su plugin. Las skills de plantilla de Orca se copian en el bot.",
+          "memory": "Memoria inicial",
+          "memoryHint": "Se añade al MEMORY.md de un Manager nuevo, una línea por dato. Los Managers que ya existen conservan la suya.",
+          "save": "Guardar",
+          "revert": "Descartar"
+        },
         "TeamManagerButton": {
           "setUp": "Configurar el Manager"
         },

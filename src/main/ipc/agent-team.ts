@@ -4,8 +4,13 @@ import { AGENT_TEAM_CHANNELS } from '../../shared/agent-team/agent-team-ipc'
 import type { AgentTeamState } from '../../shared/agent-team/agent-team-types'
 import type { AgentTeamManagerScope } from '../../shared/agent-team/agent-team-manager-bots'
 import type { Bot } from '../../shared/bot-types'
+import type { AgentTeamManagerConfig } from '../../shared/agent-team/agent-team-manager-config'
 import type { AgentTeamService } from '../agent-team/agent-team-service'
 import { listAgentDefinitions } from '../agent-team/agent-team-agent-definitions'
+import {
+  exportManagerConfigFile,
+  importManagerConfigFile
+} from '../agent-team/agent-team-manager-config-file'
 
 function broadcastAgentTeamState(state: AgentTeamState): void {
   for (const window of BrowserWindow.getAllWindows()) {
@@ -38,6 +43,16 @@ export function registerAgentTeamHandlers(service: AgentTeamService): () => void
   ipcMain.handle(AGENT_TEAM_CHANNELS.setManagerScope, (_event, scope: AgentTeamManagerScope) =>
     service.setManagerScope(scope)
   )
+  ipcMain.handle(
+    AGENT_TEAM_CHANNELS.setManagerConfig,
+    (_event, config: AgentTeamManagerConfig | null) => service.setManagerConfig(config)
+  )
+  ipcMain.handle(AGENT_TEAM_CHANNELS.exportManagerConfig, (event, config: AgentTeamManagerConfig) =>
+    exportManagerConfigFile(event.sender, config)
+  )
+  ipcMain.handle(AGENT_TEAM_CHANNELS.importManagerConfig, (event) =>
+    importManagerConfigFile(event.sender)
+  )
   ipcMain.handle(AGENT_TEAM_CHANNELS.issueLiveStatus, (_event, issueId: string) =>
     service.issueLiveStatus(issueId)
   )
@@ -52,6 +67,9 @@ export function registerAgentTeamHandlers(service: AgentTeamService): () => void
       AGENT_TEAM_CHANNELS.writeProjectSpec,
       AGENT_TEAM_CHANNELS.createManagerBot,
       AGENT_TEAM_CHANNELS.setManagerScope,
+      AGENT_TEAM_CHANNELS.setManagerConfig,
+      AGENT_TEAM_CHANNELS.exportManagerConfig,
+      AGENT_TEAM_CHANNELS.importManagerConfig,
       AGENT_TEAM_CHANNELS.issueLiveStatus,
       AGENT_TEAM_CHANNELS.listAgentDefinitions
     ]) {

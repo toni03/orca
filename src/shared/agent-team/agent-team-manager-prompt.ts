@@ -1,4 +1,5 @@
 import { orcaCliNote } from './agent-team-session-prompt'
+import { managerSkillsSection } from './agent-team-manager-config'
 
 /** The skill folder name in a Manager bot's home. */
 export const AGENT_TEAM_MANAGER_SKILL = 'orca-team'
@@ -7,7 +8,10 @@ export const AGENT_TEAM_MANAGER_SKILL = 'orca-team'
 export const AGENT_TEAM_MANAGER_TEMPLATE_SKILLS = ['issue-triage', 'status-brief'] as const
 
 /** The Manager bot's orca-team skill; live state comes from `orca team context`. */
-export function composeAgentTeamManagerSkill(cliCommand: string | null): string {
+export function composeAgentTeamManagerSkill(
+  cliCommand: string | null,
+  skills: readonly string[] = []
+): string {
   const note = orcaCliNote(cliCommand)
   return [
     '---',
@@ -62,6 +66,7 @@ export function composeAgentTeamManagerSkill(cliCommand: string | null): string 
     '- Issues that wait for the user show up as your items whose title starts with "Team ·". Orca makes them, asks the user with quick replies and applies the reply to the team itself: never change those items\' status and never answer them for the user. When the user answers one in this chat instead, apply it with `orca team issue …` as above.',
     '- Tell the user about a Needs you item only when they ask what is waiting; Orca already shows it to them on desktop and phone.',
     '',
+    ...managerSkillsSection(skills),
     '## Never',
     '',
     '- Edit code, push, merge or open pull or merge requests yourself: Build seats open them and Check seats comment on them.',

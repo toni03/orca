@@ -1,6 +1,7 @@
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type { TaskProvider } from '../work-items/task-providers'
 import type { AgentTeamManagerBots, AgentTeamManagerScope } from './agent-team-manager-bots'
+import type { AgentTeamManagerConfig } from './agent-team-manager-config'
 
 /** Orca routes by step type only; role names and prompts belong to the user. */
 export type AgentTeamStepType = 'build' | 'check'
@@ -265,4 +266,6 @@ export type AgentTeamState = {
   managerScope?: AgentTeamManagerScope
   /** The Orca bots that are the Manager; created from Settings, deleted like any bot. */
   managerBots?: AgentTeamManagerBots
+  /** The user's Manager setup, applied to every Manager bot; absent uses Orca's. */
+  managerConfig?: AgentTeamManagerConfig
 }
