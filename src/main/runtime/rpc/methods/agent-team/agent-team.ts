@@ -4,6 +4,7 @@ import {
   AgentTeamContextParams,
   AgentTeamIssueAnswerParams,
   AgentTeamIssueDecideParams,
+  AgentTeamIssueDoneParams,
   AgentTeamIssueIdsParams,
   AgentTeamIssueListParams,
   AgentTeamIssueRequestChangesParams,
@@ -11,34 +12,14 @@ import {
   AgentTeamReportParams,
   AgentTeamSeatPauseParams
 } from '../../../../../shared/rpc-contract/agent-team-params'
-import type { AgentTeamState } from '../../../../../shared/agent-team/agent-team-types'
 import { planRequestChanges } from '../../../../../shared/agent-team/agent-team-pipeline'
+import { requireMarkDone } from '../../../../../shared/agent-team/agent-team-mark-done'
 import { describeWaiting } from '../../../../../shared/agent-team/agent-team-wait-reason'
 import { requireAgentTeamService } from '../../../../agent-team/agent-team-service-registry'
 import { isAgentTeamProjectRepo } from '../../../../agent-team/agent-team-context-build'
 import { resolveIssueTarget } from '../../../../agent-team/agent-team-issue-target'
 import { stepResult } from './agent-team-step-result'
-
-/** An issue by its Orca id or, when unambiguous, its tracker key (`#48`, `API-128`). */
-function resolveIssueId(state: AgentTeamState, ref: string): string {
-  const wanted = ref.trim()
-  if (state.issues.some((issue) => issue.id === wanted)) {
-    return wanted
-  }
-  const key = wanted.replace(/^#/, '').toLowerCase()
-  const matches = state.issues.filter(
-    (issue) =>
-      issue.status !== 'discarded' && issue.tracker?.key.replace(/^#/, '').toLowerCase() === key
-  )
-  if (matches.length === 1) {
-    return matches[0].id
-  }
-  throw new Error(
-    matches.length > 1
-      ? `${ref} matches several issues; pass the issue id from orca team issues.`
-      : `No issue ${ref}. Run orca team issues to list them.`
-  )
-}
+import { resolveIssueId } from '../../../../agent-team/agent-team-issue-ref'
 
 export const AGENT_TEAM_METHODS = [
   defineMethod({
@@ -111,6 +92,28 @@ export const AGENT_TEAM_METHODS = [
         roundsPerIssue: state.workflow.roundsPerIssue,
         overLimit: plan.overLimit
       }
+    }
+  }),
+  defineMethod({
+    name: 'team.issueDone',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: AgentTeamIssueDoneParams,
+    handler: (params) => {
+      const service = requireAgentTeamService()
+      const state = service.getState()
+      const issueId = resolveIssueId(state, params.issueId)
+      const issue = state.issues.find((candidate) => candidate.id === issueId)
+      if (!issue) {
+        throw new Error(`No issue ${params.issueId}.`)
+      }
+      requireMarkDone(issue)
+      service.execute({
+        kind: 'issue.decide',
+        issueId,
+        decision: { kind: 'done', ...(params.text ? { note: params.text } : {}) }
+      })
+      return { issueId, key: issue.tracker?.key ?? null }
     }
   }),
   defineMethod({

@@ -52,7 +52,7 @@ export const AgentTeamIssueDecideParams = z.object({
     z.object({ kind: z.literal('resume') }),
     z.object({ kind: z.literal('answer'), note: z.string().trim().min(1) }),
     z.object({ kind: z.literal('request-changes'), note: z.string().trim().min(1) }),
-    z.object({ kind: z.literal('done') }),
+    z.object({ kind: z.literal('done'), note: z.string().trim().min(1).optional() }),
     z.object({ kind: z.literal('discard') })
   ])
 })
@@ -68,6 +68,12 @@ export const AgentTeamIssueRequestChangesParams = z.object({
   text: requiredString('Missing --text'),
   /** A Build step of the issue's team by name or id; defaults to the closest one before. */
   step: z.string().trim().min(1).optional()
+})
+
+/** Closes an issue ready or escalated after its Check steps, like Mark done in the board. */
+export const AgentTeamIssueDoneParams = z.object({
+  issueId: requiredString('Missing --issue'),
+  text: z.string().trim().min(1).optional()
 })
 
 /** Issues that move between Not approved and the queue together. */

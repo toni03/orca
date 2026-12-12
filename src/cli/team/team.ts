@@ -100,6 +100,9 @@ function formatContext(context: AgentTeamContext): string {
       )
     )
   ])
+  const ready = context.queue
+    .filter((issue) => issue.readyToMarkDone)
+    .map((issue) => issue.key ?? issue.id)
   return [
     'Projects:',
     ...projects,
@@ -107,7 +110,10 @@ function formatContext(context: AgentTeamContext): string {
     'Teams:',
     ...teams,
     '',
-    `Queue: ${context.queue.length} open issues (use --json for specs and the queue)`
+    `Queue: ${context.queue.length} open issues (use --json for specs and the queue)`,
+    ...(ready.length > 0
+      ? [`Ready to mark done: ${ready.join(', ')} (orca team issue done --issue <issueId>)`]
+      : [])
   ].join('\n')
 }
 
@@ -183,6 +189,19 @@ export const TEAM_HANDLERS: Record<string, CommandHandler> = {
       ...(step ? { step } : {})
     })
     printResult(response, json, formatRequestChanges)
+  },
+  'team issue done': async ({ flags, client, json }) => {
+    const text = getOptionalStringFlag(flags, 'text')
+    const response = await client.call<{ issueId: string; key: string | null }>('team.issueDone', {
+      issueId: getRequiredStringFlag(flags, 'issue'),
+      ...(text ? { text } : {})
+    })
+    printResult(
+      response,
+      json,
+      (result) =>
+        `Marked done: ${result.key ?? result.issueId}. Issues that depend on it can start.`
+    )
   },
   'team issue approve': async ({ flags, client, json }) => {
     const response = await client.call<{ issues: AgentTeamIssue[] }>('team.issueApprove', {
