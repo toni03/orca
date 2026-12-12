@@ -1,3 +1,4 @@
+import { bodyWithDoneNote } from './agent-team-mark-done'
 import type {
   AgentTeam,
   AgentTeamAssignment,
@@ -194,7 +195,7 @@ export type AgentTeamUserDecision =
   | { kind: 'answer'; note: string }
   /** Returns the work to a Build step; without stepIndex, the closest Build before the current step. */
   | { kind: 'request-changes'; note: string; stepIndex?: number }
-  | { kind: 'done' }
+  | { kind: 'done'; note?: string }
   | { kind: 'discard' }
 
 /** The user's answer to a Needs you item. */
@@ -247,14 +248,13 @@ export function applyAgentTeamUserDecision(args: {
       }
     }
     case 'done':
-      return { ...base, status: 'done' }
+      return { ...base, status: 'done', body: bodyWithDoneNote(issue.body, decision.note) }
     case 'discard':
       return { ...base, status: 'discarded' }
   }
 }
 
 const REQUEST_CHANGES_REASONS = new Set(['ready', 'escalated', 'blocked'])
-
 /**
  * Where a request for changes sends an issue that waits after a Check, and whether it goes past
  * the rounds per issue. Throws when the issue is not waiting after a Check or the step is not a

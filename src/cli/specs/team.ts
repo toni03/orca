@@ -69,6 +69,18 @@ export const TEAM_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['team', 'issue', 'done'],
+    summary: 'Mark an issue done once every step passed, so the issues that depend on it can start',
+    usage: 'orca team issue done --issue <issueId> [--text <note>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'issue', 'text'],
+    notes: [
+      'Same as Mark done in the board: works on issues ready (every step passed) or escalated after their Check steps.',
+      'The note is kept at the end of the issue description. Orca removes the issue worktree as the board does and keeps it, with the reason, when it cannot.',
+      'orca team context marks the issues that wait only for this.'
+    ],
+    examples: ['orca team issue done --issue #125 --text "Merged after the owner\'s OK"']
+  },
+  {
     path: ['team', 'issue', 'approve'],
     summary: 'Approve issues so they join the priority queue',
     usage: 'orca team issue approve --issue <issueId>... [--json]',

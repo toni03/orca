@@ -89,6 +89,7 @@ export async function buildAgentTeamContext(
         key: issue.tracker?.key ?? null,
         ...issueStep(state, issue),
         needsYou: issue.status === 'needs-you' ? (issue.needsYou?.reason ?? null) : null,
+        readyToMarkDone: issue.status === 'needs-you' && issue.needsYou?.reason === 'ready',
         round: issue.round,
         waiting: waiting[issue.id] ?? null
       }))

@@ -113,6 +113,9 @@ export function formatTeamFlagHelp(command: string, flag: string): string | unde
   if (flag === 'repo' && command === 'team group update') {
     return line('--repo <repoId>', 'Repo of the group that takes part; repeat, replaces the list')
   }
+  if (flag === 'text' && command === 'team issue done') {
+    return line('--text <note>', 'Note kept at the end of the issue description')
+  }
   if (flag === 'title' && command === 'team issue update') {
     return line('--title <text>', 'New issue title')
   }

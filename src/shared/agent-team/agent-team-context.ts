@@ -46,6 +46,8 @@ export type AgentTeamContext = {
     stepType: AgentTeamStepType | null
     /** Why it waits for the user when its status is needs-you. */
     needsYou: AgentTeamNeedsYouReason | null
+    /** Every step passed: only orca team issue done (or a request for changes) is left. */
+    readyToMarkDone: boolean
     round: number
     /** Why a queued issue has not started yet; null when it is not waiting. */
     waiting: string | null
