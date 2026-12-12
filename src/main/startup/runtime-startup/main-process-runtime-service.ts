@@ -1,3 +1,4 @@
+import { initializeMainProcessAgentTeam } from './main-process-agent-team'
 import {
   desktopWorkspaceSleepPlatform,
   installDesktopWorkspaceVmWaker,
@@ -210,4 +211,5 @@ export function configureRuntimeServices(
       return resolveHostAgentBaseEnvironment(store.getSettings())
     }
   })
+  initializeMainProcessAgentTeam(core, store)
 }

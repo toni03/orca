@@ -5,13 +5,9 @@ import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
 
 /** Desktop only: a headless serve host has no Team view to answer Needs you items. */
-export function initializeMainProcessAgentTeam(
-  core: DesktopCore,
-  store: Store,
-  isServeMode: boolean
-): void {
+export function initializeMainProcessAgentTeam(core: DesktopCore, store: Store): void {
   const runtime = core.runtime
-  if (!runtime || isServeMode) {
+  if (!runtime || process.argv.includes('--serve')) {
     return
   }
   const service = createAgentTeamService(
