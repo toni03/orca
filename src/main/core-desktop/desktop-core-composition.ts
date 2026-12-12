@@ -30,7 +30,6 @@ import {
   configureRuntimeServices
 } from '../startup/runtime-startup/main-process-runtime-service'
 import { createRuntimeAutomationService } from '../automations/runtime-automation-service'
-import { initializeMainProcessAgentTeam } from '../startup/runtime-startup/main-process-agent-team'
 import { createRendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
 import { initializeMainProcessPlugins } from '../startup/plugin-startup/main-process-plugins'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
@@ -258,7 +257,6 @@ export async function composeDesktopCore(
     userDataPath: paths.userData,
     isPackaged: paths.isPackaged
   })
-  initializeMainProcessAgentTeam(core, store, native.isServeMode())
   installFirstWorkRenameHookSubscription(firstWorkRenameDeps(store, runtime))
   installAgentTurnWorktreeActivity()
   await initializeMainProcessPlugins(core, store)
@@ -289,6 +287,16 @@ export async function composeDesktopCore(
     const { startMcpAgentFileSync } = await import('../mcp-servers/agent-files/mcp-agent-file-sync')
     deps.registerCleanup(startMcpAgentFileSync())
   })
+  if (process.platform === 'linux') {
+    void providerMaintenanceReady
+      .then(() => (native.isQuitting() ? null : import('../theme/external-palette-watcher')))
+      .then((mod) => {
+        if (mod && !native.isQuitting()) {
+          const { dispose } = mod.startLinuxExternalPaletteWatcher(store, { home: paths.home })
+          deps.registerCleanup(dispose)
+        }
+      })
+  }
   // Register launch reconciliation now; defer background probes and scratch cleanup until first paint.
   startCodexHooks({
     startAfter: providerMaintenanceReady,
