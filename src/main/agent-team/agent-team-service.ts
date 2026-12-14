@@ -45,6 +45,8 @@ import { AgentTeamTrackerSync } from './agent-team-tracker-sync'
 import { effectiveProjectSpecStorage } from '../../shared/agent-team/agent-team-spec-storage'
 import type { AgentTeamContext } from '../../shared/agent-team/agent-team-context'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
+import { managerTeamChat } from './agent-team-manager-team-chat'
+import { resolveManagerBot, setManagerSummary, tellManagerOwner } from './agent-team-manager-notes'
 
 const TICK_INTERVAL_MS = 30_000
 const RECONCILE_DELAY_MS = 15_000
@@ -71,7 +73,8 @@ export class AgentTeamService {
   ) {
     this.launcher = createAgentTeamRuntimeLauncher(runtime, repos, (teamId) => {
       const botId = managerBotIdFor(store.get(), teamId)
-      return botId ? (runtime.bots.list().find((bot) => bot.id === botId) ?? null) : null
+      const bot = botId ? runtime.bots.list().find((entry) => entry.id === botId) : undefined
+      return bot ? { ...bot, coordinatorChat: () => managerTeamChat(runtime, store, bot) } : null
     })
     this.trackerSync = new AgentTeamTrackerSync(store, runtime, repos)
     this.engine = new AgentTeamEngine(store, this.launcher)
@@ -180,6 +183,19 @@ export class AgentTeamService {
       (error: unknown) => console.warn('[agent-team] applying the Manager setup failed:', error)
     )
     return next
+  }
+
+  /** The Manager a CLI call means: named, the calling chat's bot, or the only one. */
+  managerBot(target: { manager?: string; callerBotId?: string }): Bot {
+    return resolveManagerBot(this.store.get(), this.runtime.bots.list(), target)
+  }
+
+  tellOwner(bot: Bot, text: string): Promise<void> {
+    return tellManagerOwner(this.runtime, this.store, bot, text)
+  }
+
+  setManagerSummary(botId: string, text: string): AgentTeamState {
+    return setManagerSummary(this.store, botId, text)
   }
 
   /** Orca's repos and project groups, for CLI commands that name a project or group. */

@@ -20,6 +20,8 @@ import {
 import type { BotWorkspacePlace } from '../../shared/bots/bot-spawned-agent-mute'
 import { listeningClients } from './orchestration/federation/client-asks/client-ask-listeners'
 import { OrcaRuntimeWithBots } from './orca-runtime-bots'
+import { isManagerTeamChat } from '../../shared/agent-team/agent-team-manager-team-chats'
+import { currentAgentTeamService } from '../agent-team/agent-team-service-registry'
 
 /** The bot side of the structured chat host and phone attention, layered on the bots it reads. */
 export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots {
@@ -106,12 +108,14 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
     const isWorkspaceMuted = (id: string) => this.isWorkspaceNotificationMuted(id)
     type Muted = Parameters<typeof isStructuredAttentionMuted>
     return {
-      isMuted: (scope: Muted[1], news: Muted[2]) =>
+      isMuted: (scope: Muted[1], news: Muted[2], sessionId: string) =>
         isStructuredAttentionMuted(
           { isWorkspaceMuted, bots: () => this.wiredBotLookup.byHomeList(scope.workspaceId) },
           scope,
           news
-        ),
+        ) ||
+        (news.agentState === 'done' &&
+          isManagerTeamChat(currentAgentTeamService()?.getState(), sessionId)),
       readBotWorkspacePlace: (scope: Muted[1]) =>
         this.readBotWorkspacePlace(scope.workspaceId, scope.executionHostId),
       readBotGroupRoom: (sessionId: string) => this.botSessions.groupRoomOf(sessionId),

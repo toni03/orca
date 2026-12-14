@@ -13,3 +13,8 @@ export function requireAgentTeamService(): AgentTeamService {
   }
   return current
 }
+
+/** The running service, or null on a serve host or before it starts. */
+export function currentAgentTeamService(): AgentTeamService | null {
+  return current
+}

@@ -12,7 +12,6 @@ import {
 import type { AgentTeamLauncher } from './agent-team-launcher'
 import { BOT_TEMPLATE_SKILLS, type BotTemplateSkill } from '../../shared/bots/bot-templates'
 import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
-import type { Bot } from '../../shared/bot-types'
 import { keptSessionMethods } from './agent-team-kept-sessions'
 import { readAgentDefinition } from './agent-team-agent-definitions'
 import { runtimeWorktreeMethods } from './agent-team-runtime-worktrees'
@@ -23,7 +22,8 @@ import {
   stopWorkerSeat,
   workerSeatDispatch,
   workerSeatHandle,
-  WorkerSeatWatch
+  WorkerSeatWatch,
+  type WorkerSeatManager
 } from './agent-team-worker-seats'
 
 /** Lets the report command print its answer before the tab goes away. */
@@ -48,7 +48,7 @@ export function createAgentTeamRuntimeLauncher(
   runtime: OrcaRuntimeService,
   store: Store,
   /** The Manager bot that coordinates a team's seats as Orca workers; null keeps terminal seats. */
-  managerFor: (teamId: string) => Bot | null = () => null
+  managerFor: (teamId: string) => WorkerSeatManager | null = () => null
 ): AgentTeamLauncher {
   const ptyIdByHandle = new Map<string, string>()
   const turnStopListeners = new Set<(handle: string, reason: string) => void>()
@@ -58,7 +58,10 @@ export function createAgentTeamRuntimeLauncher(
     }
   })
   // Orca workers take no extra dirs, so a grouped issue's seats stay terminals that can add them.
-  const workerManager = (teamId: string, extraDirs: string[] | undefined): Bot | null => {
+  const workerManager = (
+    teamId: string,
+    extraDirs: string[] | undefined
+  ): WorkerSeatManager | null => {
     const manager = extraDirs?.length || !runtime.bots.enabled() ? null : managerFor(teamId)
     return manager?.chatSessionId ? manager : null
   }

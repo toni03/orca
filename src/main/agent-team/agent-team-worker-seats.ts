@@ -33,6 +33,9 @@ export function workerSeatDispatch(handle: string): string | null {
   return handle.startsWith(WORKER_HANDLE_PREFIX) ? handle.slice(WORKER_HANDLE_PREFIX.length) : null
 }
 
+/** The Manager bot that coordinates worker seats, and the chat of it that takes their mail. */
+export type WorkerSeatManager = Bot & { coordinatorChat: () => Promise<string> }
+
 export type WorkerSeatPlacement =
   | { kind: 'new-worktree'; repoId: string; name: string; baseBranch?: string }
   | { kind: 'worktree'; worktreeId: string }
@@ -48,14 +51,11 @@ type WorkerStartReceipt = {
 
 async function managerCaller(
   runtime: OrcaRuntimeService,
-  manager: Bot
+  manager: WorkerSeatManager
 ): Promise<OrchestrationSessionCaller> {
-  if (!manager.chatSessionId) {
-    throw new Error(`The ${manager.name} bot has no chat yet.`)
-  }
   const { sessionId, record } = await readActingSessionRecord(
     runtime,
-    manager.chatSessionId,
+    await manager.coordinatorChat(),
     'orchestration.workerStart'
   )
   return Object.freeze({
@@ -68,7 +68,7 @@ async function managerCaller(
 /** Starts a seat's step as a worker of the Manager's chat; the prompt is the worker's task. */
 export async function startWorkerSeat(
   runtime: OrcaRuntimeService,
-  manager: Bot,
+  manager: WorkerSeatManager,
   args: { placement: WorkerSeatPlacement; seat: AgentTeamSeat; prompt: string; title: string }
 ): Promise<{ dispatchId: string; worktreeId?: string; branch?: string }> {
   const caller = await managerCaller(runtime, manager)
@@ -123,7 +123,7 @@ export async function startWorkerSeat(
  */
 export async function continueWorkerSeat(
   runtime: OrcaRuntimeService,
-  manager: Bot,
+  manager: WorkerSeatManager,
   args: { dispatchId: string; prompt: string; fullPrompt: string; title: string }
 ): Promise<{ dispatchId: string; continued: boolean } | null> {
   const db = runtime.getOrchestrationDb()

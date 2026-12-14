@@ -112,6 +112,13 @@ const MANAGER_FLAG_HELP: Record<string, string> = {
   'memory-file': line('--memory-file <path>', 'Read the starting memory from a file')
 }
 
+const NOTES_FLAG_HELP: Record<string, string> = {
+  text: line('--text <text>', 'What the user reads; plain text'),
+  'text-file': line('--text-file <path>', 'Read the text from a file'),
+  clear: line('--clear', 'Remove the summary'),
+  manager: line('--manager <bot>', "Manager bot id or name; defaults to the calling chat's")
+}
+
 export function formatTeamFlagHelp(command: string, flag: string): string | undefined {
   if (!command.startsWith('team ')) {
     return undefined
@@ -127,6 +134,12 @@ export function formatTeamFlagHelp(command: string, flag: string): string | unde
   }
   if (command === 'team manager update' && MANAGER_FLAG_HELP[flag]) {
     return MANAGER_FLAG_HELP[flag]
+  }
+  if (command === 'team tell' || command.startsWith('team summary')) {
+    const help = NOTES_FLAG_HELP[flag]
+    if (help) {
+      return help
+    }
   }
   if (flag === 'text' && command === 'team issue done') {
     return line('--text <note>', 'Note kept at the end of the issue description')

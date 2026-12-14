@@ -65,6 +65,7 @@ import { readBotOwnChats } from '@/lib/bot-own-work'
 import { ownBotHost } from '@/lib/bot-hosts'
 import type { StructuredTab } from '../status/structured-agent-session-tabs'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { isRoutineTeamChatNews } from '../../../agent-team/manager-team-chat-news'
 
 export function dispatchStructuredTurnCompletionAttention(
   tab: StructuredTab,
@@ -96,7 +97,7 @@ function dispatchStructuredAttention(
   }
   const sessionId = edge.type === 'prompt' ? edge.prompt.sessionId : edge.completion.sessionId
   // Recheck session ownership where the pane key is minted so old news cannot mark a rebound tab.
-  if (sessionId !== tab.entityId) {
+  if (sessionId !== tab.entityId || isRoutineTeamChatNews(news, sessionId)) {
     return
   }
   const origin = structuredAttentionOrigin(edge)

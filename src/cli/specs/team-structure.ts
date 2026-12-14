@@ -174,5 +174,36 @@ export const TEAM_STRUCTURE_COMMAND_SPECS: CommandSpec[] = [
       'orca team manager update --instructions-file manager-soul.md --skill itg-agent-team:coordinator',
       'orca team manager show --json'
     ]
+  },
+  {
+    path: ['team', 'tell'],
+    summary: 'Tell the user something in the Manager Home Chat, from its Team chat',
+    usage: 'orca team tell (--text <text> | --text-file <path>) [--manager <bot>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-file', 'manager'],
+    notes: [
+      'Team updates and worker mail reach a Manager in its Team chat, which the user does not follow. Use this only for what the user must know or decide: it adds a notice to the Home Chat without starting a turn, shows a toast in Orca and alerts paired phones.',
+      'From a Manager chat it is that Manager; elsewhere pass --manager when there is more than one.'
+    ],
+    examples: [
+      'orca team tell --text "ENG-12 is ready to merge; ENG-15 needs your call on the API name."'
+    ]
+  },
+  {
+    path: ['team', 'summary', 'show'],
+    summary: 'Show the summary this Manager keeps on the Team page',
+    usage: 'orca team summary show [--manager <bot>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'manager']
+  },
+  {
+    path: ['team', 'summary', 'set'],
+    summary: 'Replace the summary this Manager keeps on the Team page',
+    usage:
+      'orca team summary set (--text <text> | --text-file <path> | --clear) [--manager <bot>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-file', 'clear', 'manager'],
+    notes: [
+      'Each Manager has its own summary, shown on the Team page under its name and teams: what waits for the user, what is under way and what closed today. Keep it current instead of waiting to be asked.',
+      'From a Manager chat it is that Manager; elsewhere pass --manager when there is more than one.'
+    ],
+    examples: ['orca team summary set --text-file summary.md']
   }
 ]

@@ -11,7 +11,7 @@ import type {
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { activeManagerBots } from '../../shared/agent-team/agent-team-manager-bots'
-import { messageAgentTeamManagerBot } from './agent-team-manager-bot'
+import { messageManagerTeamChat } from './agent-team-manager-team-chat'
 import type { AgentTeamStore } from './agent-team-store'
 
 const DELIVERY_INTERVAL_MS = 30_000
@@ -75,7 +75,7 @@ export class AgentTeamTrackerSync {
           continue
         }
         // A bot that is mid-turn gets the message queued as its next turn.
-        await messageAgentTeamManagerBot(this.runtime, manager.botId, this.message(mine))
+        await messageManagerTeamChat(this.runtime, this.store, manager.botId, this.message(mine))
         this.clear(mine)
       }
     } catch (error) {

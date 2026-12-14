@@ -1,6 +1,7 @@
 import { Pause, Play, Settings, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatTokens } from '@/components/stats/usage-formatters'
@@ -18,6 +19,7 @@ import { TeamInbox } from './TeamInbox'
 import { TeamKeptWorktreesBanner } from './TeamKeptWorktreesBanner'
 import { TeamManagerButton, useManagerEntries } from './TeamManagerButton'
 import { TeamManagerChat } from './TeamManagerChat'
+import { TeamManagerSummaries } from './TeamManagerSummaries'
 import { useTeamManagerView } from './team-manager-view'
 import { formatDuration } from './team-labels'
 import { useAgentTeamCommand, useAgentTeamState } from './use-agent-team-state'
@@ -62,8 +64,8 @@ export default function TeamPage(): React.JSX.Element {
   // Settings moved to Settings › Team; an older 'settings' tab opens the board.
   const storedTab = useAppStore((s) => s.teamPageTab)
   const tab = storedTab === 'settings' ? 'board' : storedTab
-  const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
-  const openSettingsPage = useAppStore((s) => s.openSettingsPage)
+  const openSettingsTarget = appStoreActions.openSettingsTarget
+  const openSettingsPage = appStoreActions.openSettingsPage
   const openTeamSettings = (): void => {
     openSettingsTarget({ pane: 'team', repoId: null })
     openSettingsPage()
@@ -180,6 +182,7 @@ export default function TeamPage(): React.JSX.Element {
                 </span>
               ) : null}
             </div>
+            <TeamManagerSummaries state={state} managers={managers} />
             <TabsContent value="board" className="min-h-0 flex-1">
               <div className="h-full overflow-auto px-5 py-4 scrollbar-sleek">
                 <TeamBoard

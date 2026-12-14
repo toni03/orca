@@ -143,15 +143,6 @@ export async function refreshAgentTeamManagerSkill(
   }
 }
 
-/** Sends `text` to the bot's chat as a message from Orca; it wakes the bot if it is idle. */
-export async function messageAgentTeamManagerBot(
-  runtime: OrcaRuntimeService,
-  botId: string,
-  text: string
-): Promise<void> {
-  await runtimeBotChats(runtime).sendToChat(botId, 'owner', text)
-}
-
 type ManagerBotStore = Pick<AgentTeamStore, 'get' | 'update'>
 
 /** Creates the Manager bot for the current scope (`teamId` with one per team) and records it. */
