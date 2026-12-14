@@ -75,6 +75,7 @@ export const TEAM_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'issue', 'text'],
     notes: [
       'Same as Mark done in the board: works on issues ready (every step passed) or escalated after their Check steps.',
+      'A failed issue whose work was finished outside the team (for example merged by hand) can be closed too, with --text saying why; its history stays.',
       'The note is kept at the end of the issue description. Orca removes the issue worktree as the board does and keeps it, with the reason, when it cannot.',
       'orca team context marks the issues that wait only for this.'
     ],

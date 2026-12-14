@@ -15,8 +15,7 @@ import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
 import type { Bot } from '../../shared/bot-types'
 import { keptSessionMethods } from './agent-team-kept-sessions'
 import { readAgentDefinition } from './agent-team-agent-definitions'
-import { finishedWorktreeRemoval } from './agent-team-worktree-cleanup'
-import { WORKSPACE_SELECTOR_NOT_FOUND } from '../runtime/workspaces/catalog/workspace-selector-candidates'
+import { runtimeWorktreeMethods } from './agent-team-runtime-worktrees'
 import {
   liveWorkerSeats,
   sendToWorkerSeat,
@@ -81,11 +80,14 @@ export function createAgentTeamRuntimeLauncher(
         : null,
     isFolderProject: (repoId) => store.getRepo(repoId)?.kind === 'folder',
     repoName: (repoId) => store.getRepo(repoId)?.displayName ?? repoId,
-    async createLinkedWorktree({ repoId, name, baseBranch, title }) {
+    async createLinkedWorktree({ repoId, name, baseBranch, title, branch }) {
       const created = await runtime.createManagedWorktree({
         repoSelector: `id:${repoId}`,
         name,
         ...(baseBranch ? { baseBranch } : {}),
+        ...(branch
+          ? { branchIntent: 'open-existing-v2' as const, branchNameOverride: branch }
+          : {}),
         displayName: title,
         displayNameKind: 'user',
         runHooks: false,
@@ -264,10 +266,6 @@ export function createAgentTeamRuntimeLauncher(
     },
     closeSession,
     ...keptSessionMethods({ runtime, workers, workerManager, closeSession }),
-    async worktreeHead(worktreeId) {
-      const worktree = await runtime.showManagedWorktree(`id:${worktreeId}`).catch(() => null)
-      return worktree?.head || null
-    },
     async findMergeRequest(repoId, branch) {
       const reply = await runtime.getHostedReviewForBranch({
         repoSelector: `id:${repoId}`,
@@ -277,23 +275,7 @@ export function createAgentTeamRuntimeLauncher(
       const review = reply && 'readOutcome' in reply ? reply.review : reply
       return review ? { url: review.url, state: review.state, updatedAt: review.updatedAt } : null
     },
-    async removeWorktree(worktreeId) {
-      const selector = `id:${worktreeId}`
-      const status = await runtime.getRuntimeGitStatus(selector).catch(() => null)
-      const removal = finishedWorktreeRemoval(status)
-      if ('kept' in removal) {
-        return removal.kept
-      }
-      try {
-        await runtime.removeManagedWorktree(selector, { force: removal.force })
-        return null
-      } catch (error) {
-        // Already removed by hand: nothing was kept.
-        return error instanceof Error && error.message === WORKSPACE_SELECTOR_NOT_FOUND
-          ? null
-          : String(error instanceof Error ? error.message : error)
-      }
-    },
+    ...runtimeWorktreeMethods(runtime),
     watchExit(terminalHandle, onExit, knownPtyId) {
       const dispatchId = workerSeatDispatch(terminalHandle)
       if (dispatchId) {

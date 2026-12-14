@@ -100,6 +100,18 @@ const NAME_BY_COMMAND: Record<string, string> = {
   'team role update': 'New role name'
 }
 
+const MANAGER_FLAG_HELP: Record<string, string> = {
+  instructions: line(
+    '--instructions <text>',
+    'SOUL of every Manager bot; "" keeps each bot its own'
+  ),
+  'instructions-file': line('--instructions-file <path>', 'Read the instructions from a file'),
+  skill: line('--skill <name>', 'Skill the Manager loads (plugin:skill too); repeat or a,b'),
+  'no-skills': line('--no-skills', 'Clear the skills'),
+  memory: line('--memory <text>', 'Added to the MEMORY.md of new Managers; "" clears it'),
+  'memory-file': line('--memory-file <path>', 'Read the starting memory from a file')
+}
+
 export function formatTeamFlagHelp(command: string, flag: string): string | undefined {
   if (!command.startsWith('team ')) {
     return undefined
@@ -112,6 +124,9 @@ export function formatTeamFlagHelp(command: string, flag: string): string | unde
   }
   if (flag === 'repo' && command === 'team group update') {
     return line('--repo <repoId>', 'Repo of the group that takes part; repeat, replaces the list')
+  }
+  if (command === 'team manager update' && MANAGER_FLAG_HELP[flag]) {
+    return MANAGER_FLAG_HELP[flag]
   }
   if (flag === 'text' && command === 'team issue done') {
     return line('--text <note>', 'Note kept at the end of the issue description')

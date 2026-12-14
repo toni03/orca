@@ -107,7 +107,7 @@ export const AGENT_TEAM_METHODS = [
       if (!issue) {
         throw new Error(`No issue ${params.issueId}.`)
       }
-      requireMarkDone(issue)
+      requireMarkDone(issue, params.text)
       service.execute({
         kind: 'issue.decide',
         issueId,

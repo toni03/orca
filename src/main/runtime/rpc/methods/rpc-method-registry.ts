@@ -27,6 +27,7 @@ import { AUTOMATION_METHODS } from './automations/automations'
 import { AGENT_TEAM_METHODS } from './agent-team/agent-team'
 import { AGENT_TEAM_CONFIG_METHODS } from './agent-team/agent-team-config'
 import { AGENT_TEAM_STRUCTURE_METHODS } from './agent-team/agent-team-structure'
+import { AGENT_TEAM_MANAGER_METHODS } from './agent-team/agent-team-manager'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
 import { ARTIFACT_METHODS } from './artifacts/artifacts'
 import { SKILL_METHODS } from './skills/skills'
@@ -108,6 +109,7 @@ const CORE_RPC_METHODS = [
   ...AGENT_TEAM_METHODS,
   ...AGENT_TEAM_CONFIG_METHODS,
   ...AGENT_TEAM_STRUCTURE_METHODS,
+  ...AGENT_TEAM_MANAGER_METHODS,
   ...CONNECTOR_METHODS,
   ...CONNECTOR_SLACK_MIRROR_METHODS,
   ...AI_VAULT_METHODS,
