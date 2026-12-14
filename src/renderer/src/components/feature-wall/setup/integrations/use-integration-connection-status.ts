@@ -1,4 +1,4 @@
-import { useShallow } from 'zustand/react/shallow'
+import { useShallow } from '@/store/shallow'
 import { selectTaskProviderConnections } from '@/store/task-provider-connections'
 import type { TaskProviderConnections } from '../../../../../../shared/work-items/task-providers'
 import type { Repo } from '../../../../../../shared/repository/repo-types'

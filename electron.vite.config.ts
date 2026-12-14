@@ -8,11 +8,7 @@ import { createMainCjsEntryShimPlugin } from './config/build-plugins/main-cjs-en
 import { createMainChunkBudgetGuardPlugin } from './config/build-plugins/main-chunk-budget-guard'
 import { createMainChunkGrouping } from './config/build-plugins/main-chunk-groups'
 import { createMainEntryPostBanner } from './config/build-plugins/main-entry-post-banner'
-import { createLayoutOwnerBannerGuardPlugin } from './config/build-plugins/layout-owner-banner'
-import {
-  createDarkBuildMarkerPlugin,
-  layoutOwnerSwitchFoldPlugins
-} from './config/build-plugins/layout-owner-switch-fold'
+import { createDarkBuildMarkerPlugin } from './config/build-plugins/dark-build-marker'
 import {
   createSandboxedScriptBundlesPlugin,
   ONE_BYTE_UNMINIFIED_OUTPUT
@@ -57,8 +53,6 @@ const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL =
   typeof orcaDiagnosticsTokenUrl === 'string' && orcaDiagnosticsTokenUrl.length > 0
     ? JSON.stringify(orcaDiagnosticsTokenUrl)
     : 'null'
-
-const LAYOUT_OWNER_FOLD_PLUGINS = layoutOwnerSwitchFoldPlugins()
 
 // Pin official skill installs to the bundled commit on every channel; main installs, renderer prints the command.
 const ORCA_BUILD_COMMIT_LITERAL = JSON.stringify(resolveBuildSourceCommit())
@@ -182,16 +176,16 @@ const mainChunkGrouping = createMainChunkGrouping()
 export const electronViteConfig: UserConfig = {
   main: {
     // A Vite `pre` plugin: Rollup-level plugins only see ids Vite's resolver leaves unresolved.
-    plugins: [...LAYOUT_OWNER_FOLD_PLUGINS, createSucraseUnusedTransformersPlugin()],
+    plugins: [createSucraseUnusedTransformersPlugin()],
     build: {
       // Use Rolldown’s in-process oxc minifier; esbuild mode depends on an undeclared hoisted package.
       minify: MAIN_MINIFY,
       // Hidden maps omit sourceMappingURL because packaging strips them; release CI uploads maps for crash decoding.
       sourcemap: 'hidden',
-      // PR fixtures discard maps; official releases must always retain them.
-      ...(process.env.ORCA_CI_MAIN_SOURCEMAPS === '0' &&
-      orcaBuildIdentity !== 'stable' &&
-      orcaBuildIdentity !== 'rc'
+      // Local builds and PR fixtures skip hidden maps unless opted in; official releases always retain them.
+      ...(orcaBuildIdentity !== 'stable' &&
+      orcaBuildIdentity !== 'rc' &&
+      process.env.ORCA_MAIN_SOURCEMAPS !== '1'
         ? { sourcemap: false }
         : {}),
       // Forked daemon-entry.js must be unpacked; its Node resolver cannot reach app.asar, and startup-critical JS must survive partial Windows resource copies.
@@ -218,7 +212,6 @@ export const electronViteConfig: UserConfig = {
           createMainChunkBudgetGuardPlugin(),
           createPlainNodeEntryGuardPlugin(),
           createInheritedOrcaIdentityFirstGuardPlugin(),
-          createLayoutOwnerBannerGuardPlugin(),
           createMainCjsEntryShimPlugin(),
           createProcessHostDevRebuildPlugin(),
           createDarkBuildMarkerPlugin(),
@@ -246,7 +239,6 @@ export const electronViteConfig: UserConfig = {
     }
   },
   preload: {
-    plugins: LAYOUT_OWNER_FOLD_PLUGINS,
     define: BUILD_DEFINES,
     build: {
       minify: MAIN_MINIFY,
@@ -273,7 +265,6 @@ export const electronViteConfig: UserConfig = {
       }
     },
     plugins: [
-      ...LAYOUT_OWNER_FOLD_PLUGINS,
       react(reactPluginOptions()),
       tailwindcss(),
       createKatexWoff2OnlyPlugin(),
