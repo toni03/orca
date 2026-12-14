@@ -27,6 +27,7 @@ import { AUTOMATION_METHODS } from './automations/automations'
 import { AGENT_TEAM_METHODS } from './agent-team/agent-team'
 import { AGENT_TEAM_CONFIG_METHODS } from './agent-team/agent-team-config'
 import { AGENT_TEAM_STRUCTURE_METHODS } from './agent-team/agent-team-structure'
+import { AGENT_TEAM_MANAGER_METHODS } from './agent-team/agent-team-manager'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
 import { ARTIFACT_METHODS } from './artifacts/artifacts'
 import { SKILL_METHODS } from './skills/skills'
@@ -94,6 +95,7 @@ import { STRUCTURED_AGENT_SESSION_METHODS } from './structured-sessions/structur
 import { AGENT_ACTIVITY_METHODS } from './workspaces/agent-activity-methods'
 import { TERMINAL_DAEMON_METHODS } from './terminal/terminal-daemon'
 import { CLIENT_UI_METHODS } from './client-state/client-ui'
+import { WINDOW_OWNERSHIP_METHODS } from './window-ownership/window-ownership'
 import { AGENT_LAUNCH_METHODS } from './agent-launch/agent-launch'
 import { NATIVE_CHAT_METHODS } from './native-chat/native-chat'
 
@@ -108,6 +110,7 @@ const CORE_RPC_METHODS = [
   ...AGENT_TEAM_METHODS,
   ...AGENT_TEAM_CONFIG_METHODS,
   ...AGENT_TEAM_STRUCTURE_METHODS,
+  ...AGENT_TEAM_MANAGER_METHODS,
   ...CONNECTOR_METHODS,
   ...CONNECTOR_SLACK_MIRROR_METHODS,
   ...AI_VAULT_METHODS,
@@ -198,6 +201,7 @@ const SERVICE_RPC_METHODS = [
   ...TERMINAL_METHODS,
   ...TERMINAL_DAEMON_METHODS,
   ...CLIENT_UI_METHODS,
+  ...WINDOW_OWNERSHIP_METHODS,
   ...NATIVE_CHAT_METHODS
 ] as const
 

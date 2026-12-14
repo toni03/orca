@@ -63,7 +63,7 @@ function formatProject(project: ProjectView): string {
 }
 
 /** --<name> and --<name>-file are one input; the file path is relative to where the CLI runs. */
-async function readTextFlag(
+export async function readTextFlag(
   flags: Map<string, string | boolean>,
   name: string,
   cwd: string

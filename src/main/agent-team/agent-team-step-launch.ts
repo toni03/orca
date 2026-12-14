@@ -86,6 +86,31 @@ async function continueSeatSession(
     .catch(() => null)
 }
 
+/** A git issue whose worktree was removed gets a new one on its branch, or on the base branch
+ *  when the branch is gone too; null when the worktree is still there. */
+async function recreateMissingWorktree(
+  launcher: AgentTeamLauncher,
+  issue: AgentTeamIssue,
+  title: string,
+  baseBranch: string | undefined
+): Promise<Pick<AgentTeamIssue, 'worktreeId' | 'branch'> | null> {
+  if (
+    !issue.worktreeId ||
+    launcher.isFolderProject(issue.repoId) ||
+    (await launcher.worktreeExists(issue.worktreeId))
+  ) {
+    return null
+  }
+  const created = await launcher.createLinkedWorktree({
+    repoId: issue.repoId,
+    name: agentTeamWorktreeName(issue),
+    ...(baseBranch ? { baseBranch } : {}),
+    title,
+    ...(issue.branch ? { branch: issue.branch } : {})
+  })
+  return { worktreeId: created.worktreeId, ...(created.branch ? { branch: created.branch } : {}) }
+}
+
 /** Starts one step's session: in the issue's worktree, or for a first Build in new worktrees. */
 export async function launchAgentTeamStep(
   store: AgentTeamStore,
@@ -121,19 +146,22 @@ export async function launchAgentTeamStep(
     project
   })
   if (issue.worktreeId) {
-    const kept = await continueSeatSession(launcher, { ...args, project, title, prompt })
+    const recreated = await recreateMissingWorktree(launcher, issue, title, baseBranch)
+    const kept = recreated
+      ? null
+      : await continueSeatSession(launcher, { ...args, project, title, prompt })
     if (kept) {
       return { terminalHandle: kept.terminalHandle, issuePatch: {}, continued: kept.continued }
     }
     const launched = await launcher.launchInWorktree({
       teamId: team.id,
-      worktreeId: issue.worktreeId,
+      worktreeId: recreated?.worktreeId ?? issue.worktreeId,
       seat,
       prompt,
       title,
       extraDirs
     })
-    return { terminalHandle: launched.terminalHandle, issuePatch: {} }
+    return { terminalHandle: launched.terminalHandle, issuePatch: recreated ?? {} }
   }
   if (role.stepType !== 'build') {
     const step = team.steps[issue.stepIndex]

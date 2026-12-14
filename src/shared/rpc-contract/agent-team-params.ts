@@ -131,6 +131,13 @@ export const AgentTeamRoleRefParams = z.object({
 })
 
 /** A project by its repo id or, when unambiguous, its name. */
+/** The Manager setup of Settings › Team; an empty value clears that part, an absent one keeps it. */
+export const AgentTeamManagerUpdateParams = z.object({
+  instructions: z.string().max(20_000).optional(),
+  skills: z.array(z.string().trim().min(1).max(200)).max(64).optional(),
+  memorySeed: z.string().max(20_000).optional()
+})
+
 export const AgentTeamProjectShowParams = z.object({
   repoId: requiredString('Missing --repo')
 })

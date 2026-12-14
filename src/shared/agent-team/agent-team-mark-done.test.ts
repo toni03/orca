@@ -23,12 +23,14 @@ const issue = (reason?: AgentTeamNeedsYouReason): AgentTeamIssue => ({
 })
 
 describe('marking an issue done', () => {
-  it('takes only issues ready or escalated after their Check steps', () => {
-    expect(() => requireMarkDone(issue('ready'))).not.toThrow()
-    expect(() => requireMarkDone(issue('escalated'))).not.toThrow()
-    expect(() => requireMarkDone(issue('blocked'))).toThrow('ready or escalated')
-    expect(() => requireMarkDone(issue('question'))).toThrow('ready or escalated')
-    expect(() => requireMarkDone(issue())).toThrow('working')
+  it('takes issues ready or escalated, and failed ones only with a note', () => {
+    expect(() => requireMarkDone(issue('ready'), undefined)).not.toThrow()
+    expect(() => requireMarkDone(issue('escalated'), undefined)).not.toThrow()
+    expect(() => requireMarkDone(issue('failed'), 'Merged by hand')).not.toThrow()
+    expect(() => requireMarkDone(issue('failed'), ' ')).toThrow('pass --text')
+    expect(() => requireMarkDone(issue('blocked'), 'note')).toThrow('ready, escalated or failed')
+    expect(() => requireMarkDone(issue('question'), 'note')).toThrow('ready, escalated or failed')
+    expect(() => requireMarkDone(issue(), 'note')).toThrow('working')
   })
 
   it('closes the issue and keeps the note in its description', () => {

@@ -38,13 +38,17 @@ export type AgentTeamLauncher = {
     /** Linked worktrees of a grouped issue the agent may also edit. */
     extraDirs?: string[]
   }): Promise<{ worktreeId: string; branch?: string; terminalHandle: string }>
-  /** A grouped issue's worktree in another repo of the group, without an agent. */
+  /** A worktree without an agent: a grouped issue's in another repo, or one recreated on `branch`
+   *  (from the base branch when that branch is gone). */
   createLinkedWorktree(args: {
     repoId: string
     name: string
     baseBranch?: string
     title: string
+    branch?: string
   }): Promise<{ worktreeId: string; path: string; branch?: string }>
+  /** False only when Orca no longer knows the worktree (removed by hand or after a merge). */
+  worktreeExists(worktreeId: string): Promise<boolean>
   /** Any later step: start the agent in the issue's worktree. */
   launchInWorktree(args: {
     teamId: string

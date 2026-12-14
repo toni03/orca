@@ -143,5 +143,36 @@ export const TEAM_STRUCTURE_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca team role delete --role <roleId> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'role'],
     notes: ['Roles from a template cannot be deleted; reset them instead.']
+  },
+  {
+    path: ['team', 'manager', 'show'],
+    summary: 'Show the Manager setup: instructions, skills and starting memory',
+    usage: 'orca team manager show [--json]',
+    allowedFlags: [...GLOBAL_FLAGS]
+  },
+  {
+    path: ['team', 'manager', 'update'],
+    summary: 'Change the Manager setup, the one in Settings › Team › Manager',
+    usage:
+      'orca team manager update [--instructions <text> | --instructions-file <path>] [--skill <name>... | --no-skills] [--memory <text> | --memory-file <path>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'instructions',
+      'instructions-file',
+      'skill',
+      'no-skills',
+      'memory',
+      'memory-file'
+    ],
+    repeatableFlags: ['skill'],
+    notes: [
+      'The setup is kept in Orca, not in a bot: saving it rewrites the SOUL.md and the skills of every Manager bot, and new Managers start with it. Their MEMORY.md is never rewritten; the starting memory only goes to new Managers.',
+      'Only the parts you pass change. --skill replaces the whole list.',
+      'Skills are named in the Manager skill, so plugin skills (plugin:skill) stay versioned in their plugin; Orca template skills are copied into the bot.'
+    ],
+    examples: [
+      'orca team manager update --instructions-file manager-soul.md --skill itg-agent-team:coordinator',
+      'orca team manager show --json'
+    ]
   }
 ]

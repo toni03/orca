@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useInstalledAgentSkillNames } from '@/hooks/skills/discovery/useInstalledAgentSkills'
+import { useAppStore } from '@/store'
 import { BOT_TEMPLATE_SKILLS } from '../../../../shared/bots/bot-templates'
 import { BOT_TEMPLATE_SKILL_LINES } from '../../../../shared/bots/bot-template-view'
 
@@ -14,13 +15,22 @@ export function useTeamSkillSuggestions(
   chosen: readonly string[],
   enabled: boolean
 ): TeamSkillSuggestion[] {
-  const { skills } = useInstalledAgentSkillNames(NO_NAMES, { enabled })
+  // Plugin skills are only listed for a workspace, so scan from a local project.
+  const cwd = useAppStore(
+    (s) =>
+      s.repos.find((repo) => !repo.connectionId && (repo.executionHostId ?? 'local') === 'local')
+        ?.path
+  )
+  const discoveryTarget = useMemo(() => (cwd ? { cwd } : undefined), [cwd])
+  const { skills } = useInstalledAgentSkillNames(NO_NAMES, { enabled, discoveryTarget })
   const all = useMemo(() => {
     const byName = new Map<string, TeamSkillSuggestion>()
     for (const skill of skills) {
-      if (skill.installed && !byName.has(skill.name.toLowerCase())) {
-        byName.set(skill.name.toLowerCase(), {
-          name: skill.name,
+      // A plugin skill goes by `plugin:skill`; the scanned project's own skills are not the team's.
+      const name = skill.pluginName ? `${skill.pluginName}:${skill.name}` : skill.name
+      if (skill.installed && skill.sourceKind !== 'repo' && !byName.has(name.toLowerCase())) {
+        byName.set(name.toLowerCase(), {
+          name,
           source: skill.pluginName ?? skill.sourceLabel,
           description: skill.description
         })
