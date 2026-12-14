@@ -23175,6 +23175,14 @@
           "memoryHint": "Added to a new Manager's MEMORY.md, one line per fact. Existing Managers keep theirs.",
           "save": "Save",
           "revert": "Revert"
+        },
+        "useManagerNoticeToasts": {
+          "manager": "Manager",
+          "open": "Open chat"
+        },
+        "TeamManagerSummaries": {
+          "allTeams": "All teams",
+          "updated": "Updated {{time}}"
         }
       },
       "ManagedSignInGate": {

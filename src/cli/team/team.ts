@@ -12,6 +12,7 @@ import { printResult } from '../output/command-result-output'
 import { TEAM_CONFIG_HANDLERS } from './team-config'
 import { TEAM_STRUCTURE_HANDLERS } from './team-structure'
 import { TEAM_MANAGER_HANDLERS } from './team-manager'
+import { TEAM_MANAGER_NOTES_HANDLERS } from './team-manager-notes'
 
 const RESULTS = ['done', 'blocked', 'pass', 'changes'] as const
 
@@ -275,5 +276,6 @@ export const TEAM_HANDLERS: Record<string, CommandHandler> = {
   },
   ...TEAM_CONFIG_HANDLERS,
   ...TEAM_STRUCTURE_HANDLERS,
-  ...TEAM_MANAGER_HANDLERS
+  ...TEAM_MANAGER_HANDLERS,
+  ...TEAM_MANAGER_NOTES_HANDLERS
 }

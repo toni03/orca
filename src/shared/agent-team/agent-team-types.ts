@@ -268,4 +268,14 @@ export type AgentTeamState = {
   managerBots?: AgentTeamManagerBots
   /** The user's Manager setup, applied to every Manager bot; absent uses Orca's. */
   managerConfig?: AgentTeamManagerConfig
+  /** Manager bot id → its Team chat, where team updates and worker mail go instead of its Home Chat. */
+  managerTeamChats?: Record<string, string>
+  /** Manager bot id → the summary it keeps for the Team page. */
+  managerSummaries?: Record<string, AgentTeamManagerSummary>
+  /** What the Managers told the user with `orca team tell`; the latest are kept. */
+  managerNotices?: AgentTeamManagerNotice[]
 }
+
+export type AgentTeamManagerSummary = { text: string; at: number }
+
+export type AgentTeamManagerNotice = { id: string; botId: string; text: string; at: number }

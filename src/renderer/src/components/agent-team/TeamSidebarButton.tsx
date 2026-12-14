@@ -5,6 +5,7 @@ import { cn } from '@/lib/class-names'
 import type { TeamPageTab } from '@/store/slices/ui/ui-slice-contract-core'
 import { useAgentTeamState } from './use-agent-team-state'
 import { useNeedsYouToasts } from './use-needs-you-toasts'
+import { useManagerNoticeToasts } from './use-manager-notice-toasts'
 
 function SidebarEntry({
   active,
@@ -45,6 +46,7 @@ function SidebarEntry({
 export function TeamSidebarButton({ visible }: { visible: boolean }): React.JSX.Element | null {
   const { state } = useAgentTeamState()
   useNeedsYouToasts(state)
+  useManagerNoticeToasts(state)
   const openTeamPage = useAppStore((s) => s.openTeamPage)
   const onTeamPage = useAppStore((s) => s.activeView === 'team')
   const tab = useAppStore((s) => s.teamPageTab)

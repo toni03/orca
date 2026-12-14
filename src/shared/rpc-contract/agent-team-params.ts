@@ -138,6 +138,25 @@ export const AgentTeamManagerUpdateParams = z.object({
   memorySeed: z.string().max(20_000).optional()
 })
 
+/** Which Manager: `manager` names its bot by id or name, else the calling chat's bot, else the only one. */
+const ManagerTarget = {
+  manager: z.string().trim().min(1).optional(),
+  callerSessionId: z.string().optional()
+}
+
+export const AgentTeamManagerTargetParams = z.object(ManagerTarget)
+
+export const AgentTeamTellParams = z.object({
+  ...ManagerTarget,
+  text: z.string().trim().min(1, 'Missing --text').max(4_000)
+})
+
+export const AgentTeamSummarySetParams = z.object({
+  ...ManagerTarget,
+  /** Empty clears the summary. */
+  text: z.string().max(8_000)
+})
+
 export const AgentTeamProjectShowParams = z.object({
   repoId: requiredString('Missing --repo')
 })

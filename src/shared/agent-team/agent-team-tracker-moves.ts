@@ -77,7 +77,7 @@ export function composeTrackerSyncMessage(
   projectName: (repoId: string) => string
 ): string {
   return [
-    'Orca team update: these tracker-linked issues moved. Update each one in its tracker following that project spec (labels or states for its new position). Do not create issues or change anything else, then reply with one line per issue saying what you changed.',
+    'Orca team update: these tracker-linked issues moved. Update each one in its tracker following that project spec (labels or states for its new position). Do not create issues or change anything else. This is your Team chat, which the user does not follow: reply in one short line, and tell the user with `orca team tell` only what they must know or decide.',
     ...events.map(
       (event) =>
         `- ${projectName(event.repoId)} ${event.key} "${event.title}": now ${event.position}`

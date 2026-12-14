@@ -1,6 +1,5 @@
 // A worker seat keeps its session across an issue's rounds: reporting keeps its worker open, the
 // next round continues it as a follow-up, and the issue's end stops it.
-import type { Bot } from '../../shared/bot-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { AgentTeamLauncher } from './agent-team-launcher'
 import {
@@ -8,13 +7,14 @@ import {
   stopWorkerSeat,
   workerSeatDispatch,
   workerSeatHandle,
+  type WorkerSeatManager,
   type WorkerSeatWatch
 } from './agent-team-worker-seats'
 
 export function keptSessionMethods(deps: {
   runtime: OrcaRuntimeService
   workers: WorkerSeatWatch
-  workerManager: (teamId: string, extraDirs: string[] | undefined) => Bot | null
+  workerManager: (teamId: string, extraDirs: string[] | undefined) => WorkerSeatManager | null
   closeSession: (terminalHandle: string) => Promise<void>
 }): Pick<AgentTeamLauncher, 'endStepSession' | 'closeKeptSession' | 'continueSession'> {
   const { runtime, workers } = deps

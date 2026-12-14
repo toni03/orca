@@ -163,6 +163,7 @@ import {
   AgentTeamIssueListParams,
   AgentTeamIssueRequestChangesParams,
   AgentTeamIssueUpdateParams,
+  AgentTeamManagerTargetParams,
   AgentTeamManagerUpdateParams,
   AgentTeamProjectShowParams,
   AgentTeamProjectUpdateParams,
@@ -179,6 +180,8 @@ import {
   AgentTeamStepAddParams,
   AgentTeamStepRefParams,
   AgentTeamStepUpdateParams,
+  AgentTeamSummarySetParams,
+  AgentTeamTellParams,
   AgentTeamUpdateParams
 } from './agent-team-params'
 import {
@@ -2564,6 +2567,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'team.stepAdd': AgentTeamStepAddParams,
   'team.stepRemove': AgentTeamStepRefParams,
   'team.stepUpdate': AgentTeamStepUpdateParams,
+  'team.summarySet': AgentTeamSummarySetParams,
+  'team.summaryShow': AgentTeamManagerTargetParams,
+  'team.tell': AgentTeamTellParams,
   'team.update': AgentTeamUpdateParams,
   'terminal.ackOutput': TerminalAckOutput,
   'terminal.adoptOrphans': TerminalAdoptOrphans,

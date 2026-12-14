@@ -37,7 +37,10 @@ export const TEAM_HANDLER_GROUP: HandlerGroup = {
     'team group update',
     'team group remove',
     'team manager show',
-    'team manager update'
+    'team manager update',
+    'team tell',
+    'team summary show',
+    'team summary set'
   ],
   load: async () => (await import('./team.js')).TEAM_HANDLERS
 }
