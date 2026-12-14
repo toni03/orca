@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import { PER_REPO_FETCH_LIMIT } from '../../../../shared/work-items/work-item-pagination'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import { useTaskProviderConnections } from '@/components/feature-wall/setup/integrations/use-integration-connection-status'
@@ -83,8 +84,8 @@ export function useQuickTasks({
     connections.github === undefined ||
     connections.gitlab === undefined ||
     connections.jira === undefined
-  const fetchWorkItemsAcrossRepos = useAppStore((s) => s.fetchWorkItemsAcrossRepos)
-  const listJiraIssues = useAppStore((s) => s.listJiraIssues)
+  const fetchWorkItemsAcrossRepos = appStoreActions.fetchWorkItemsAcrossRepos
+  const listJiraIssues = appStoreActions.listJiraIssues
   const workItemsInvalidationNonce = useAppStore((s) => s.workItemsInvalidationNonce)
   // Why: a repo whose remote names its forge is never queried on the other one, so it cannot show an empty foreign list.
   const hostRepos = useMemo(() => splitQuickTasksReposByHost(repos), [repos])

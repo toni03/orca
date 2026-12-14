@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import { useActiveRepo } from '@/store/repos/use-repository-catalog'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { JiraIcon } from '@/components/icons/JiraIcon'
@@ -40,8 +41,8 @@ export default function QuickTasksPanel({
   const folderWorkspaces = useAppStore((s) => selectFolderWorkspaces(s))
   const projectGroups = useAppStore((s) => s.projectGroups)
   const repos = useAppStore((s) => s.repos)
-  const openModal = useAppStore((s) => s.openModal)
-  const openTaskPage = useAppStore((s) => s.openTaskPage)
+  const openModal = appStoreActions.openModal
+  const openTaskPage = appStoreActions.openTaskPage
   const [refreshNonce, setRefreshNonce] = useState(0)
   const [githubKind, setGithubKind] = useState<QuickTasksKind>('issues')
   const [gitlabKind, setGitlabKind] = useState<QuickTasksKind>('issues')
