@@ -150,7 +150,7 @@
 1 src/renderer/src/components/emulator-pane/session/use-configured-default-emulator-udid.ts:wildcard
 1 src/renderer/src/components/feature-wall/setup/browser/FeatureWallBrowserAction.tsx:wildcard
 1 src/renderer/src/components/feature-wall/setup/integrations/use-feature-wall-task-source-presentation.ts:wildcard
-1 src/renderer/src/components/feature-wall/setup/integrations/use-integration-connection-status.ts:wildcard
+2 src/renderer/src/components/feature-wall/setup/integrations/use-integration-connection-status.ts:wildcard
 2 src/renderer/src/components/file-actions/OpenInContextSubmenu.tsx:wildcard
 1 src/renderer/src/components/file-actions/quick-open/use-quick-open-interaction.ts:wildcard
 1 src/renderer/src/components/floating-terminal/state/use-floating-terminal-panel-store-state.ts:wildcard

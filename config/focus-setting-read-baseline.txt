@@ -223,7 +223,8 @@
 2 src/renderer/src/runtime/hosts/capabilities/useWindowsTerminalCapabilityOwnerKey.ts
 2 src/renderer/src/runtime/hosts/observations/provider-runtime-context.ts
 2 src/renderer/src/runtime/hosts/observations/use-integration-provider-status-refresh.ts
-2 src/renderer/src/runtime/hosts/preflight/local-preflight-context.ts # preflight checks forge CLIs on the focused owner or default scope host; task sources compare repo runtimes against it
+1 src/renderer/src/runtime/hosts/preflight/local-preflight-context.ts
+1 src/renderer/src/runtime/hosts/preflight/local-preflight-target.ts # preflight checks forge CLIs on the focused owner or default scope host; task sources compare repo runtimes against it
 1 src/renderer/src/runtime/hosts/selection/default-creation-host.ts # the sanctioned reader of the default host
 17 src/renderer/src/runtime/jira/runtime-jira-client.ts
 2 src/renderer/src/runtime/jira/runtime-jira-summary-client.ts
