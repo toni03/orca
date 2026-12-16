@@ -53,6 +53,7 @@ function stopPluginsAndSessions(
   // Final stats flush closes working sessions synchronously; quit supplies no terminating hook to preserve their duration.
   core.starNag?.stop()
   core.automations?.stop()
+  core.stopAgentTeam?.()
   core.stopTeamPolicyRefresh?.()
   core.stopTeamPolicyRefresh = null
   core.stopTeamPluginPolicy?.()

@@ -26,6 +26,7 @@ import { createEditorSlice } from './slices/editor/create-editor-slice'
 import { createStatsSlice } from './slices/process-stats/stats'
 import { createMemorySlice } from './slices/process-stats/memory'
 import { createWorkspaceSpaceSlice } from './slices/workspace-cleanup/workspace-space'
+import { createAgentTeamSlice } from './slices/agent-team'
 import {
   createClaudeUsageSlice,
   createCodexUsageSlice,
@@ -72,7 +73,6 @@ import {
   registerWorkspaceHttpLinkBrowserOpener
 } from '@/lib/browser/navigation/http-link-routing'
 import { registerAppHttpLinkStateAccessor } from '@/lib/browser/navigation/app-http-link-open'
-import { registerServerPortForwardStateAccessor } from '@/lib/workspace-ports/server-port-forward-support'
 import { installStoreListenerCensus } from './diagnostics/store-listener-census'
 import { installSettledSortEpoch } from './slices/ui/settled-sort-epoch'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
@@ -130,6 +130,7 @@ export const useAppStore = createChunkedStore<AppState>()(
               ...createEditorSlice(...a),
               ...createStatsSlice(...a),
               ...createMemorySlice(...a),
+              ...createAgentTeamSlice(...a),
               ...createWorkspaceSpaceSlice(...a),
               ...createClaudeUsageSlice(...a),
               ...createCodexUsageSlice(...a),
@@ -197,7 +198,6 @@ registerHttpLinkGroupActionAvailability((request) =>
   canOfferHttpLinkGroupAction(useAppStore.getState(), request)
 )
 registerAppHttpLinkStateAccessor(() => useAppStore.getState())
-registerServerPortForwardStateAccessor(() => useAppStore.getState())
 attachEditorBufferIdentityEvents(() => useAppStore.getState())
 registerWindowsPathAccessEnvironments(() => useAppStore.getState().runtimeEnvironments)
 registerWorkspaceHttpLinkBrowserOpener(async (request) => {

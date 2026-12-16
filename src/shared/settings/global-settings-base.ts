@@ -1,3 +1,4 @@
+import type { AgentTeamGlobalSettings } from '../agent-team/agent-team-global-settings'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
@@ -73,6 +74,7 @@ type DesktopWindowSettings = {
 
 /** Settings groups owned by their feature modules and composed into GlobalSettings. */
 export type GlobalSettingsBase = AntigravityChatAuthSettings &
+  AgentTeamGlobalSettings &
   PairingInterfaceSettings &
   DefaultWorktreeHostSettings &
   UncHostGlobalSettings &

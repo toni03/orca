@@ -55,7 +55,8 @@ export type StructuredAttentionMobileDeliveryDeps = {
   /** In-memory only, like the labels: the Filters hide it with "Notify About Hidden Workspaces" off, or its bot's switch is off. */
   isMuted: (
     scope: AgentSessionExecutionLocation,
-    news: NonNullable<ReturnType<typeof agentSessionAttentionNews>>
+    news: NonNullable<ReturnType<typeof agentSessionAttentionNews>>,
+    sessionId: string
   ) => boolean
   /** The dispatch context the session's chat row carries, by that row's pane key. */
   readOrchestration: (paneKey: string) => AgentStatusOrchestrationContext | undefined
@@ -166,7 +167,7 @@ export function createStructuredAttentionMobileDelivery(
       const paneKey = chatPaneKey(sessionId)
       const readOrchestration = () => deps.readOrchestration(paneKey)
       if (
-        deps.isMuted(scope, news) ||
+        deps.isMuted(scope, news, sessionId) ||
         isCoordinatorOnlyChatNews(edge, news.agentState, readOrchestration)
       ) {
         return

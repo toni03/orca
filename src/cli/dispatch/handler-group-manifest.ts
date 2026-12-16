@@ -10,6 +10,7 @@ import { SERVE_PAIRING_HANDLER_GROUPS } from '../server/serve-pairing-handler-gr
 import { PLUGIN_HANDLER_GROUPS } from '../plugins/plugin-handler-groups'
 import { HOST_HANDLER_GROUPS } from '../hosts/host-handler-groups'
 import { WORKTREE_HANDLER_GROUPS } from '../workspaces/worktree-handler-groups'
+import { TEAM_HANDLER_GROUP } from '../team/team-handler-group'
 
 export type HandlerGroup = {
   name: string
@@ -276,5 +277,6 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     keys: ['tab move'],
     load: async () =>
       (await import('../windows/tab-window-move-command.js')).TAB_WINDOW_MOVE_HANDLERS
-  }
+  },
+  TEAM_HANDLER_GROUP
 ]

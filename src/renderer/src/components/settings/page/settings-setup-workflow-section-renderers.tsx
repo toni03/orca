@@ -333,3 +333,5 @@ export function renderWorkspaceCleanupSettingsSection(
     </SettingsSection>
   ) : null
 }
+
+export { renderTeamSettingsSection } from '../team/team-settings-section'

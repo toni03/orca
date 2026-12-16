@@ -10,6 +10,7 @@ import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
+import { TeamSidebarButton } from '../../agent-team/TeamSidebarButton'
 import { HideSidebarMenu, SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
 import { WorktreeJumpPalette } from '@/components/worktree-jump/worktree-jump-palette-preload'
 import { useTranslate } from '@/i18n/use-translate'
@@ -91,6 +92,10 @@ const SidebarNav = React.memo(function SidebarNav({
   )
   const showAutomationsButton = useAppStoreKey('settings', (settings) =>
     shouldShowAutomationsButton(settings)
+  )
+  const showTeamButton = useAppStoreKey(
+    'settings',
+    (settings) => settings?.showTeamButton !== false
   )
   const showMobileButton = useAppStoreKey('settings', (settings) =>
     shouldShowMobileButton(settings)
@@ -180,6 +185,7 @@ const SidebarNav = React.memo(function SidebarNav({
               <LazySidebarTaskNavButton />
             </React.Suspense>
           )}
+          <TeamSidebarButton visible={showTeamButton} />
           {showArtifactsButton && !appRailVisible ? (
             <ContextMenu>
               <ContextMenuTrigger asChild>

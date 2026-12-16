@@ -32,6 +32,7 @@ export type PendingAutomationRunNavigation = {
   origin?: AutomationRunPageOrigin
 }
 
+export type TeamPageTab = 'board' | 'activity' | 'needs-you' | 'settings'
 export type PendingSidebarWorktreeReveal = {
   rowKey?: string
   worktreeId: string
@@ -143,6 +144,7 @@ export type UiViewHistory =
   | 'plugins'
   | 'artifacts'
   | 'mobile'
+  | 'team'
 
 export type DiffNotesSendMenuOpenRequest = {
   worktreeId: string
@@ -190,6 +192,9 @@ export type UISliceCore = {
   previousViewBeforeSpace: Exclude<UiViewHistory, 'space'>
   previousViewBeforeSkills: Exclude<UiViewHistory, 'skills'>
   previousViewBeforeMobile: Exclude<UiViewHistory, 'mobile'>
+  previousViewBeforeTeam: Exclude<UiViewHistory, 'team'>
+  /** Tab the Team page shows; the Needs you sidebar entry opens its inbox. */
+  teamPageTab: TeamPageTab
   previousViewBeforePlugins: Exclude<UiViewHistory, 'plugins'>
   previousViewBeforeArtifacts: Exclude<UiViewHistory, 'artifacts'>
   setActiveView: (view: UISliceCore['activeView']) => void
@@ -249,6 +254,9 @@ export type UISliceCore = {
   closeArtifactsPage: () => void
   openMobilePage: () => void
   closeMobilePage: () => void
+  openTeamPage: (tab?: TeamPageTab) => void
+  setTeamPageTab: (tab: TeamPageTab) => void
+  closeTeamPage: () => void
   openPluginsPage: () => void
   closePluginsPage: () => void
   setNewWorkspaceDraft: (draft: NonNullable<UISliceCore['newWorkspaceDraft']>) => void
