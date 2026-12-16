@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { PER_REPO_FETCH_LIMIT } from '../../../../shared/work-items/work-item-pagination'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import { useTaskProviderConnections } from '@/components/feature-wall/setup/integrations/use-integration-connection-status'
 import { getTaskPageRepoSourceContext } from '@/components/task-page/task-page-source-context'
-import {
-  GITLAB_TASK_FETCH_CONCURRENCY,
-  gitLabTaskRepoSelector
-} from '@/components/task-page/gitlab/use-task-page-gitlab-loading'
+import { GITLAB_TASK_FETCH_CONCURRENCY } from '@/components/task-page/gitlab/use-task-page-gitlab-loading'
+import { gitLabTaskRepoSelector } from '@/components/task-page/gitlab/gitlab-task-repo-selector'
 import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-query'
 import { mapSettledWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
@@ -86,7 +84,7 @@ export function useQuickTasks({
     connections.jira === undefined
   const fetchWorkItemsAcrossRepos = appStoreActions.fetchWorkItemsAcrossRepos
   const listJiraIssues = appStoreActions.listJiraIssues
-  const workItemsInvalidationNonce = useAppStore((s) => s.workItemsInvalidationNonce)
+  const workItemsInvalidationNonce = useAppStoreKey('workItemsInvalidationNonce')
   // Why: a repo whose remote names its forge is never queried on the other one, so it cannot show an empty foreign list.
   const hostRepos = useMemo(() => splitQuickTasksReposByHost(repos), [repos])
   const githubReposKey = reposKeyOf(hostRepos.github)
