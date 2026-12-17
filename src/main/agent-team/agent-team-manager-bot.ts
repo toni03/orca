@@ -16,21 +16,40 @@ import { runtimeBotChats } from '../bots/bot-chat-session'
 import { applyBotPackage } from '../bots/bot-package-apply'
 import { BOT_MEMORY_SEED, botHomeFolder } from '../bots/bot-home'
 import { botShareCreateDeps } from '../runtime/rpc/methods/bots-share-create-deps'
-import { managerScopeOf, pruneManagerBots } from '../../shared/agent-team/agent-team-manager-bots'
+import {
+  allManagerBotIds,
+  managerScopeOf,
+  pruneManagerBots
+} from '../../shared/agent-team/agent-team-manager-bots'
 import type { AgentTeamStore } from './agent-team-store'
 
 export type AgentTeamManagerBotInput = {
   agent: Bot['agent']
   /** The team it manages alone; absent for the Manager of every team. */
   team?: { id: string; name: string }
+  /** The project it manages alone, with one Manager per project. */
+  project?: { repoId: string; name: string }
+  /** With one Manager per project: the Manager of the projects that have none of their own. */
+  otherProjects?: boolean
   cliCommand: string | null
   config?: AgentTeamManagerConfig
 }
 
-function managerPurpose(team: AgentTeamManagerBotInput['team']): string {
-  return team
-    ? `Manages the ${team.name} agent team in Orca (team id ${team.id}): only that team's issues, seats and steps.`
+function managerPurpose(input: AgentTeamManagerBotInput): string {
+  if (input.team) {
+    return `Manages the ${input.team.name} agent team in Orca (team id ${input.team.id}): only that team's issues, seats and steps.`
+  }
+  if (input.project) {
+    return `Manages the agent teams' work on the ${input.project.name} project in Orca (repo id ${input.project.repoId}): only that project's issues, seats and steps, whichever team runs them.`
+  }
+  return input.otherProjects
+    ? "Manages the agent teams' work in Orca on the projects that have no Manager of their own: their issues, seats and steps."
     : "Manages the user's agent teams in Orca: issues, seats, steps and what waits for the user."
+}
+
+function managerName(input: AgentTeamManagerBotInput): string {
+  const owner = input.team?.name ?? input.project?.name
+  return owner ? `${owner} Manager` : 'Team Manager'
 }
 
 /** Orca's template skills a Manager gets: its own and any the user chose. */
@@ -48,10 +67,10 @@ export async function createAgentTeamManagerBot(
 ): Promise<Bot> {
   runtime.bots.assertEnabled()
   const created = await runtime.bots.create({
-    name: input.team ? `${input.team.name} Manager` : 'Team Manager',
+    name: managerName(input),
     agent: input.agent,
     seed: {
-      purpose: managerPurpose(input.team),
+      purpose: managerPurpose(input),
       does: 'Turns requests into tracker issues, queues them for the seats, unblocks them and reports progress.',
       reports: 'Here, when you ask and when tracker-linked issues move'
     }
@@ -145,32 +164,46 @@ export async function refreshAgentTeamManagerSkill(
 
 type ManagerBotStore = Pick<AgentTeamStore, 'get' | 'update'>
 
-/** Creates the Manager bot for the current scope (`teamId` with one per team) and records it. */
+/** Creates the Manager bot for the current scope and records it: `teamId` with one per team, `repoId`
+ *  with one per project (none there makes the Manager of the projects without their own). */
 export async function addAgentTeamManagerBot(
   runtime: OrcaRuntimeService,
   store: ManagerBotStore,
-  args: { agent: Bot['agent']; teamId?: string; cliCommand: string | null }
+  args: {
+    agent: Bot['agent']
+    teamId?: string
+    repoId?: string
+    cliCommand: string | null
+    repoName: (repoId: string) => string
+  }
 ): Promise<Bot> {
   const state = store.get()
-  const perTeam = managerScopeOf(state) === 'per-team'
-  const team = perTeam ? state.teams.find((candidate) => candidate.id === args.teamId) : undefined
-  if (perTeam && !team) {
+  const scope = managerScopeOf(state)
+  const team =
+    scope === 'per-team' ? state.teams.find((candidate) => candidate.id === args.teamId) : undefined
+  if (scope === 'per-team' && !team) {
     throw new Error('Pick the team this Manager runs.')
+  }
+  const repoId = scope === 'per-project' ? args.repoId : undefined
+  if (repoId && !state.projects.some((project) => project.repoId === repoId)) {
+    throw new Error('That project is not set up in Settings › Team.')
   }
   const bot = await createAgentTeamManagerBot(runtime, {
     agent: args.agent,
     cliCommand: args.cliCommand,
     config: state.managerConfig,
-    ...(team ? { team: { id: team.id, name: team.name } } : {})
+    ...(team ? { team: { id: team.id, name: team.name } } : {}),
+    ...(repoId ? { project: { repoId, name: args.repoName(repoId) } } : {}),
+    ...(scope === 'per-project' && !repoId ? { otherProjects: true } : {})
   })
   store.update((current) => {
     const bots = current.managerBots ?? {}
-    return {
-      ...current,
-      managerBots: team
-        ? { ...bots, teams: { ...bots.teams, [team.id]: bot.id } }
+    const managerBots = team
+      ? { ...bots, teams: { ...bots.teams, [team.id]: bot.id } }
+      : repoId
+        ? { ...bots, projects: { ...bots.projects, [repoId]: bot.id } }
         : { ...bots, shared: bot.id }
-    }
+    return { ...current, managerBots }
   })
   return bot
 }
@@ -189,8 +222,10 @@ export async function syncAgentTeamManagerBots(
   if (JSON.stringify(pruned) !== JSON.stringify(store.get().managerBots)) {
     store.update((current) => ({ ...current, managerBots: pruned }))
   }
-  const ids = [pruned?.shared, ...Object.values(pruned?.teams ?? {})].filter(
-    (id): id is string => typeof id === 'string'
+  await refreshAgentTeamManagerSkill(
+    runtime,
+    allManagerBotIds(pruned),
+    cliCommand,
+    store.get().managerConfig
   )
-  await refreshAgentTeamManagerSkill(runtime, ids, cliCommand, store.get().managerConfig)
 }

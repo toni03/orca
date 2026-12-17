@@ -2,25 +2,36 @@ import { Bot as BotIcon, MessagesSquare } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { Button } from '@/components/ui/button'
 import { useBots } from '@/lib/bot-catalog'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { Bot } from '../../../../shared/bot-types'
 import { activeManagerBots } from '../../../../shared/agent-team/agent-team-manager-bots'
 import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
 
 export type ManagerEntry = { bot: Bot; label: string }
 
-/** The Manager bots in use, labelled by their team when there is one per team. */
+/** The Manager bots in use, labelled by the team or project they run alone. */
 export function useManagerEntries(state: AgentTeamState | null): ManagerEntry[] {
   const bots = useBots()
+  const repos = useAppStoreKey('repos')
   if (!state) {
     return []
   }
-  return activeManagerBots(state).flatMap(({ botId, teamIds }) => {
+  return activeManagerBots(state).flatMap(({ botId, covers }) => {
     const bot = bots.find((entry) => entry.id === botId)
     if (!bot) {
       return []
     }
-    const team = teamIds.length === 1 ? state.teams.find((entry) => entry.id === teamIds[0]) : null
-    return [{ bot, label: team && state.managerScope === 'per-team' ? team.name : bot.name }]
+    if (covers.kind === 'teams') {
+      const team = state.teams.find((entry) => entry.id === covers.teamIds[0])
+      return [{ bot, label: team?.name ?? bot.name }]
+    }
+    if (covers.kind === 'projects') {
+      const label = covers.others
+        ? translate('auto.components.agentTeam.TeamManagerButton.otherProjects', 'Other projects')
+        : (repos.find((repo) => repo.id === covers.repoIds[0])?.displayName ?? bot.name)
+      return [{ bot, label }]
+    }
+    return [{ bot, label: bot.name }]
   })
 }
 

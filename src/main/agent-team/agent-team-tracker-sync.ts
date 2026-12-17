@@ -10,7 +10,7 @@ import type {
 } from '../../shared/agent-team/agent-team-types'
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { activeManagerBots } from '../../shared/agent-team/agent-team-manager-bots'
+import { managerBotIdFor } from '../../shared/agent-team/agent-team-manager-bots'
 import { messageManagerTeamChat } from './agent-team-manager-team-chat'
 import type { AgentTeamStore } from './agent-team-store'
 
@@ -66,16 +66,18 @@ export class AgentTeamTrackerSync {
     }
     this.delivering = true
     try {
-      const teamOf = new Map(state.issues.map((issue) => [issue.id, issue.teamId]))
-      for (const manager of activeManagerBots(state)) {
-        const mine = events.filter((event) =>
-          manager.teamIds.includes(teamOf.get(event.issueId) ?? '')
-        )
-        if (mine.length === 0) {
-          continue
+      const issueOf = new Map(state.issues.map((issue) => [issue.id, issue]))
+      const byManager = new Map<string, AgentTeamTrackerEvent[]>()
+      for (const event of events) {
+        const issue = issueOf.get(event.issueId)
+        const botId = issue ? managerBotIdFor(state, issue) : null
+        if (botId) {
+          byManager.set(botId, [...(byManager.get(botId) ?? []), event])
         }
+      }
+      for (const [botId, mine] of byManager) {
         // A bot that is mid-turn gets the message queued as its next turn.
-        await messageManagerTeamChat(this.runtime, this.store, manager.botId, this.message(mine))
+        await messageManagerTeamChat(this.runtime, this.store, botId, this.message(mine))
         this.clear(mine)
       }
     } catch (error) {
