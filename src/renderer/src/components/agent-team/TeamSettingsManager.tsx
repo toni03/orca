@@ -13,10 +13,11 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { useBots } from '@/lib/bot-catalog'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { openBotHomePanelFromSidebar } from '@/components/bots/BotRow'
 import { BOT_AGENTS, type Bot } from '../../../../shared/bot-types'
 import {
-  managerBotIdFor,
+  AGENT_TEAM_MANAGER_SCOPES,
   managerScopeOf,
   type AgentTeamManagerScope
 } from '../../../../shared/agent-team/agent-team-manager-bots'
@@ -31,7 +32,7 @@ function isBotAgent(value: string): value is BotAgent {
 }
 
 function isScope(value: string): value is AgentTeamManagerScope {
-  return value === 'shared' || value === 'per-team'
+  return AGENT_TEAM_MANAGER_SCOPES.some((scope) => scope === value)
 }
 
 /** One Manager row: open its bot, or create it with the agent picked here. */
@@ -39,12 +40,14 @@ function ManagerRow({
   label,
   bot,
   teamId,
+  repoId,
   agents,
   preferred
 }: {
   label: string
   bot: Bot | null
   teamId?: string
+  repoId?: string
   agents: { id: BotAgent; label: string }[]
   preferred: BotAgent | null
 }): React.JSX.Element {
@@ -58,7 +61,8 @@ function ManagerRow({
     try {
       const made = await window.api.agentTeam.createManagerBot({
         agent,
-        ...(teamId ? { teamId } : {})
+        ...(teamId ? { teamId } : {}),
+        ...(repoId ? { repoId } : {})
       })
       openBotHomePanelFromSidebar(made, () => undefined)
     } catch (error) {
@@ -121,11 +125,12 @@ export function TeamSettingsManager({ state }: { state: AgentTeamState }): React
     isBotAgent(entry.id) ? [{ id: entry.id, label: entry.label }] : []
   )
   const preferredAgent = preferred && isBotAgent(preferred) ? preferred : (agents[0]?.id ?? null)
+  const repos = useAppStoreKey('repos')
   const scope = managerScopeOf(state)
-  const botOf = (teamId: string | null): Bot | null => {
-    const id = managerBotIdFor(state, teamId)
-    return bots.find((bot) => bot.id === id) ?? null
-  }
+  const managerBots = state.managerBots ?? {}
+  const botOf = (id: string | undefined): Bot | null =>
+    (id && bots.find((bot) => bot.id === id)) || null
+  const rowProps = { agents, preferred: preferredAgent }
   const setScope = (value: string): void => {
     if (isScope(value) && value !== scope) {
       void window.api.agentTeam.setManagerScope(value)
@@ -158,27 +163,60 @@ export function TeamSettingsManager({ state }: { state: AgentTeamState }): React
               'One Manager per team'
             )}
           </label>
+          <label className="flex items-center gap-2 text-sm">
+            <RadioGroupItem value="per-project" />
+            {translate(
+              'auto.components.agentTeam.TeamSettingsManager.perProject',
+              'One Manager per project'
+            )}
+          </label>
         </RadioGroup>
       </div>
       {!window.api.agentTeam ? null : scope === 'shared' ? (
         <ManagerRow
           label={translate('auto.components.agentTeam.TeamSettingsManager.allTeams', 'All teams')}
-          bot={botOf(null)}
-          agents={agents}
-          preferred={preferredAgent}
+          bot={botOf(managerBots.shared)}
+          {...rowProps}
         />
-      ) : (
+      ) : scope === 'per-team' ? (
         <div className="flex flex-col gap-2">
           {state.teams.map((team) => (
             <ManagerRow
               key={team.id}
               label={team.name}
-              bot={botOf(team.id)}
+              bot={botOf(managerBots.teams?.[team.id])}
               teamId={team.id}
-              agents={agents}
-              preferred={preferredAgent}
+              {...rowProps}
             />
           ))}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <p className="text-xs text-muted-foreground">
+            {translate(
+              'auto.components.agentTeam.TeamSettingsManager.perProjectHelp',
+              'Each project can have its own Manager, whichever team works on it. Projects without one go to the Manager of other projects.'
+            )}
+          </p>
+          {state.projects.map((project) => (
+            <ManagerRow
+              key={project.repoId}
+              label={
+                repos.find((repo) => repo.id === project.repoId)?.displayName ?? project.repoId
+              }
+              bot={botOf(managerBots.projects?.[project.repoId])}
+              repoId={project.repoId}
+              {...rowProps}
+            />
+          ))}
+          <ManagerRow
+            label={translate(
+              'auto.components.agentTeam.TeamSettingsManager.otherProjects',
+              'Other projects'
+            )}
+            bot={botOf(managerBots.shared)}
+            {...rowProps}
+          />
         </div>
       )}
       {agents.length === 0 ? (

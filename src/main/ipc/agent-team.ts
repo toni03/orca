@@ -38,7 +38,8 @@ export function registerAgentTeamHandlers(service: AgentTeamService): () => void
   )
   ipcMain.handle(
     AGENT_TEAM_CHANNELS.createManagerBot,
-    (_event, args: { agent: Bot['agent']; teamId?: string }) => service.createManagerBot(args)
+    (_event, args: { agent: Bot['agent']; teamId?: string; repoId?: string }) =>
+      service.createManagerBot(args)
   )
   ipcMain.handle(AGENT_TEAM_CHANNELS.setManagerScope, (_event, scope: AgentTeamManagerScope) =>
     service.setManagerScope(scope)

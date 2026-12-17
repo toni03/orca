@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { AgentTeamManagedWork } from '../../shared/agent-team/agent-team-manager-bots'
 import type { AgentTeamProject } from '../../shared/agent-team/agent-team-types'
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -47,8 +48,8 @@ export async function readRepositoryProjectSpec(repoPath: string): Promise<strin
 export function createAgentTeamRuntimeLauncher(
   runtime: OrcaRuntimeService,
   store: Store,
-  /** The Manager bot that coordinates a team's seats as Orca workers; null keeps terminal seats. */
-  managerFor: (teamId: string) => WorkerSeatManager | null = () => null
+  /** The Manager bot that coordinates an issue's seats as Orca workers; null keeps terminal seats. */
+  managerFor: (work: AgentTeamManagedWork) => WorkerSeatManager | null = () => null
 ): AgentTeamLauncher {
   const ptyIdByHandle = new Map<string, string>()
   const turnStopListeners = new Set<(handle: string, reason: string) => void>()
@@ -59,10 +60,10 @@ export function createAgentTeamRuntimeLauncher(
   })
   // Orca workers take no extra dirs, so a grouped issue's seats stay terminals that can add them.
   const workerManager = (
-    teamId: string,
+    work: { teamId: string; repoId: string },
     extraDirs: string[] | undefined
   ): WorkerSeatManager | null => {
-    const manager = extraDirs?.length || !runtime.bots.enabled() ? null : managerFor(teamId)
+    const manager = extraDirs?.length || !runtime.bots.enabled() ? null : managerFor(work)
     return manager?.chatSessionId ? manager : null
   }
   const closeSession = async (terminalHandle: string): Promise<void> => {
@@ -115,7 +116,7 @@ export function createAgentTeamRuntimeLauncher(
       extraDirs
     }) {
       const repo = store.getRepo(repoId)
-      const manager = repo?.kind === 'folder' ? null : workerManager(teamId, extraDirs)
+      const manager = repo?.kind === 'folder' ? null : workerManager({ teamId, repoId }, extraDirs)
       if (manager) {
         const started = await startWorkerSeat(runtime, manager, {
           placement: { kind: 'new-worktree', repoId, name, ...(baseBranch ? { baseBranch } : {}) },
@@ -185,8 +186,8 @@ export function createAgentTeamRuntimeLauncher(
       }
     },
 
-    async launchInWorktree({ teamId, worktreeId, seat, prompt, title, extraDirs }) {
-      const manager = workerManager(teamId, extraDirs)
+    async launchInWorktree({ teamId, repoId, worktreeId, seat, prompt, title, extraDirs }) {
+      const manager = workerManager({ teamId, repoId }, extraDirs)
       if (manager) {
         const started = await startWorkerSeat(runtime, manager, {
           placement: { kind: 'worktree', worktreeId },

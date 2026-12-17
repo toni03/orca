@@ -14,7 +14,10 @@ import {
 export function keptSessionMethods(deps: {
   runtime: OrcaRuntimeService
   workers: WorkerSeatWatch
-  workerManager: (teamId: string, extraDirs: string[] | undefined) => WorkerSeatManager | null
+  workerManager: (
+    work: { teamId: string; repoId: string },
+    extraDirs: string[] | undefined
+  ) => WorkerSeatManager | null
   closeSession: (terminalHandle: string) => Promise<void>
 }): Pick<AgentTeamLauncher, 'endStepSession' | 'closeKeptSession' | 'continueSession'> {
   const { runtime, workers } = deps
@@ -41,9 +44,9 @@ export function keptSessionMethods(deps: {
         await stopWorkerSeat(runtime, dispatchId)
       }
     },
-    async continueSession({ teamId, terminalHandle, prompt, fullPrompt, title }) {
+    async continueSession({ teamId, repoId, terminalHandle, prompt, fullPrompt, title }) {
       const dispatchId = workerSeatDispatch(terminalHandle)
-      const manager = dispatchId ? deps.workerManager(teamId, undefined) : null
+      const manager = dispatchId ? deps.workerManager({ teamId, repoId }, undefined) : null
       if (!dispatchId || !manager) {
         return null
       }

@@ -1,16 +1,35 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronRight, ClipboardList } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { activeManagerBots } from '../../../../shared/agent-team/agent-team-manager-bots'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import {
+  activeManagerBots,
+  type AgentTeamManagerCoverage
+} from '../../../../shared/agent-team/agent-team-manager-bots'
 import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
 import type { ManagerEntry } from './TeamManagerButton'
 
-/** Which teams a Manager runs, so several summaries never read as one. */
-function teamsLabel(state: AgentTeamState, teamIds: readonly string[]): string {
-  if (state.managerScope !== 'per-team') {
+/** Which teams or projects a Manager runs, so several summaries never read as one. */
+function coverageLabel(
+  state: AgentTeamState,
+  covers: AgentTeamManagerCoverage,
+  repoName: (repoId: string) => string
+): string {
+  if (covers.kind === 'all') {
     return translate('auto.components.agentTeam.TeamManagerSummaries.allTeams', 'All teams')
   }
-  return teamIds.map((id) => state.teams.find((team) => team.id === id)?.name ?? id).join(', ')
+  if (covers.kind === 'teams') {
+    return covers.teamIds
+      .map((id) => state.teams.find((team) => team.id === id)?.name ?? id)
+      .join(', ')
+  }
+  const names = covers.repoIds.map(repoName)
+  return covers.others
+    ? translate(
+        'auto.components.agentTeam.TeamManagerSummaries.otherProjects',
+        'Projects without their own Manager'
+      ) + (names.length > 0 ? `: ${names.join(', ')}` : '')
+    : names.join(', ')
 }
 
 function SummaryCard({
@@ -64,11 +83,14 @@ export function TeamManagerSummaries({
   state: AgentTeamState
   managers: readonly ManagerEntry[]
 }): React.JSX.Element | null {
-  const cards = activeManagerBots(state).flatMap(({ botId, teamIds }) => {
+  const repos = useAppStoreKey('repos')
+  const repoName = (repoId: string): string =>
+    repos.find((repo) => repo.id === repoId)?.displayName ?? repoId
+  const cards = activeManagerBots(state).flatMap(({ botId, covers }) => {
     const summary = state.managerSummaries?.[botId]
     const entry = managers.find((candidate) => candidate.bot.id === botId)
     return summary && entry
-      ? [{ botId, name: entry.bot.name, teams: teamsLabel(state, teamIds), ...summary }]
+      ? [{ botId, name: entry.bot.name, teams: coverageLabel(state, covers, repoName), ...summary }]
       : []
   })
   if (cards.length === 0) {

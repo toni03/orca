@@ -23212,7 +23212,8 @@
           "add": "Add skill…"
         },
         "TeamManagerButton": {
-          "setUp": "Set up the Manager"
+          "setUp": "Set up the Manager",
+          "otherProjects": "Other projects"
         },
         "TeamSettingsManager": {
           "agent": "Agent",
@@ -23221,6 +23222,9 @@
           "scope": "Who you talk to",
           "shared": "One Manager for every team",
           "perTeam": "One Manager per team",
+          "perProject": "One Manager per project",
+          "perProjectHelp": "Each project can have its own Manager, whichever team works on it. Projects without one go to the Manager of other projects.",
+          "otherProjects": "Other projects",
           "allTeams": "All teams",
           "noAgents": "No agent that can run a bot is installed and switched on. Turn one on in Settings › Agents."
         },
@@ -23257,6 +23261,7 @@
         },
         "TeamManagerSummaries": {
           "allTeams": "All teams",
+          "otherProjects": "Projects without their own Manager",
           "updated": "Updated {{time}}"
         }
       },

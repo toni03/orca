@@ -52,6 +52,7 @@ export type AgentTeamLauncher = {
   /** Any later step: start the agent in the issue's worktree. */
   launchInWorktree(args: {
     teamId: string
+    repoId: string
     worktreeId: string
     seat: AgentTeamSeat
     prompt: string
@@ -79,6 +80,7 @@ export type AgentTeamLauncher = {
    */
   continueSession(args: {
     teamId: string
+    repoId: string
     terminalHandle: string
     prompt: string
     fullPrompt: string

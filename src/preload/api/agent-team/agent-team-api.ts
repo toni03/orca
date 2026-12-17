@@ -20,7 +20,11 @@ export type AgentTeamApi = {
   readProjectSpec: (repoId: string) => Promise<AgentTeamProjectSpecRead>
   writeProjectSpec: (repoId: string, text: string) => Promise<void>
   /** Creates the Manager bot of the current scope; `teamId` with one Manager per team. */
-  createManagerBot: (args: { agent: Bot['agent']; teamId?: string }) => Promise<Bot>
+  createManagerBot: (args: {
+    agent: Bot['agent']
+    teamId?: string
+    repoId?: string
+  }) => Promise<Bot>
   setManagerScope: (scope: AgentTeamManagerScope) => Promise<AgentTeamState>
   /** Saves the user's Manager setup (null goes back to Orca's) and applies it to every Manager bot. */
   setManagerConfig: (config: AgentTeamManagerConfig | null) => Promise<AgentTeamState>

@@ -78,6 +78,7 @@ async function continueSeatSession(
   return launcher
     .continueSession({
       teamId: args.team.id,
+      repoId: issue.repoId,
       terminalHandle: previous.terminalHandle,
       prompt: agentTeamFollowUpPrompt(launcher, { ...args, previous }),
       fullPrompt: args.prompt,
@@ -155,6 +156,7 @@ export async function launchAgentTeamStep(
     }
     const launched = await launcher.launchInWorktree({
       teamId: team.id,
+      repoId: issue.repoId,
       worktreeId: recreated?.worktreeId ?? issue.worktreeId,
       seat,
       prompt,

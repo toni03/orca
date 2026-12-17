@@ -71,8 +71,8 @@ export class AgentTeamService {
     private readonly usage: AgentTeamUsageSources,
     private readonly planLimits: () => RateLimitService | null = () => null
   ) {
-    this.launcher = createAgentTeamRuntimeLauncher(runtime, repos, (teamId) => {
-      const botId = managerBotIdFor(store.get(), teamId)
+    this.launcher = createAgentTeamRuntimeLauncher(runtime, repos, (work) => {
+      const botId = managerBotIdFor(store.get(), work)
       const bot = botId ? runtime.bots.list().find((entry) => entry.id === botId) : undefined
       return bot ? { ...bot, coordinatorChat: () => managerTeamChat(runtime, store, bot) } : null
     })
@@ -160,11 +160,12 @@ export class AgentTeamService {
     )
   }
 
-  /** Creates the Manager bot of the current scope; `teamId` names its team with one per team. */
-  createManagerBot(args: { agent: Bot['agent']; teamId?: string }): Promise<Bot> {
+  /** Creates the Manager bot of the current scope; `teamId` or `repoId` names what it runs alone. */
+  createManagerBot(args: { agent: Bot['agent']; teamId?: string; repoId?: string }): Promise<Bot> {
     return addAgentTeamManagerBot(this.runtime, this.store, {
       ...args,
-      cliCommand: resolveAgentTeamCliCommand()
+      cliCommand: resolveAgentTeamCliCommand(),
+      repoName: (repoId) => this.repos.getRepo(repoId)?.displayName ?? repoId
     })
   }
 
