@@ -149,6 +149,7 @@
     "auto.components.agentTeam.labels.waitPausedAll",
     "auto.components.agentTeam.labels.waitPlanLimit",
     "auto.components.agentTeam.labels.waitProjectLocked",
+    "auto.components.agentTeam.labels.waitSameSeat",
     "auto.components.agentTeam.labels.waitSeat",
     "auto.components.agentTeam.labels.waitSeatsPaused",
     "auto.components.agentTeam.labels.waitTeam",
