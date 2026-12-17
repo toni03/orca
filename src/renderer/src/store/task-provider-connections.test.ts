@@ -8,7 +8,9 @@ import {
 } from './task-provider-connections'
 
 vi.mock('@/runtime/hosts/preflight/local-preflight-context', () => ({
-  getLocalPreflightContext: () => undefined,
+  getLocalPreflightContext: () => undefined
+}))
+vi.mock('@/runtime/hosts/preflight/local-preflight-target', () => ({
   getLocalPreflightTarget: () => ({ kind: 'local' })
 }))
 vi.mock('@/runtime/hosts/preflight/local-preflight-context-key', () => ({

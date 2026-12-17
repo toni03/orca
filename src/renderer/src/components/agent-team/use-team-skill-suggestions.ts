@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useInstalledAgentSkillNames } from '@/hooks/skills/discovery/useInstalledAgentSkills'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { BOT_TEMPLATE_SKILLS } from '../../../../shared/bots/bot-templates'
 import { BOT_TEMPLATE_SKILL_LINES } from '../../../../shared/bots/bot-template-view'
 
@@ -16,9 +16,10 @@ export function useTeamSkillSuggestions(
   enabled: boolean
 ): TeamSkillSuggestion[] {
   // Plugin skills are only listed for a workspace, so scan from a local project.
-  const cwd = useAppStore(
-    (s) =>
-      s.repos.find((repo) => !repo.connectionId && (repo.executionHostId ?? 'local') === 'local')
+  const cwd = useAppStoreKey(
+    'repos',
+    (repos) =>
+      repos.find((repo) => !repo.connectionId && (repo.executionHostId ?? 'local') === 'local')
         ?.path
   )
   const discoveryTarget = useMemo(() => (cwd ? { cwd } : undefined), [cwd])

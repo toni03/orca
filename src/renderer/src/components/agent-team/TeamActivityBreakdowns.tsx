@@ -1,5 +1,5 @@
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { formatTokens } from '@/components/stats/usage-formatters'
 import {
   usageBy,
@@ -56,7 +56,7 @@ export function TeamActivityBreakdowns({
   now: number
   onOpenIssue: (issueId: string) => void
 }): React.JSX.Element {
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   const repoOf = (id: string) => repos.find((repo) => repo.id === id)
   const projectName = (id: string): string => repoOf(id)?.displayName ?? id
 

@@ -1,16 +1,16 @@
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { revealTerminalPane } from '@/lib/workspace/activation/reveal-terminal-pane'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import type { AgentStatusEntry } from '../../../../shared/agent-status/contracts/agent-status-types'
 
 /** The live hook status of a seat session, matched by its runtime terminal handle. */
 export function useSessionStatus(terminalHandle: string | undefined): AgentStatusEntry | undefined {
-  return useAppStore((s) => {
+  return useAppStoreKey('agentStatusByPaneKey', (byPane) => {
     if (!terminalHandle) {
       return undefined
     }
     // A map-like store since v1.4.262: Object.values would read its private fields.
-    for (const entry of s.agentStatusByPaneKey.values()) {
+    for (const entry of byPane.values()) {
       if (entry.terminalHandle === terminalHandle) {
         return entry
       }

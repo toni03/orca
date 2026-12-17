@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, CircleAlert, Gauge, LoaderCircle, Pause, SquareTerminal } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
 import { formatTokens } from '@/components/stats/usage-formatters'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
@@ -78,7 +78,7 @@ function SeatCard({
   now: number
   onOpenIssue: (issueId: string) => void
 }): React.JSX.Element {
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   const [historyOpen, setHistoryOpen] = useState(false)
   const status = seatStatus(state, seat)
   const current = status.kind === 'working' || status.kind === 'blocked' ? status : null

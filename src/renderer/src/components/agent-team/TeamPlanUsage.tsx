@@ -1,5 +1,5 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { cn } from '@/lib/class-names'
 import type { AgentTeamSeat } from '../../../../shared/agent-team/agent-team-types'
@@ -17,7 +17,7 @@ export type TeamPlanUsageRow = {
 
 /** Plan windows of the agent CLIs the team's active seats run, as Orca already reads them. */
 export function useTeamPlanUsage(seats: readonly AgentTeamSeat[]): TeamPlanUsageRow[] {
-  const limits = useAppStore((s) => s.rateLimits)
+  const limits = useAppStoreKey('rateLimits')
   const agents = [
     ...new Set(seats.filter((seat) => seat.retiredAt === undefined).map((seat) => seat.agent))
   ]

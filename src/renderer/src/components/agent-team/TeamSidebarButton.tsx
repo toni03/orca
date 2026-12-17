@@ -1,6 +1,7 @@
 import { Inbox, Users } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { cn } from '@/lib/class-names'
 import type { TeamPageTab } from '@/store/slices/ui/ui-slice-contract-core'
 import { useAgentTeamState } from './use-agent-team-state'
@@ -47,9 +48,9 @@ export function TeamSidebarButton({ visible }: { visible: boolean }): React.JSX.
   const { state } = useAgentTeamState()
   useNeedsYouToasts(state)
   useManagerNoticeToasts(state)
-  const openTeamPage = useAppStore((s) => s.openTeamPage)
-  const onTeamPage = useAppStore((s) => s.activeView === 'team')
-  const tab = useAppStore((s) => s.teamPageTab)
+  const openTeamPage = appStoreActions.openTeamPage
+  const onTeamPage = useAppStoreKey('activeView', (view) => view === 'team')
+  const tab = useAppStoreKey('teamPageTab')
   const working = state?.issues.filter((issue) => issue.status === 'working').length ?? 0
   const needsYou = state?.issues.filter((issue) => issue.status === 'needs-you').length ?? 0
   const open = (next: TeamPageTab) => () => openTeamPage(next)

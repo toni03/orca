@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
@@ -11,9 +12,9 @@ export function useEnabledAgents(): {
   preferred: TuiAgent | null
   detecting: boolean
 } {
-  const settings = useAppStore((s) => s.settings)
-  const detectedIds = useAppStore((s) => s.detectedAgentIds)
-  const ensureDetectedAgents = useAppStore((s) => s.ensureDetectedAgents)
+  const settings = useAppStoreKey('settings')
+  const detectedIds = useAppStoreKey('detectedAgentIds')
+  const ensureDetectedAgents = appStoreActions.ensureDetectedAgents
   useEffect(() => {
     void ensureDetectedAgents().catch(() => undefined)
   }, [ensureDetectedAgents])

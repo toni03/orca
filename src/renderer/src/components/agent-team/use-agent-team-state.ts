@@ -1,15 +1,16 @@
 import { useCallback, useEffect } from 'react'
 import { toast } from 'sonner'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import type { AgentTeamCommand } from '../../../../shared/agent-team/agent-team-commands'
 import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
 
 /** Loads the team state once and follows main-process changes while the Team page is open. */
 export function useAgentTeamState(): { state: AgentTeamState | null; loadError: string | null } {
-  const state = useAppStore((s) => s.agentTeam)
-  const loadError = useAppStore((s) => s.agentTeamLoadError)
-  const loadAgentTeam = useAppStore((s) => s.loadAgentTeam)
-  const setAgentTeam = useAppStore((s) => s.setAgentTeam)
+  const state = useAppStoreKey('agentTeam')
+  const loadError = useAppStoreKey('agentTeamLoadError')
+  const loadAgentTeam = appStoreActions.loadAgentTeam
+  const setAgentTeam = appStoreActions.setAgentTeam
   useEffect(() => {
     void loadAgentTeam()
     return window.api.agentTeam.onChanged(setAgentTeam)
@@ -21,7 +22,7 @@ export function useAgentTeamState(): { state: AgentTeamState | null; loadError: 
 export function useAgentTeamCommand(): (
   command: AgentTeamCommand
 ) => Promise<AgentTeamState | null> {
-  const runAgentTeamCommand = useAppStore((s) => s.runAgentTeamCommand)
+  const runAgentTeamCommand = appStoreActions.runAgentTeamCommand
   return useCallback(
     async (command) => {
       try {

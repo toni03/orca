@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Check, GitBranch, Link2, Pause, Trash2 } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -113,7 +113,7 @@ export function TeamIssueLiveStatus({
   issue: AgentTeamIssue
 }): React.JSX.Element | null {
   const status = useIssueLiveStatus(issue)
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   if (!status || (!status.tracker && !status.review && !status.linkedReviews)) {
     return null
   }

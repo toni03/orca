@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ExternalLink, Maximize2, Minimize2, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { openBotChat } from '@/lib/bot-catalog'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
@@ -26,8 +26,8 @@ import type { ManagerEntry } from './TeamManagerButton'
 
 /** The bot's Home tab when its page has one open, so links and images resolve as they do there. */
 function useBotHomeTabId(bot: Bot): string | null {
-  return useAppStore((state) => {
-    const tabs = state.unifiedTabsByWorktree[folderWorkspaceKey(bot.folderWorkspaceId)]
+  return useAppStoreKey('unifiedTabsByWorktree', (byWorktree) => {
+    const tabs = byWorktree[folderWorkspaceKey(bot.folderWorkspaceId)]
     return tabs ? (selectLocalBotHomeTabs(tabs, bot)?.home.id ?? null) : null
   })
 }

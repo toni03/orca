@@ -1,5 +1,5 @@
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
 import { formatDuration, trackerLabel } from './team-labels'
 import { projectTracker } from '../../../../shared/agent-team/agent-team-project-tracker'
@@ -12,7 +12,7 @@ export function TeamTrackerSyncStatus({
   state: AgentTeamState
   now: number
 }): React.JSX.Element | null {
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   const providers = [
     ...new Set(
       state.projects.flatMap((project) => {

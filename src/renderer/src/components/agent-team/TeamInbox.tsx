@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CircleAlert, CircleHelp, CircleX, GitMerge } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -89,7 +89,7 @@ export function TeamInbox({
   state: AgentTeamState
   active: boolean
 }): React.JSX.Element {
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   const run = useAgentTeamCommand()
   const now = useNow(30_000)
   const [tab, setTab] = useState<InboxTab>('all')

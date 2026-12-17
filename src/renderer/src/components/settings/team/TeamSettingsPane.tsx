@@ -3,7 +3,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import { Button } from '@/components/ui/button'
 import { TeamSettings } from '@/components/agent-team/TeamSettings'
 import { useAgentTeamState } from '@/components/agent-team/use-agent-team-state'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -16,7 +16,7 @@ export function TeamSettingsPane({
   updateSettings: (updates: Partial<GlobalSettings>) => Promise<void>
 }): React.JSX.Element {
   const t = useTranslate()
-  const openTeamPage = useAppStore((state) => state.openTeamPage)
+  const openTeamPage = appStoreActions.openTeamPage
   const { state, loadError } = useAgentTeamState()
 
   return (

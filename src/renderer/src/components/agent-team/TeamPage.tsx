@@ -1,6 +1,6 @@
 import { Pause, Play, Settings, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -60,9 +60,9 @@ function TeamSummary({ state }: { state: AgentTeamState }): React.JSX.Element {
 export default function TeamPage(): React.JSX.Element {
   const { state, loadError } = useAgentTeamState()
   const run = useAgentTeamCommand()
-  const closeTeamPage = useAppStore((s) => s.closeTeamPage)
+  const closeTeamPage = appStoreActions.closeTeamPage
   // Settings moved to Settings › Team; an older 'settings' tab opens the board.
-  const storedTab = useAppStore((s) => s.teamPageTab)
+  const storedTab = useAppStoreKey('teamPageTab')
   const tab = storedTab === 'settings' ? 'board' : storedTab
   const openSettingsTarget = appStoreActions.openSettingsTarget
   const openSettingsPage = appStoreActions.openSettingsPage
@@ -70,7 +70,7 @@ export default function TeamPage(): React.JSX.Element {
     openSettingsTarget({ pane: 'team', repoId: null })
     openSettingsPage()
   }
-  const setTab = useAppStore((s) => s.setTeamPageTab)
+  const setTab = appStoreActions.setTeamPageTab
   const managers = useManagerEntries(state)
   const [managerView, setManagerView] = useTeamManagerView()
   const managerOpen = managers.length > 0 && managerView !== 'closed'

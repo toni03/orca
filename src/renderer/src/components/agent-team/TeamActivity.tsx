@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import { getIntlLocale, translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   Select,
   SelectContent,
@@ -65,7 +65,7 @@ function limitPauseLabel(pause: AgentTeamLimitPause, now: number): string {
 }
 
 export function TeamActivity({ state }: { state: AgentTeamState }): React.JSX.Element {
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   const now = useNow(60_000)
   const [days, setDays] = useState<RangeDays>(1)
   const [sheetId, setSheetId] = useState<string | null>(null)

@@ -3,10 +3,9 @@ import { CircleDot, Github, Gitlab, GitPullRequest, LoaderCircle, RefreshCw } fr
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { useActiveRepo } from '@/store/repos/use-repository-catalog'
-import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { JiraIcon } from '@/components/icons/JiraIcon'
 import { getTaskPageRepoSourceContext } from '@/components/task-page/task-page-source-context'
 import { getJiraPresets } from '@/components/task-page/task-page-localized-options'
@@ -36,11 +35,14 @@ export default function QuickTasksPanel({
   isVisible?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const activeWorkspaceKey = useAppStore((s) => s.activeWorkspaceKey ?? s.activeWorktreeId)
+  const activeWorkspaceKey = useAppStoreFields(
+    ['activeWorkspaceKey', 'activeWorktreeId'],
+    (s) => s.activeWorkspaceKey ?? s.activeWorktreeId
+  )
   const activeRepo = useActiveRepo()
-  const folderWorkspaces = useAppStore((s) => selectFolderWorkspaces(s))
-  const projectGroups = useAppStore((s) => s.projectGroups)
-  const repos = useAppStore((s) => s.repos)
+  const folderWorkspaces = useAppStoreKey('folderWorkspaces')
+  const projectGroups = useAppStoreKey('projectGroups')
+  const repos = useAppStoreKey('repos')
   const openModal = appStoreActions.openModal
   const openTaskPage = appStoreActions.openTaskPage
   const [refreshNonce, setRefreshNonce] = useState(0)

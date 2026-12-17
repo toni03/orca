@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -48,7 +48,7 @@ export function TeamNewIssueDialog(props: Props): React.JSX.Element {
 
 // Mounted per opening so every field starts empty.
 function NewIssueForm({ onOpenChange, state, defaultTeamId }: Props): React.JSX.Element {
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   const teamRepos = sortByLabel(repos, (repo) => repo.displayName)
   const teams = sortByName(state.teams)
   const run = useAgentTeamCommand()

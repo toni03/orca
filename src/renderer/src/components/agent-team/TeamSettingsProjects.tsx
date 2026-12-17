@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight, FolderTree } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
   Select,
@@ -188,8 +188,8 @@ function ProjectPicker({
 }
 
 export function TeamSettingsProjects({ state }: { state: AgentTeamState }): React.JSX.Element {
-  const repos = useAppStore((s) => s.repos)
-  const projectGroups = useAppStore((s) => s.projectGroups)
+  const repos = useAppStoreKey('repos')
+  const projectGroups = useAppStoreKey('projectGroups')
   const teamRepos = sortByLabel(repos, (repo) => repo.displayName)
   // Orca groups with at least two git repos can be worked as one project.
   const groups = sortByName(projectGroups).flatMap((group) => {

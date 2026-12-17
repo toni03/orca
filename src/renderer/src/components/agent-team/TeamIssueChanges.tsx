@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { FileDiff } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { Button } from '@/components/ui/button'
 import { getConnectionId } from '@/lib/workspace/ownership/connection-context'
 import { detectLanguage } from '../../../../shared/editor-language/editor-language-detect'
@@ -36,7 +38,7 @@ export function useIssueBranchChanges(issue: AgentTeamIssue, state: AgentTeamSta
   const worktree = useAppStore((s) =>
     issue.worktreeId ? findWorktreeById(s, issue.worktreeId) : null
   )
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   const [load, setLoad] = useState<Load>({ kind: 'loading' })
   const repo = repos.find((candidate) => candidate.id === issue.repoId)
   const project = state.projects.find((candidate) => candidate.repoId === issue.repoId)
@@ -114,10 +116,10 @@ export function TeamIssueChanges({
   load: Load
   onOpened: () => void
 }): React.JSX.Element {
-  const openBranchDiff = useAppStore((s) => s.openBranchDiff)
-  const openBranchAllDiffs = useAppStore((s) => s.openBranchAllDiffs)
-  const beginCompare = useAppStore((s) => s.beginGitBranchCompareRequest)
-  const setCompareResult = useAppStore((s) => s.setGitBranchCompareResult)
+  const openBranchDiff = appStoreActions.openBranchDiff
+  const openBranchAllDiffs = appStoreActions.openBranchAllDiffs
+  const beginCompare = appStoreActions.beginGitBranchCompareRequest
+  const setCompareResult = appStoreActions.setGitBranchCompareResult
 
   if (load.kind === 'loading') {
     return (

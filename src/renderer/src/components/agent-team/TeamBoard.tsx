@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CircleCheck, Plus } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
 import RepoMultiCombobox from '@/components/ui/repo-multi-combobox'
 import {
@@ -52,7 +52,7 @@ type Props = {
 }
 
 export function TeamBoard({ state, onOpenSettings, onOpenManager }: Props): React.JSX.Element {
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   const run = useAgentTeamCommand()
   const now = useNow(30_000)
   const [teamFilter, setTeamFilter] = useState<string>(ALL_TEAMS)

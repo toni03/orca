@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { Badge } from '@/components/ui/badge'
 import {
   Sheet,
@@ -34,8 +35,8 @@ type Props = {
 
 /** Opens the worktree with Orca's review panel, where its merge and checks live. */
 function useRevealReviewPanel(): (worktreeId: string) => void {
-  const setRightSidebarOpen = useAppStore((s) => s.setRightSidebarOpen)
-  const setRightSidebarTab = useAppStore((s) => s.setRightSidebarTab)
+  const setRightSidebarOpen = appStoreActions.setRightSidebarOpen
+  const setRightSidebarTab = appStoreActions.setRightSidebarTab
   return (worktreeId) => {
     activateAndRevealWorktree(worktreeId)
     setRightSidebarTab('checks')
@@ -52,7 +53,7 @@ function SheetBody({
   state: AgentTeamState
   onClose: () => void
 }): React.JSX.Element {
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   const run = useAgentTeamCommand()
   const now = useNow(30_000)
   const revealReview = useRevealReviewPanel()

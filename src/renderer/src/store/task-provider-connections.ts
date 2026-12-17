@@ -1,8 +1,6 @@
 import type { AppState } from '@/store/types'
-import {
-  getLocalPreflightContext,
-  getLocalPreflightTarget
-} from '@/runtime/hosts/preflight/local-preflight-context'
+import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
+import { getLocalPreflightTarget } from '@/runtime/hosts/preflight/local-preflight-target'
 import { localPreflightContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
 import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
 import { getTaskPageRepoSourceContext } from '@/lib/work-items/task-repo-source-context'
