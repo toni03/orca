@@ -64,6 +64,13 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     members: ['bots']
   },
   {
+    id: 'team',
+    group: 'agents',
+    titleKey: 'auto.components.settings.team.title',
+    titleDefault: 'Team',
+    members: ['team']
+  },
+  {
     id: 'chat-voice',
     group: 'agents',
     titleKey: 'settings.pages.chatVoice',
