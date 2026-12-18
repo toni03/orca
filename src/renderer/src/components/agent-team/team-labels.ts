@@ -8,6 +8,12 @@ import type {
   AgentTeamStepType
 } from '../../../../shared/agent-team/agent-team-types'
 
+/** A project's name for labels: a name that is a path keeps only its last folder. */
+export function projectLabel(repo: { displayName: string } | undefined, fallback = ''): string {
+  const name = repo?.displayName ?? fallback
+  return name.split(/[\\/]/).findLast((part) => part.length > 0) ?? name
+}
+
 export function issueKey(issue: AgentTeamIssue): string {
   return issue.tracker?.key ?? issue.id.slice(0, 6)
 }

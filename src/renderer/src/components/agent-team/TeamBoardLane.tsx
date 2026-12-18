@@ -9,7 +9,7 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import type { AgentTeamIssue, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
 import type { BoardColumn } from './team-board-columns'
 import { TeamProjectAvatar } from './TeamProjectAvatar'
-import { formatDuration, trackerLabel } from './team-labels'
+import { formatDuration, trackerLabel, projectLabel } from './team-labels'
 import { projectTracker } from '../../../../shared/agent-team/agent-team-project-tracker'
 
 type Props = {
@@ -42,7 +42,7 @@ export function TeamBoardLane({
   )
   return (
     <section
-      aria-label={repo.displayName}
+      aria-label={projectLabel(repo)}
       className="overflow-hidden rounded-lg border border-border/60"
     >
       <div className="flex h-10 items-center gap-2 border-b border-border/60 bg-muted/40 px-2 text-sm">
@@ -54,15 +54,17 @@ export function TeamBoardLane({
             'auto.components.agentTeam.TeamBoard.collapseLane',
             'Collapse {{project}}',
             {
-              project: repo.displayName
+              project: projectLabel(repo)
             }
           )}
           onClick={onToggle}
         >
           <ChevronDown className={cn('transition-transform', collapsed && '-rotate-90')} />
         </Button>
-        <TeamProjectAvatar repo={repo} name={repo.displayName} />
-        <span className="font-semibold">{repo.displayName}</span>
+        <TeamProjectAvatar repo={repo} name={projectLabel(repo)} />
+        <span className="min-w-0 truncate font-semibold" title={repo.displayName}>
+          {projectLabel(repo)}
+        </span>
         {tracker ? <Badge variant="outline">{trackerLabel(tracker.provider)}</Badge> : null}
         <span className="text-xs text-muted-foreground">
           {translate(
