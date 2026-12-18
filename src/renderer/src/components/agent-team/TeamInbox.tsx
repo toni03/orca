@@ -25,7 +25,7 @@ import { TeamDecisionForm } from './TeamDecisionForm'
 import { TeamIssueLinks } from './TeamIssueLinks'
 import { TeamIssueSheet } from './TeamIssueSheet'
 import { TeamProjectAvatar } from './TeamProjectAvatar'
-import { formatDuration, issueKey, needsYouLabel, trackerLabel } from './team-labels'
+import { formatDuration, issueKey, needsYouLabel, trackerLabel, projectLabel } from './team-labels'
 import { useAgentTeamCommand } from './use-agent-team-state'
 import { useNow } from './use-now'
 import { sortByLabel } from '../../../../shared/agent-team/agent-team-name-order'
@@ -111,7 +111,10 @@ export function TeamInbox({
   )
   const selected = items.find((issue) => issue.id === selectedId) ?? items[0]
   const projectName = (id: string): string =>
-    repos.find((repo) => repo.id === id)?.displayName ?? id
+    projectLabel(
+      repos.find((repo) => repo.id === id),
+      id
+    )
   const projectIds = sortByLabel([...new Set(waiting.map((issue) => issue.repoId))], projectName)
 
   useEffect(() => {
@@ -212,7 +215,7 @@ export function TeamInbox({
           {items.map((issue) => {
             const reason = issue.needsYou?.reason ?? 'blocked'
             const repo = repos.find((candidate) => candidate.id === issue.repoId)
-            const name = repo?.displayName ?? issue.repoId
+            const name = projectLabel(repo, issue.repoId)
             const seat = state.seats.find(
               (candidate) =>
                 candidate.id === (openAssignment(issue) ?? issue.assignments.at(-1))?.seatId

@@ -36,7 +36,7 @@ import { TeamLaunchFailures } from './TeamLaunchFailures'
 import { TeamKeptWorktreesBanner } from './TeamKeptWorktreesBanner'
 import { TeamSeatStrip } from './TeamSeatStrip'
 import { TeamTrackerSyncStatus } from './TeamTrackerSyncStatus'
-import { trackerLabel } from './team-labels'
+import { trackerLabel, projectLabel } from './team-labels'
 import { useAgentTeamCommand } from './use-agent-team-state'
 import { useNow } from './use-now'
 import { projectTracker } from '../../../../shared/agent-team/agent-team-project-tracker'
@@ -93,7 +93,7 @@ export function TeamBoard({ state, onOpenSettings, onOpenManager }: Props): Reac
   )
   const queueIds = globalQueue?.issues.map((issue) => issue.id) ?? []
   const repoOf = (repoId: string): Repo | undefined => repos.find((repo) => repo.id === repoId)
-  const nameOf = (repoId: string): string => repoOf(repoId)?.displayName ?? repoId
+  const nameOf = (repoId: string): string => projectLabel(repoOf(repoId), repoId)
 
   const reorder = (ids: string[]): void => void run({ kind: 'queue.reorder', issueIds: ids })
   const move = (issue: AgentTeamIssue, direction: -1 | 1): void => {
@@ -364,11 +364,11 @@ export function TeamBoard({ state, onOpenSettings, onOpenManager }: Props): Reac
           key={repo.id}
           className="flex h-10 items-center gap-2 rounded-lg border border-dashed border-border px-3 text-xs text-muted-foreground"
         >
-          <TeamProjectAvatar repo={repo} name={repo.displayName} />
+          <TeamProjectAvatar repo={repo} name={projectLabel(repo)} />
           {translate(
             'auto.components.agentTeam.TeamBoard.hiddenByFilter',
             '{{project}} · {{count}} issues hidden by the project filter',
-            { project: repo.displayName, count }
+            { project: projectLabel(repo), count }
           )}
           <Button
             size="xs"
