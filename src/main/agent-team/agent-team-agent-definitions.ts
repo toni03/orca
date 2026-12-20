@@ -66,9 +66,10 @@ async function definitionsIn(
 
 async function definitionFiles(): Promise<DefinitionFile[]> {
   const home = homedir()
-  const installs = await discoverClaudePluginSkillInstalls({ homeDir: home, cwd: home }).catch(
-    () => []
-  )
+  const installs = await discoverClaudePluginSkillInstalls({
+    claudeConfigDir: join(home, '.claude'),
+    cwd: home
+  }).catch(() => [])
   const found = await Promise.all([
     definitionsIn(join(home, '.claude', 'agents'), null, 'Claude'),
     ...installs.map(({ root, installPath }) => {
