@@ -1,5 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
+import { shortTrackerKey } from '../../../../shared/agent-team/agent-team-project-tracker'
 import type { AgentTeamWaitReason } from '../../../../shared/agent-team/agent-team-scheduler'
 import type {
   AgentTeamIssue,
@@ -15,7 +16,7 @@ export function projectLabel(repo: { displayName: string } | undefined, fallback
 }
 
 export function issueKey(issue: AgentTeamIssue): string {
-  return issue.tracker?.key ?? issue.id.slice(0, 6)
+  return issue.tracker ? shortTrackerKey(issue.tracker.key) : issue.id.slice(0, 6)
 }
 
 export function trackerLabel(provider: TaskProvider): string {
