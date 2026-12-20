@@ -146,7 +146,9 @@ export function TeamIssueCard({
             </span>
           </>
         )}
-        <span className="shrink-0 font-mono">{key}</span>
+        <span className="min-w-0 truncate font-mono" title={issue.tracker?.key}>
+          {key}
+        </span>
         <span className="ml-auto flex shrink-0 items-center gap-0.5">
           {issue.mergeRequest ? (
             <TeamIconLink
