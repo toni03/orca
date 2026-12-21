@@ -1,5 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
+import { shortTrackerKey } from '../../../../shared/agent-team/agent-team-project-tracker'
 import type { AgentTeamWaitReason } from '../../../../shared/agent-team/agent-team-scheduler'
 import type {
   AgentTeamIssue,
@@ -8,8 +9,14 @@ import type {
   AgentTeamStepType
 } from '../../../../shared/agent-team/agent-team-types'
 
+/** A project's name for labels: a name that is a path keeps only its last folder. */
+export function projectLabel(repo: { displayName: string } | undefined, fallback = ''): string {
+  const name = repo?.displayName ?? fallback
+  return name.split(/[\\/]/).findLast((part) => part.length > 0) ?? name
+}
+
 export function issueKey(issue: AgentTeamIssue): string {
-  return issue.tracker?.key ?? issue.id.slice(0, 6)
+  return issue.tracker ? shortTrackerKey(issue.tracker.key) : issue.id.slice(0, 6)
 }
 
 export function trackerLabel(provider: TaskProvider): string {

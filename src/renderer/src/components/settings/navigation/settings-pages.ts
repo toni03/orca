@@ -33,7 +33,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     group: 'top',
     titleKey: 'settings.pages.general',
     titleDefault: 'General',
-    members: ['general', 'advanced', 'experimental', 'dev']
+    members: ['general', 'advanced', 'dev']
   },
   {
     id: 'plugins',
@@ -183,6 +183,13 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     members: ['privacy', 'developer-permissions', 'session-history']
   },
   {
+    id: 'experimental',
+    group: 'app',
+    titleKey: 'auto.hooks.useSettingsNavigationMetadata.225071c560',
+    titleDefault: 'Experimental',
+    members: ['experimental']
+  },
+  {
     id: 'usage-accounts',
     group: 'pinned',
     titleKey: 'settings.pages.usageAccounts',
@@ -208,7 +215,7 @@ export type SettingsPageRow = {
   installStatus?: SettingsNavInstallStatus
   /** Visible member sections in navigation order; the first is where the row navigates. */
   members: readonly SettingsNavSection[]
-  /** Per-bot pages, listed under the Bots row. */
+  /** Per-bot pages, opened from the Bots page; they highlight the Bots row instead of listing under it. */
   children: readonly SettingsNavSection[]
 }
 

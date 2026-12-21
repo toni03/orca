@@ -131,20 +131,24 @@ export function TeamIssueCard({
       onDragOver={drag?.onDragOver}
       onDrop={drag?.onDrop}
       className={cn(
-        'group flex flex-col gap-1 rounded-lg border border-border/60 bg-card px-2.5 py-2 shadow-xs',
+        'group flex min-w-0 flex-col gap-1 rounded-lg border border-border/60 bg-card px-2.5 py-2 shadow-xs',
         needsYou && 'border-agent-question bg-agent-question/10',
         drag && 'cursor-grab active:cursor-grabbing',
         drag?.dropTarget && 'ring-2 ring-ring'
       )}
     >
-      <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
+      <div className="flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
         {hideProject ? null : (
           <>
             <TeamProjectAvatar repo={repo} name={projectName} />
-            <span className="truncate font-medium text-foreground">{projectName}</span>
+            <span className="min-w-0 truncate font-medium text-foreground" title={projectName}>
+              {projectName}
+            </span>
           </>
         )}
-        <span className="shrink-0 font-mono">{key}</span>
+        <span className="min-w-0 truncate font-mono" title={issue.tracker?.key}>
+          {key}
+        </span>
         <span className="ml-auto flex shrink-0 items-center gap-0.5">
           {issue.mergeRequest ? (
             <TeamIconLink
