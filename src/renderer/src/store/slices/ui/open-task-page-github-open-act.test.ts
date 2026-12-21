@@ -14,7 +14,9 @@ it('stamps a new open act on every open of a GitHub item', () => {
     recordFeatureInteraction: () => {},
     activeView: 'terminal',
     settings: { defaultTaskSource: 'github' },
-    taskResumeState: { githubMode: 'project' }
+    taskResumeState: { githubMode: 'project' },
+    // ITG: openTaskPage restores providers by repo context (toni03/hide-disconnected-task-providers).
+    repos: []
   }
   const set = (update: unknown) => {
     const patch = typeof update === 'function' ? update(state) : update
