@@ -14,7 +14,7 @@ export function TaskPageGitLabTodoList({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const { primaryRepo, selectedRepos, gitlabTodosLoading } = model
+  const { primaryRepo, selectedRepos, gitlabTodosLoading, gitlabTodosError } = model
   const gitlabTodos = useMemo(
     () => filterGitLabTodosForRepos(model.gitlabTodos, selectedRepos),
     [model.gitlabTodos, selectedRepos]
@@ -35,6 +35,11 @@ export function TaskPageGitLabTodoList({
           <span>{t('auto.components.TaskPage.f362667d55', 'Updated')}</span>
           <span />
         </div>
+        {gitlabTodosError ? (
+          <div className="border-b border-border px-4 py-4 text-sm text-destructive wrap-anywhere">
+            {gitlabTodosError}
+          </div>
+        ) : null}
         {gitlabTodosLoading && gitlabTodos.length === 0 ? (
           <div className="divide-y divide-border/50">
             {Array.from({
@@ -58,7 +63,7 @@ export function TaskPageGitLabTodoList({
             ))}
           </div>
         ) : null}
-        {!gitlabTodosLoading && gitlabTodos.length === 0 ? (
+        {!gitlabTodosLoading && !gitlabTodosError && gitlabTodos.length === 0 ? (
           <div className="px-4 py-12 text-center text-sm text-muted-foreground">
             {primaryRepo
               ? t('auto.components.TaskPage.d591aac6ae', 'No pending todos. You’re all caught up!')
