@@ -24,7 +24,13 @@ type ProjectView = {
   specStorage: 'repository' | 'local'
   specPath: string | null
   spec: string
-  group: { groupId: string; name: string; trackerRepoId: string; repoIds: string[] } | null
+  group: {
+    groupId: string
+    name: string
+    deleted: boolean
+    trackerRepoId: string
+    repoIds: string[]
+  } | null
 }
 
 function roleLine(role: RoleView): string {
@@ -58,6 +64,11 @@ function formatProject(project: ProjectView): string {
     lines.push(
       `Group: ${project.group.name} (${project.group.groupId}), tracker repo ${project.group.trackerRepoId}, repos ${project.group.repoIds.join(', ')}`
     )
+    if (project.group.deleted) {
+      lines.push(
+        `  Its Orca project group was deleted. Turn on the new group with \`orca team group update --group <new group>\` to move this setup to it, or clear it with \`orca team group remove --group ${project.group.groupId}\`.`
+      )
+    }
   }
   return [...lines, '', project.spec || '(empty spec)'].join('\n')
 }

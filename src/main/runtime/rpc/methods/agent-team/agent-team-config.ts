@@ -11,6 +11,7 @@ import {
   AgentTeamSeatUpdateParams
 } from '../../../../../shared/rpc-contract/agent-team-params'
 import type { AgentTeamProject } from '../../../../../shared/agent-team/agent-team-types'
+import { isOrphanProjectGroup } from '../../../../../shared/agent-team/agent-team-project-groups'
 import { projectTracker } from '../../../../../shared/agent-team/agent-team-project-tracker'
 import { effectiveProjectSpecStorage } from '../../../../../shared/agent-team/agent-team-spec-storage'
 import {
@@ -213,6 +214,18 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     params: AgentTeamGroupRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()
+      // A deleted Orca group can only be named by its id, as `orca team project show` prints it.
+      const orphan = service
+        .getState()
+        .groups?.find(
+          (group) =>
+            group.groupId === params.groupId &&
+            isOrphanProjectGroup(group, service.liveProjectGroupIds())
+        )
+      if (orphan) {
+        service.execute({ kind: 'group.remove', groupId: orphan.groupId })
+        return { removed: orphan.groupId }
+      }
       const { group } = resolveGroup(service, params.groupId)
       service.execute({ kind: 'group.remove', groupId: group.id })
       return { removed: group.name }
