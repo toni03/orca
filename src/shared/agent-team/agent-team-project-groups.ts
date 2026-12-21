@@ -57,6 +57,43 @@ export function setProjectGroup(
   return { ...state, issues, groups: [...others, next] }
 }
 
+/** Team groups whose Orca project group is gone; their repos keep their issues, tracker and spec. */
+export function isOrphanProjectGroup(
+  group: AgentTeamProjectGroup,
+  liveGroupIds: ReadonlySet<string>
+): boolean {
+  return !liveGroupIds.has(group.groupId)
+}
+
+/** Hands the team setup of deleted Orca groups over to the group that now holds their repos. */
+export function adoptOrphanProjectGroups(
+  state: AgentTeamState,
+  group: AgentTeamProjectGroup,
+  liveGroupIds: ReadonlySet<string>
+): AgentTeamState {
+  const groups = state.groups ?? []
+  const orphans = groups.filter(
+    (other) =>
+      other.groupId !== group.groupId &&
+      isOrphanProjectGroup(other, liveGroupIds) &&
+      other.repoIds.some((repoId) => group.repoIds.includes(repoId))
+  )
+  if (orphans.length === 0) {
+    return state
+  }
+  // The first orphan becomes the previous setup, so the tracker-change guard still applies.
+  const heir = groups.some((other) => other.groupId === group.groupId) ? undefined : orphans[0]
+  return {
+    ...state,
+    groups: groups.flatMap((other) => {
+      if (other === heir) {
+        return [{ ...other, groupId: group.groupId }]
+      }
+      return orphans.includes(other) ? [] : [other]
+    })
+  }
+}
+
 export function removeProjectGroup(state: AgentTeamState, groupId: string): AgentTeamState {
   return { ...state, groups: (state.groups ?? []).filter((group) => group.groupId !== groupId) }
 }

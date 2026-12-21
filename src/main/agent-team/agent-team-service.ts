@@ -10,6 +10,7 @@ import {
 } from '../../shared/agent-team/agent-team-commands'
 import { AgentTeamMutationError } from '../../shared/agent-team/agent-team-mutations'
 import type { AgentTeamState } from '../../shared/agent-team/agent-team-types'
+import { adoptOrphanProjectGroups } from '../../shared/agent-team/agent-team-project-groups'
 import type { Store } from '../persistence/loading-store/store'
 import type { Repo } from '../../shared/repository/repo-types'
 import type { ProjectGroup } from '../../shared/project/groups/project-group-types'
@@ -141,7 +142,10 @@ export class AgentTeamService {
       const ruled = this.withFolderRules(command)
       const ended = sessionsEndedBy(this.store.get(), ruled)
       const next = this.store.update((state) =>
-        applyAgentTeamStateCommand(state, ruled, { newId: randomUUID, now: Date.now() })
+        applyAgentTeamStateCommand(this.withOrphanGroupsAdopted(state, ruled), ruled, {
+          newId: randomUUID,
+          now: Date.now()
+        })
       )
       ended.forEach((assignment) => closeAgentTeamSession(this.launcher, assignment))
       void this.engine.tick()
@@ -223,6 +227,19 @@ export class AgentTeamService {
   }
 
   /** Folder projects share one directory, so their issues always lock the project. */
+  liveProjectGroupIds(): Set<string> {
+    return new Set(this.repos.getProjectGroups().map((group) => group.id))
+  }
+
+  private withOrphanGroupsAdopted(
+    state: AgentTeamState,
+    command: AgentTeamStateCommand
+  ): AgentTeamState {
+    return command.kind === 'group.update'
+      ? adoptOrphanProjectGroups(state, command.group, this.liveProjectGroupIds())
+      : state
+  }
+
   private withFolderRules(command: AgentTeamStateCommand): AgentTeamStateCommand {
     const isFolder = (repoId: string): boolean => this.repos.getRepo(repoId)?.kind === 'folder'
     if (command.kind === 'issue.create' && isFolder(command.repoId)) {
