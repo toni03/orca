@@ -15,7 +15,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatTokens } from '@/components/stats/usage-formatters'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import type { AgentTeamIssue, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
-import { formatDuration, issueKey, issueStatusLabel, trackerLabel } from './team-labels'
+import {
+  formatDuration,
+  issueKey,
+  issueStatusLabel,
+  trackerLabel,
+  projectLabel
+} from './team-labels'
 import { TeamDecisionForm } from './TeamDecisionForm'
 import { TeamIconButton } from './TeamIconButton'
 import { TeamIssueLinks } from './TeamIssueLinks'
@@ -60,7 +66,7 @@ function SheetBody({
   const [tab, setTab] = useState('overview')
   const changes = useIssueBranchChanges(issue, state)
   const repo = repos.find((candidate) => candidate.id === issue.repoId)
-  const projectName = repo?.displayName ?? issue.repoId
+  const projectName = projectLabel(repo, issue.repoId)
   const team = state.teams.find((candidate) => candidate.id === issue.teamId)
   const worktreeOpen =
     issue.worktreeId !== undefined && issue.status !== 'done' && issue.status !== 'discarded'
@@ -82,7 +88,7 @@ function SheetBody({
         <SheetHeader>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <TeamProjectAvatar repo={repo} name={projectName} />
-            <span className="font-medium text-foreground">{projectName}</span>
+            <span className="min-w-0 truncate font-medium text-foreground">{projectName}</span>
             <span className="font-mono">{issueKey(issue)}</span>
             {issue.tracker ? (
               <Badge variant="outline">{trackerLabel(issue.tracker.provider)}</Badge>

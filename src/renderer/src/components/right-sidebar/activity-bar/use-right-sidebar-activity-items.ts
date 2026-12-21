@@ -77,9 +77,11 @@ export function useRightSidebarActivityBot(rightSidebarOpen: boolean): Bot | nul
 
 export function useRightSidebarActivityItems({
   rightSidebarOpen,
+  bot,
   botBadges = NO_BOT_BADGES
 }: {
   rightSidebarOpen: boolean
+  bot: Bot | null
   botBadges?: RightSidebarBotBadges
 }): RightSidebarActivityItems {
   const t = useTranslate()
@@ -106,7 +108,6 @@ export function useRightSidebarActivityItems({
   const isFolder =
     isFolderWorkspace || (activeRepo ? isFolderRepo(activeRepo) && !hasMultiRepoGitMembers : false)
   const hasProjectOverview = !!useOriginalFolderProject(activeRepo, activeWorktree)
-  const bot = useRightSidebarActivityBot(rightSidebarOpen)
   const isBot = bot !== null
   const group = useBotGroupForWorkspace(isFolderWorkspace ? physicalActiveWorktreeId : null)
   const isGroupHome = group !== null

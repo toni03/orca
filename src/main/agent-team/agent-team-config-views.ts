@@ -131,6 +131,8 @@ export async function projectView(service: AgentTeamService, repo: Repo) {
       ? {
           groupId: teamGroup.groupId,
           name: orcaGroup?.name ?? teamGroup.groupId,
+          /** Its Orca project group was deleted; the repos still share issues, tracker and spec. */
+          deleted: !orcaGroup,
           trackerRepoId: teamGroup.trackerRepoId,
           repoIds: teamGroup.repoIds
         }

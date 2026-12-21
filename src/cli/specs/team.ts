@@ -251,13 +251,17 @@ export const TEAM_COMMAND_SPECS: CommandSpec[] = [
     repeatableFlags: ['repo'],
     notes: [
       'Each issue of the group gets a worktree in every repo on one branch; its issues and tracker live in the tracker repo.',
-      '--repo replaces the repos that take part; without it a new group takes every git repo of the Orca group.'
+      '--repo replaces the repos that take part; without it a new group takes every git repo of the Orca group.',
+      'If those repos were worked as a group whose Orca project group was deleted, the new group takes over that setup and its issues.'
     ]
   },
   {
     path: ['team', 'group', 'remove'],
     summary: 'Stop working an Orca project group as one project',
     usage: 'orca team group remove --group <groupId> [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'group']
+    allowedFlags: [...GLOBAL_FLAGS, 'group'],
+    notes: [
+      'Also takes the id of a deleted Orca project group, as `orca team project show` prints it. Issues, tracker and spec stay with the repos.'
+    ]
   }
 ]

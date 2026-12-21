@@ -5,6 +5,12 @@ import type { AgentTeamProject } from './agent-team-types'
 
 export type AgentTeamProjectTracker = NonNullable<AgentTeamProject['tracker']>
 
+/** An issue's key for labels: a full GitLab or GitHub reference such as `group/project#12` keeps
+ *  only `#12`, since the board already shows the project. */
+export function shortTrackerKey(key: string): string {
+  return /^[^\s#!]+\/[^\s#!]+([#!]\d+)$/.exec(key)?.[1] ?? key
+}
+
 /** GitHub or GitLab from the repo's remote host; self-hosted GitLab usually keeps "gitlab" in its host. */
 export function trackerFromRepoRemote(
   repo: Pick<Repo, 'gitRemoteIdentity'> | undefined

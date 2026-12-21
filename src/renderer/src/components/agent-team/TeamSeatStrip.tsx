@@ -14,7 +14,7 @@ import {
   type AgentTeamUsageTotals
 } from '../../../../shared/agent-team/agent-team-activity-stats'
 import type { AgentTeamSeat, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
-import { formatDuration, issueKey } from './team-labels'
+import { formatDuration, issueKey, projectLabel } from './team-labels'
 import { assignmentResultLabel } from './TeamAssignmentResult'
 import { TeamProjectAvatar } from './TeamProjectAvatar'
 import { revealSession, sessionActivityLine, useSessionStatus } from './team-session-pane'
@@ -110,7 +110,7 @@ function SeatCard({
           onClick={() => onOpenIssue(current.issue.id)}
           className="flex min-w-0 items-center gap-1.5 text-left text-xs hover:underline"
         >
-          <TeamProjectAvatar repo={repo} name={repo?.displayName ?? current.issue.repoId} />
+          <TeamProjectAvatar repo={repo} name={projectLabel(repo, current.issue.repoId)} />
           <span className="font-mono text-muted-foreground">{issueKey(current.issue)}</span>
           <span className="truncate">{current.issue.title}</span>
         </button>
@@ -187,7 +187,7 @@ function SeatCard({
                 >
                   <TeamProjectAvatar
                     repo={sessionRepo}
-                    name={sessionRepo?.displayName ?? issue.repoId}
+                    name={projectLabel(sessionRepo, issue.repoId)}
                   />
                   <span className="font-mono text-muted-foreground">{issueKey(issue)}</span>
                   <span className="ml-auto truncate text-muted-foreground">

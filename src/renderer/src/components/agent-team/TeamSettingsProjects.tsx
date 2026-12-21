@@ -18,6 +18,7 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import { effectiveProjectSpecStorage } from '../../../../shared/agent-team/agent-team-spec-storage'
 import { getFolderSourceRepos } from '../../../../shared/folder-workspaces/folder-workspace-source-repos'
 import { projectTracker } from '../../../../shared/agent-team/agent-team-project-tracker'
+import { isOrphanProjectGroup } from '../../../../shared/agent-team/agent-team-project-groups'
 import { TeamGroupSettings } from './TeamGroupSettings'
 import { TeamProjectFields } from './TeamProjectFields'
 import { TeamProjectSpecEditor } from './TeamProjectSpecEditor'
@@ -196,7 +197,13 @@ export function TeamSettingsProjects({ state }: { state: AgentTeamState }): Reac
     const members = getFolderSourceRepos(teamRepos, projectGroups, group)
     return members.length > 1 ? [{ group, members }] : []
   })
-  const grouped = new Set((state.groups ?? []).flatMap((group) => group.repoIds))
+  // Repos of a deleted Orca group show alone until a new group takes over their team setup.
+  const liveGroupIds = new Set(projectGroups.map((group) => group.id))
+  const grouped = new Set(
+    (state.groups ?? [])
+      .filter((group) => !isOrphanProjectGroup(group, liveGroupIds))
+      .flatMap((group) => group.repoIds)
+  )
   const soloRepos = teamRepos.filter((repo) => !grouped.has(repo.id))
   const [selection, setSelection] = useState<string | null>(null)
   const options = [

@@ -4,6 +4,7 @@ import type {
   AgentTeamState
 } from '../../shared/agent-team/agent-team-types'
 import { translateMain } from '../i18n/main-i18n'
+import { shortTrackerKey } from '../../shared/agent-team/agent-team-project-tracker'
 import type { MobileNotificationDispatchEvent } from '../runtime/push/notifications/runtime-mobile-notification-controller'
 
 function reasonText(reason: AgentTeamNeedsYouReason): string {
@@ -57,7 +58,7 @@ export function startAgentTeamMobileAlerts(args: {
         // Phones only know agent alerts; 'blocked' makes it count as needing input.
         source: 'agent-task-complete',
         agentState: 'blocked',
-        title: `${project} ${issue.tracker?.key ?? issue.id.slice(0, 6)} · ${reasonText(issue.needsYou.reason)}`,
+        title: `${project} ${issue.tracker ? shortTrackerKey(issue.tracker.key) : issue.id.slice(0, 6)} · ${reasonText(issue.needsYou.reason)}`,
         body: issue.title,
         attentionKey: `agent-team:${key}`,
         notificationId: `agent-team:${key}`,
