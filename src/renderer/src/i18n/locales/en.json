@@ -22960,7 +22960,8 @@
           "readyToMerge": "Ready to merge",
           "openPullRequest": "Open the pull request",
           "exclusiveTeam": "Locks team",
-          "worktreeKept": "Worktree kept"
+          "worktreeKept": "Worktree kept",
+          "openRepoReview": "Open the review of {{repo}}"
         },
         "TeamNewIssueDialog": {
           "title": "New issue",
@@ -23215,7 +23216,9 @@
           "discardTitle": "Discard {{key}}?",
           "discardRunning": "A seat is working on it: its session stops and the worktree is removed. The tracker issue stays as it is.",
           "discardIdle": "It leaves the board and its worktree is removed. The tracker issue stays as it is.",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "reviewConflicting": "Conflicts",
+          "reviewsMerged": "{{merged}}/{{total}} merged"
         },
         "TeamPlanUsage": {
           "percentNear": "{{percent}}% · near limit",

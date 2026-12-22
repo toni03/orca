@@ -27,6 +27,7 @@ import {
 import { TeamIconButton, TeamIconLink } from './TeamIconButton'
 import { TeamProjectAvatar } from './TeamProjectAvatar'
 import { useKeptWorktrees } from './TeamKeptWorktrees'
+import { TeamIssueCardReviews } from './TeamIssueLiveStatus'
 
 type Props = {
   issue: AgentTeamIssue
@@ -123,6 +124,8 @@ export function TeamIssueCard({
   const badge = needsYou ? needsYouBadge(issue, state) : null
   const key = position !== undefined ? `${position} · ${issueKey(issue)}` : issueKey(issue)
   const kept = useKeptWorktrees(issue)
+  // A grouped issue lists the review of each repo under its title instead of one link.
+  const groupedReviews = Boolean(issue.linkedWorktrees?.length && issue.mergeRequest)
 
   return (
     <article
@@ -150,7 +153,7 @@ export function TeamIssueCard({
           {key}
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-0.5">
-          {issue.mergeRequest ? (
+          {issue.mergeRequest && !groupedReviews ? (
             <TeamIconLink
               href={issue.mergeRequest.url}
               className="inline-flex size-5 items-center justify-center rounded hover:bg-accent hover:text-foreground"
@@ -184,6 +187,7 @@ export function TeamIssueCard({
       >
         {issue.title}
       </button>
+      {groupedReviews ? <TeamIssueCardReviews issue={issue} /> : null}
       <div className="flex flex-wrap items-center gap-1.5 text-2xs text-muted-foreground">
         {badge ? (
           <span className="inline-flex h-5 items-center rounded-full border border-agent-question/45 bg-agent-question/10 px-2 font-medium text-agent-question-text">
