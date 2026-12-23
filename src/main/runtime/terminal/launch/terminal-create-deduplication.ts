@@ -197,6 +197,8 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
       const deliver = () =>
         this.deliverStartupFollowup(terminal.handle, followup, {
           terminalCreation: terminal,
+          manualContinuation: followup.manualContinuation,
+          signal: followup.manualContinuation?.signal,
           assertBeforePromptWrite: followup.assertBeforePromptWrite,
           ...(opts.signal ? { signal: opts.signal } : {})
         })
