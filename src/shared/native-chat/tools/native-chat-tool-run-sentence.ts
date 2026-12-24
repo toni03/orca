@@ -1,18 +1,23 @@
 // Summarize categories in first-use order using the same vocabulary as glyphs so headers and icons agree.
 
 import {
+  isShellActivityToolCall,
   nativeChatToolCategory,
   type NativeChatToolCategory,
   type NativeChatToolCategoryCall
 } from './native-chat-tool-icon'
-import { toolInputCommand } from './native-chat-tool-summary'
+import { nativeChatCommandRow, type NativeChatCommandRow } from './native-chat-command-row'
 import { withoutCompanionDiffs } from './native-chat-companion-diff'
 import {
   orcaTeamClauseEnglish,
   orcaTeamCommandKind,
   type OrcaTeamCommandKind
 } from './native-chat-orca-team-command'
-import { isToolCallBlock, type NativeChatBlock } from '../native-chat-types'
+import {
+  isToolCallBlock,
+  type NativeChatBlock,
+  type NativeChatToolCallBlock
+} from '../native-chat-types'
 
 /** Shared singular/plural category copy; desktop translates and mobile formats directly. */
 export const NATIVE_CHAT_TOOL_RUN_SENTENCE_COPY: Record<
@@ -121,6 +126,25 @@ export type NativeChatToolRunSentenceWords = {
   teamClause?: (kind: OrcaTeamCommandKind, count: number, live: boolean) => string
 }
 
+/** The command of a run that is one shell call; null for any other run. */
+export function nativeChatLoneRunCommand(
+  blocks: readonly NativeChatBlock[]
+): (NativeChatCommandRow & { call: NativeChatToolCallBlock }) | null {
+  const calls = withoutCompanionDiffs(blocks.filter(isToolCallBlock))
+  const [call] = calls
+  // ITG: a lone `orca team` call keeps its team sentence.
+  if (
+    !call ||
+    calls.length !== 1 ||
+    !isShellActivityToolCall(call) ||
+    orcaTeamCommandKind(call.input) !== null
+  ) {
+    return null
+  }
+  const row = nativeChatCommandRow(call.name, call.input)
+  return row && { ...row, call }
+}
+
 /** The one line a run reads as: past tense once settled, present while live. */
 export function nativeChatToolRunSentence(
   blocks: readonly NativeChatBlock[],
@@ -139,14 +163,6 @@ export function nativeChatToolRunSentence(
     }
     return kind === null
   })
-  // Settled lone shell calls show their command instead of Ran 1 command. While live, commands stay in the adjacent preview;
-  // keep header shape stable when another call arrives.
-  if (calls.length === 1 && otherCalls.length === 1 && !live) {
-    const command = toolInputCommand(calls[0].input)
-    if (command !== null && command.length > 0) {
-      return command
-    }
-  }
   const teamClause = words.teamClause ?? orcaTeamClauseEnglish
   return joinNativeChatToolRunClauses(
     [
