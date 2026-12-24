@@ -22239,7 +22239,8 @@
           "readyToMerge": "Lista para fusionar",
           "openPullRequest": "Abrir la pull request",
           "exclusiveTeam": "Bloquea el equipo",
-          "worktreeKept": "Worktree conservado"
+          "worktreeKept": "Worktree conservado",
+          "openRepoReview": "Abrir la revisión de {{repo}}"
         },
         "TeamNewIssueDialog": {
           "title": "Nueva issue",
@@ -22494,7 +22495,9 @@
           "discardTitle": "¿Descartar {{key}}?",
           "discardRunning": "Un seat está trabajando en ella: su sesión se detiene y se elimina el worktree. La issue del tracker se queda como está.",
           "discardIdle": "Sale del tablero y se elimina su worktree. La issue del tracker se queda como está.",
-          "cancel": "Cancelar"
+          "cancel": "Cancelar",
+          "reviewConflicting": "Conflictos",
+          "reviewsMerged": "{{merged}}/{{total}} fusionadas"
         },
         "TeamPlanUsage": {
           "percentNear": "{{percent}}% · cerca del límite",
