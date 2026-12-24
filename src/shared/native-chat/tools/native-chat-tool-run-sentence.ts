@@ -13,7 +13,11 @@ import {
   orcaTeamCommandKind,
   type OrcaTeamCommandKind
 } from './native-chat-orca-team-command'
-import { isToolCallBlock, type NativeChatBlock } from '../native-chat-types'
+import {
+  isToolCallBlock,
+  type NativeChatBlock,
+  type NativeChatToolCallBlock
+} from '../native-chat-types'
 
 /** Shared singular/plural category copy; desktop translates and mobile formats directly. */
 export const NATIVE_CHAT_TOOL_RUN_SENTENCE_COPY: Record<
@@ -125,16 +129,20 @@ export type NativeChatToolRunSentenceWords = {
 /** The command of a run that is one shell call; null for any other run. */
 export function nativeChatLoneRunCommand(
   blocks: readonly NativeChatBlock[]
-): NativeChatCommandRow | null {
+): (NativeChatCommandRow & { call: NativeChatToolCallBlock }) | null {
   const calls = withoutCompanionDiffs(blocks.filter(isToolCallBlock))
   const [call] = calls
   // ITG: a lone `orca team` call keeps its team sentence.
-  return call &&
-    calls.length === 1 &&
-    isShellActivityToolCall(call) &&
-    orcaTeamCommandKind(call.input) === null
-    ? nativeChatCommandRow(call.name, call.input)
-    : null
+  if (
+    !call ||
+    calls.length !== 1 ||
+    !isShellActivityToolCall(call) ||
+    orcaTeamCommandKind(call.input) !== null
+  ) {
+    return null
+  }
+  const row = nativeChatCommandRow(call.name, call.input)
+  return row && { ...row, call }
 }
 
 /** The one line a run reads as: past tense once settled, present while live. */

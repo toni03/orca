@@ -332,6 +332,7 @@ import {
   BotChatSearch,
   BotChatTreeRead,
   BotChats,
+  BotChatsClose,
   BotChatsOwn,
   BotChatsSeen,
   BotMemoryEdit,
@@ -729,6 +730,7 @@ import {
 import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
 import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
 import { StatusGetParams } from './host-management/status-params'
+import { WslHostReconnectParams } from './host-management/wsl-host-reconnect-params'
 import { JiraFavouriteFilterParams } from './jira/jira-favourite-filter-params'
 import {
   AssignableUsers,
@@ -1188,6 +1190,7 @@ import {
 } from './terminal/terminal-daemon-params'
 import {
   TerminalAgentId,
+  TerminalAgentStatus,
   TerminalFocus,
   TerminalHandle,
   TerminalInspectProcess,
@@ -1298,7 +1301,7 @@ import {
   WorktreeListParams,
   WorktreePreviewNestedRemoval,
   WorktreePsParams,
-  WorktreeRemove,
+  WorktreeRemoveRequest,
   WorktreeResolveCallerParent,
   WorktreeResolveMrBase,
   WorktreeResolvePrBase,
@@ -1544,6 +1547,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.chatTree': BotChatTreeRead,
   'bots.chats': BotChats,
   'bots.chats.adoptContinuedHome': BotChatAdoptContinuedHome,
+  'bots.chats.close': BotChatsClose,
   'bots.chats.open': BotChatOpen,
   'bots.chats.own': BotChatsOwn,
   'bots.chats.search': BotChatSearch,
@@ -2490,6 +2494,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'runtime.clientEvents.claimLegacyJournalRetirement': ClaimLegacyJournalRetirementParams,
   'runtime.clientEvents.subscribe': ClientEventsSubscribeParams,
   'runtime.clientEvents.unsubscribe': ClientEventsUnsubscribeParams,
+  'runtimeEnvironment.reconnectWslHost': WslHostReconnectParams,
   'runtimeEnvironment.wakeRecipeVm': RecipeVmWakeParams,
   'session.readTerminalScrollback': SessionReadTerminalScrollbackParams,
   'session.tabs.activate': BotLinkActivateTab,
@@ -2613,7 +2618,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'terminal.ackOutput': TerminalAckOutput,
   'terminal.adoptOrphans': TerminalAdoptOrphans,
   'terminal.agentId': TerminalAgentId,
-  'terminal.agentStatus': TerminalHandle,
+  'terminal.agentStatus': TerminalAgentStatus,
   'terminal.clearBuffer': TerminalHandle,
   'terminal.close': TerminalHandle,
   'terminal.closeAll': TerminalCloseAll,
@@ -2740,7 +2745,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'worktree.resolveMrBase': WorktreeResolveMrBase,
   'worktree.resolvePrBase': WorktreeResolvePrBase,
   'worktree.restore': WorktreeRestore,
-  'worktree.rm': WorktreeRemove,
+  'worktree.rm': WorktreeRemoveRequest,
   'worktree.runApprovedSetup': WorktreeRunApprovedSetup,
   'worktree.set': WorktreeSet,
   'worktree.show': WorktreeShow,

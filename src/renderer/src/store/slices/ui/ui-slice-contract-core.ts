@@ -41,6 +41,7 @@ export type PendingSidebarWorktreeReveal = {
   behavior: 'auto' | 'smooth'
   highlight?: boolean
   beginRename?: boolean
+  keepFolds?: boolean
 }
 
 export type PendingSidebarRowReveal = {
@@ -295,6 +296,7 @@ export type UISliceCore = {
       behavior?: PendingSidebarWorktreeReveal['behavior']
       highlight?: boolean
       beginRename?: boolean
+      keepFolds?: boolean
       executionHostId?: ExecutionHostId
     }
   ) => void

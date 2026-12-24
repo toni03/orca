@@ -4,7 +4,7 @@ import type {
   NestedRepoCandidate,
   NestedRepoScanResult
 } from '../../shared/project/groups/project-group-types'
-import { inspectGitRepoAccessAsync } from '../git/repositories/discovery/repo-detection'
+import { inspectGitRepoForRegistrationAsync } from '../git/repositories/discovery/repo-detection'
 import { awaitWindowsHostGitEnvironmentReady } from '../git/command-runner/host-routing/windows-host-git-environment'
 import { isWslBackedPath } from '../wsl/filesystem/wsl-mapped-drive-last-known'
 import {
@@ -113,7 +113,6 @@ async function readLocalDirectory(dirPath: string): Promise<NestedRepoDirectoryE
   }))
 }
 
-/** Classifies the selected folder and lists the git repos nested under it (bounded by depth and limit). */
 export async function scanNestedRepos(args: {
   path: string
   options?: unknown
@@ -136,7 +135,7 @@ export async function scanNestedRepos(args: {
     isSelectedPathGitRepo: async (path: string) =>
       (await mayNeedGitDiscovery(path, args.signal)) &&
       !args.signal?.aborted &&
-      ((await inspectGitRepoAccessAsync(path)).isRepo || (await hasGitMarker(path)))
+      (await inspectGitRepoForRegistrationAsync(path)).isRepo
   }
   const buildResult = (selectedPathKind: NestedRepoScanResult['selectedPathKind']) => ({
     selectedPath: args.path,
@@ -161,17 +160,11 @@ export async function scanNestedRepos(args: {
     args.onProgress?.(buildResult('non_git_folder'))
   }
 
-  // Why: Git decides repo membership; a marker only tells the repo root from a plain folder inside it.
-  const isInsideEnclosingRepo = await filesystem.isSelectedPathGitRepo(args.path)
-  if (isInsideEnclosingRepo && (await filesystem.hasGitMarker(args.path))) {
+  if (await filesystem.hasGitMarker(args.path)) {
     return buildResult('git_repo')
   }
-  // Why: a plain folder inside a repo (e.g. app dirs cloned under a meta-repo) can hold its own
-  // sibling repos; only fall back to the enclosing repo when none are found.
-  const buildFinalResult = (): NestedRepoScanResult =>
-    buildResult(isInsideEnclosingRepo && repos.length === 0 ? 'git_repo' : 'non_git_folder')
   if (noteAbort()) {
-    return buildFinalResult()
+    return buildResult('non_git_folder')
   }
 
   const foldersToTraverse: (TraversalFolder | undefined)[] = [
@@ -273,5 +266,8 @@ export async function scanNestedRepos(args: {
     }
   }
 
-  return buildFinalResult()
+  // A plain folder offers the repos it holds; without any, only a tracked one stands for the repo around it.
+  const usesEnclosingRepo =
+    repos.length === 0 && (await filesystem.isSelectedPathGitRepo(args.path))
+  return buildResult(usesEnclosingRepo ? 'git_repo' : 'non_git_folder')
 }

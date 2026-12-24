@@ -25,7 +25,7 @@ export abstract class HostRelayPhones extends HostRelayControl {
 
   // Picks the least-busy slot of this host's splice pool for a new phone connection, so concurrent
   // phones land in different objects. Ties go to a random slot. Not a reservation: a slot can still
-  // hold several splices, and the 8-connection budget is enforced in authorizePhone.
+  // hold several splices, and the connection budget is enforced in authorizePhone.
   // Object backend: null for a host the director has not pushed (never, or wiped since), so the
   // Worker answers the phone without this object or a splice object writing any storage.
   async allocateConnId(relayHostId: string): Promise<string | null> {
@@ -84,22 +84,25 @@ export abstract class HostRelayPhones extends HostRelayControl {
     if (!this.seats(control, reservation)) { return this.refuseUnseated(control, reservation) }
     let conns = await this.conns()
     if (hostFull(conns)) {
+      let recordReclaimed = () => {}
       const slots = await this.pruneDeadConns(Object.keys(conns))
       conns = await this.conns()
       if (hostFull(conns)) {
         const full = conns
         // Re-read after it: another phone may have taken the freed slot meanwhile.
         if (await this.reclaimOwnSlot(reservation, conns, slots)) { conns = await this.conns() }
-        const refused = hostFull(conns)
-        this.slotsFullMetric(refused ? 'refused' : 'reclaimed', reservation, full, slots, control.a.place)
-        if (refused) {
+        const { place } = control.a
+        if (hostFull(conns)) {
+          this.slotsFullMetric('refused', reservation, full, slots, place)
           await this.backend.failReservation(reservation).catch(() => {})
           return { ok: false, code: RELAY_CLOSE_CODE.LIMIT_EXCEEDED }
         }
+        recordReclaimed = () => this.slotsFullMetric('reclaimed', reservation, full, slots, place)
       }
       // The control may have closed, rebound or been replaced during the calls above.
       control = this.activeControl()
       if (!this.seats(control, reservation)) { return this.refuseUnseated(control, reservation) }
+      recordReclaimed()
     }
     const picked = parseConnId(connId)
     const pickIndex = this.recentPicks.findIndex((p) => p.slot === picked?.slot)
