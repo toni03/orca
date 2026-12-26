@@ -9,7 +9,10 @@ export function TaskPageFrame({ groups }: { groups: TaskPageGroups }): React.JSX
   const taskProviderConnections = useTaskProviderConnections(groups.repoScope.selectedRepos)
   // Why: a connected saved default can be restored outside the preferred list; pending sources keep the page.
   const noTaskProviderConnected = areAllTaskProvidersDisconnected(
-    [...groups.listOptions.preferredVisibleTaskProviders, ...groups.listOptions.visibleTaskProviders],
+    [
+      ...groups.listOptions.preferredVisibleTaskProviders,
+      ...groups.listOptions.visibleTaskProviders
+    ],
     taskProviderConnections
   )
   return (
