@@ -29,7 +29,7 @@ export function keptSessionMethods(deps: {
       // Why: Orca releases a finished worker, and reopening a released Claude chat is refused as
       // "may still be running"; a live chat takes the next round as a follow-up instead.
       try {
-        runtime.getOrchestrationDb().retainWorkerTerminalResource(dispatchId)
+        runtime.getOrchestrationDb().terminalArchives.retainWorkerTerminalResource(dispatchId)
       } catch {
         // Not retainable (already released or gone): the next round reopens or starts fresh.
       }

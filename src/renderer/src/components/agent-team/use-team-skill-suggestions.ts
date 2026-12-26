@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { useInstalledAgentSkillNames } from '@/hooks/skills/discovery/useInstalledAgentSkills'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { BOT_TEMPLATE_SKILLS } from '../../../../shared/bots/bot-templates'
-import { BOT_TEMPLATE_SKILL_LINES } from '../../../../shared/bots/bot-template-view'
+import { BOT_TEMPLATE_SKILLS } from '../../../../shared/bots/create/bot-templates'
+import { BOT_TEMPLATE_SKILL_LINES } from '../../../../shared/bots/create/bot-template-view'
 
 export type TeamSkillSuggestion = { name: string; source: string; description: string | null }
 

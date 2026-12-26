@@ -6,7 +6,7 @@ import { activeManagerBots } from '../../shared/agent-team/agent-team-manager-bo
 import type { AgentTeamState } from '../../shared/agent-team/agent-team-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
-import { requireStructuredHost, runtimeBotChats } from '../bots/bot-chat-session'
+import { requireStructuredHost, runtimeBotChats } from '../bots/chats/bot-chat-session'
 import type { AgentTeamStore } from './agent-team-store'
 
 const MAX_NOTICES = 20

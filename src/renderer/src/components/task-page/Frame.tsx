@@ -1,19 +1,15 @@
-import type { TaskPageComposerActionsModel } from './use-task-page-composer-actions'
+import type { TaskPageGroups } from './task-page-groups'
 import { TaskPageListChrome } from './ListChrome'
 import { TaskPageContent } from './Content'
 import { TaskPageNoConnectedSource } from './NoConnectedSource'
 import { useTaskProviderConnections } from '@/components/feature-wall/setup/integrations/use-integration-connection-status'
 import { areAllTaskProvidersDisconnected } from '../../../../shared/work-items/task-providers'
 import { RailPage, RailPageBody, RAIL_PAGE_GUTTER_X } from '@/components/rail-page/RailPage'
-export function TaskPageFrame({
-  model
-}: {
-  model: TaskPageComposerActionsModel
-}): React.JSX.Element | null {
-  const taskProviderConnections = useTaskProviderConnections(model.selectedRepos)
+export function TaskPageFrame({ groups }: { groups: TaskPageGroups }): React.JSX.Element | null {
+  const taskProviderConnections = useTaskProviderConnections(groups.repoScope.selectedRepos)
   // Why: a connected saved default can be restored outside the preferred list; pending sources keep the page.
   const noTaskProviderConnected = areAllTaskProvidersDisconnected(
-    [...model.preferredVisibleTaskProviders, ...model.visibleTaskProviders],
+    [...groups.listOptions.preferredVisibleTaskProviders, ...groups.listOptions.visibleTaskProviders],
     taskProviderConnections
   )
   return (
@@ -24,9 +20,9 @@ export function TaskPageFrame({
         </RailPageBody>
       ) : (
         <>
-          <TaskPageListChrome model={model} />
+          <TaskPageListChrome groups={groups} />
           <RailPageBody>
-            <TaskPageContent model={model} />
+            <TaskPageContent groups={groups} />
           </RailPageBody>
         </>
       )}

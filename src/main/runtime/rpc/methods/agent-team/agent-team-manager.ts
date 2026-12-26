@@ -6,7 +6,7 @@ import {
   AgentTeamSummarySetParams,
   AgentTeamTellParams
 } from '../../../../../shared/rpc-contract/agent-team-params'
-import { botOfSession } from '../../../../bots/bot-session-tabs'
+import { botOfSession } from '../../../../bots/chats/bot-session-tabs'
 import type { AgentTeamManagerConfig } from '../../../../../shared/agent-team/agent-team-manager-config'
 import { requireAgentTeamService } from '../../../../agent-team/agent-team-service-registry'
 import type { RpcContext } from '../../core'

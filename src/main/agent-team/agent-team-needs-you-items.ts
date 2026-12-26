@@ -1,8 +1,8 @@
 // Mirrors each Needs you issue as an item of its Manager bot, so the user answers it where they answer
 // any bot (desktop or phone), and applies the reply to the team without going through the bot's turn.
 import type { Bot } from '../../shared/bot-types'
-import type { BotItemAsk } from '../../shared/bots/bot-item-ask'
-import type { BotItemStatus } from '../../shared/bots/bot-items'
+import type { BotItemAsk } from '../../shared/bots/items/bot-item-ask'
+import type { BotItemStatus } from '../../shared/bots/items/bot-items'
 import { managerBotIdFor } from '../../shared/agent-team/agent-team-manager-bots'
 import {
   needsYouAsk,
@@ -18,7 +18,7 @@ import type {
   AgentTeamState
 } from '../../shared/agent-team/agent-team-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import type { BotItemBotActor } from '../bots/bot-items-input'
+import type { BotItemBotActor } from '../bots/items/bot-items-input'
 import type { AgentTeamStore } from './agent-team-store'
 
 const SYNC_MS = 15_000

@@ -1,23 +1,25 @@
 import { useMemo } from 'react'
+import type { TaskPageGroups } from '../task-page-groups'
 import { RailPageScroll } from '@/components/rail-page/RailPage'
 import { cn } from '@/lib/class-names'
 import { LIST_TABLE_SPAN_TRACKS_CLASS } from '@/lib/list-interaction/list-table-layout'
-import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ExternalLink } from 'lucide-react'
 import { filterGitLabTodosForRepos } from './gitlab-todo-project-filter'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 export function TaskPageGitLabTodoList({
-  model
+  groups
 }: {
-  model: TaskPageComposerActionsModel
+  groups: Pick<TaskPageGroups, 'repoScope' | 'gitlabTodoList'>
 }): React.JSX.Element | null {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const { primaryRepo, selectedRepos, gitlabTodosLoading, gitlabTodosError } = model
+  const { primaryRepo, selectedRepos } = groups.repoScope
+  const { gitlabTodosLoading, gitlabTodosError } = groups.gitlabTodoList
+  const allTodos = groups.gitlabTodoList.gitlabTodos
   const gitlabTodos = useMemo(
-    () => filterGitLabTodosForRepos(model.gitlabTodos, selectedRepos),
-    [model.gitlabTodos, selectedRepos]
+    () => filterGitLabTodosForRepos(allTodos, selectedRepos),
+    [allTodos, selectedRepos]
   )
   return (
     <div className="flex min-h-0 max-h-full flex-col overflow-hidden bg-background">

@@ -1,11 +1,11 @@
 // A Manager's Team chat: a tabless chat of its bot that takes team updates and worker mail, so the
 // Home Chat keeps only the owner's conversation.
 import type { Bot } from '../../shared/bot-types'
-import { OWNER_ACTS_FOR } from '../../shared/bots/bot-acts-for'
+import { OWNER_ACTS_FOR } from '../../shared/bots/access/bot-acts-for'
 import { MANAGER_TEAM_CHAT_TITLE } from '../../shared/agent-team/agent-team-manager-team-chats'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { botChatTakingMail } from '../runtime/rpc/methods/bots-chat-reach'
-import { runtimeBotChats, startBotSession } from '../bots/bot-chat-session'
+import { runtimeBotChats, startBotSession } from '../bots/chats/bot-chat-session'
 import type { AgentTeamStore } from './agent-team-store'
 
 type TeamChatStore = Pick<AgentTeamStore, 'get' | 'update'>

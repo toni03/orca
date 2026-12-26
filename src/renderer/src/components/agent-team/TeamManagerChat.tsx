@@ -12,13 +12,13 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { openBotHomePanelFromSidebar } from '@/components/bots/BotRow'
+import { openBotHomePanelFromSidebar } from '@/components/bots/sidebar/rows/BotRow'
 import NativeChatView from '../native-chat/NativeChatView'
 import { NativeChatPaneLifetime } from '../native-chat/pane/ownership/native-chat-pane-lifetime'
 import { NativeChatHostOutageOwner } from '../native-chat/host-access/native-chat-host-outage-owner'
 import { NativeChatComposerEditorOwner } from '../native-chat/composer/editor/native-chat-composer-editor-owner'
 import type { Bot } from '../../../../shared/bot-types'
-import { selectLocalBotHomeTabs } from '../../../../shared/bots/bot-home-tab'
+import { selectLocalBotHomeTabs } from '../../../../shared/bots/chats/bot-home-tab'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { structuredAgentSessionTabId } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { TeamIconButton } from './TeamIconButton'

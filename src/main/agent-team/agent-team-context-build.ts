@@ -12,7 +12,7 @@ import type { Store } from '../persistence/loading-store/store'
 import type { Repo } from '../../shared/repository/repo-types'
 import type { AgentTeamProjectSpecRead } from './agent-team-service'
 import { isPathInsideOrEqual } from '../../shared/file-access/cross-platform-path'
-import { botsRootFolder } from '../bots/bot-home'
+import { botsRootFolder } from '../bots/workspaces/bot-home'
 
 /** Bot homes (the Manager's among them) are not team projects. */
 export function isAgentTeamProjectRepo(repo: Pick<Repo, 'path'>): boolean {
