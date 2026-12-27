@@ -4,12 +4,12 @@ import type { JiraIssue } from '../../../../shared/jira/jira-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
+import { getTaskPageRepoSourceContext } from '@/lib/work-items/task-repo-source-context'
 import type { AppState } from '@/store/types'
 import {
   getGitHubWorkItemWorkspaceSeed,
   getGitLabWorkItemWorkspaceSeed,
-  getJiraIssueWorkspaceSeed,
-  getTaskPageRepoSourceContext
+  getJiraIssueWorkspaceSeed
 } from './task-page-source-context'
 
 type OpenModal = AppState['openModal']

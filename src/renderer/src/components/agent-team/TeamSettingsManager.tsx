@@ -13,7 +13,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { useBots } from '@/lib/bot-catalog'
-import { openBotHomePanelFromSidebar } from '@/components/bots/BotRow'
+import { openBotHomePanelFromSidebar } from '@/components/bots/sidebar/rows/BotRow'
 import { BOT_AGENTS, type Bot } from '../../../../shared/bot-types'
 import {
   managerBotIdFor,

@@ -10,8 +10,8 @@ import {
   seatLaunchPreferences as launchPreferences
 } from './agent-team-seat-launch-args'
 import type { AgentTeamLauncher } from './agent-team-launcher'
-import { BOT_TEMPLATE_SKILLS, type BotTemplateSkill } from '../../shared/bots/bot-templates'
-import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
+import { BOT_TEMPLATE_SKILLS, type BotTemplateSkill } from '../../shared/bots/create/bot-templates'
+import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skills/bot-template-skill-text'
 import { keptSessionMethods } from './agent-team-kept-sessions'
 import { readAgentDefinition } from './agent-team-agent-definitions'
 import { runtimeWorktreeMethods } from './agent-team-runtime-worktrees'
