@@ -4,6 +4,7 @@ import type { AgentTeamManagedWork } from '../../shared/agent-team/agent-team-ma
 import type { AgentTeamProject } from '../../shared/agent-team/agent-team-types'
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { normalizeLocalBranchRef } from '../git/worktrees/worktree-operation-options'
 import { effectiveProjectSpecStorage } from '../../shared/agent-team/agent-team-spec-storage'
 import { resolveAgentTeamCliCommand } from './agent-team-cli-command'
 import {
@@ -85,24 +86,35 @@ export function createAgentTeamRuntimeLauncher(
     isFolderProject: (repoId) => store.getRepo(repoId)?.kind === 'folder',
     repoName: (repoId) => store.getRepo(repoId)?.displayName ?? repoId,
     async createLinkedWorktree({ repoId, name, baseBranch, title, branch }) {
-      const created = await runtime.createManagedWorktree({
-        repoSelector: `id:${repoId}`,
-        name,
-        ...(baseBranch ? { baseBranch } : {}),
-        ...(branch
-          ? { branchIntent: 'open-existing-v2' as const, branchNameOverride: branch }
-          : {}),
-        displayName: title,
-        displayNameKind: 'user',
-        runHooks: false,
-        setupDecision: 'run',
-        activate: false,
-        lineage: { noParent: true }
+      const create = (reuse: string | undefined) =>
+        runtime.createManagedWorktree({
+          repoSelector: `id:${repoId}`,
+          name,
+          ...(baseBranch ? { baseBranch } : {}),
+          ...(reuse
+            ? { branchIntent: 'open-existing-v2' as const, branchNameOverride: reuse }
+            : {}),
+          displayName: title,
+          displayNameKind: 'user',
+          runHooks: false,
+          setupDecision: 'run',
+          activate: false,
+          lineage: { noParent: true }
+        })
+      // Older issues saved the full ref, which Orca would prefix again.
+      const reuse = branch ? normalizeLocalBranchRef(branch) : undefined
+      const created = await create(reuse).catch((error: unknown) => {
+        if (reuse && error instanceof Error && /was not found locally/.test(error.message)) {
+          return create(undefined)
+        }
+        throw error
       })
       return {
         worktreeId: created.worktree.id,
         path: created.worktree.path,
-        ...(created.worktree.branch ? { branch: created.worktree.branch } : {})
+        ...(created.worktree.branch
+          ? { branch: normalizeLocalBranchRef(created.worktree.branch) }
+          : {})
       }
     },
     async launchInNewWorktree({
@@ -181,7 +193,9 @@ export function createAgentTeamRuntimeLauncher(
       }
       return {
         worktreeId: created.worktree.id,
-        branch: created.worktree.branch,
+        ...(created.worktree.branch
+          ? { branch: normalizeLocalBranchRef(created.worktree.branch) }
+          : {}),
         terminalHandle: handle
       }
     },
