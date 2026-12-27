@@ -5,8 +5,8 @@ import {
   botItemPickedReplies,
   botItemQuestionShape,
   type BotItemAsk
-} from '../bots/bot-item-ask'
-import { BOT_ITEM_LIMITS } from '../bots/bot-items'
+} from '../bots/items/bot-item-ask'
+import { BOT_ITEM_LIMITS } from '../bots/items/bot-items'
 import type { AgentTeamUserDecision } from './agent-team-pipeline'
 import type { AgentTeamIssue, AgentTeamNeedsYouReason } from './agent-team-types'
 

@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/select'
 import { useBots } from '@/lib/bot-catalog'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { openBotHomePanelFromSidebar } from '@/components/bots/BotRow'
+import { openBotHomePanelFromSidebar } from '@/components/bots/sidebar/rows/BotRow'
 import { BOT_AGENTS, type Bot } from '../../../../shared/bot-types'
 import {
   AGENT_TEAM_MANAGER_SCOPES,

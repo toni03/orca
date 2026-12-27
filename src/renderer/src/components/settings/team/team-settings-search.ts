@@ -3,7 +3,7 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
-import { translateSearchKeyword } from '../search/settings-search-keywords'
+import { searchKeywords } from '../search/settings-search-keywords'
 
 export const getTeamSettingsSearchEntries = createLocalizedCatalog(() => [
   {
@@ -12,13 +12,13 @@ export const getTeamSettingsSearchEntries = createLocalizedCatalog(() => [
       'auto.components.settings.team.showButtonDescription',
       'Show the Team and Needs you entries in the sidebar.'
     ),
-    keywords: [
-      ...translateSearchKeyword('auto.components.settings.team.keywordTeam', 'team'),
-      ...translateSearchKeyword('auto.components.settings.team.keywordSeats', 'seats'),
-      ...translateSearchKeyword('auto.components.settings.team.keywordRoles', 'roles'),
-      ...translateSearchKeyword('auto.components.settings.team.keywordTracker', 'tracker'),
-      ...translateSearchKeyword('auto.components.settings.team.keywordManager', 'manager')
-    ]
+    keywords: searchKeywords([
+      ['auto.components.settings.team.keywordTeam', 'team'],
+      ['auto.components.settings.team.keywordSeats', 'seats'],
+      ['auto.components.settings.team.keywordRoles', 'roles'],
+      ['auto.components.settings.team.keywordTracker', 'tracker'],
+      ['auto.components.settings.team.keywordManager', 'manager']
+    ])
   }
 ])
 
