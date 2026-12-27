@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { Bot } from '../../shared/bot-types'
 import type { AgentTeamSeat } from '../../shared/agent-team/agent-team-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { normalizeLocalBranchRef } from '../git/worktrees/worktree-operation-options'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { OrchestrationSessionCaller } from '../runtime/orchestration/addressing/orchestration-caller-identity'
 import {
@@ -112,7 +113,7 @@ export async function startWorkerSeat(
   return {
     dispatchId: receipt.dispatchId,
     ...(worktreeId ? { worktreeId } : {}),
-    ...(branch ? { branch } : {})
+    ...(branch ? { branch: normalizeLocalBranchRef(branch) } : {})
   }
 }
 
