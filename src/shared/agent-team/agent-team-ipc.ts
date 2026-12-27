@@ -36,6 +36,8 @@ export type AgentTeamIssueLiveStatus = {
     state: HostedReviewState
     checks: CheckStatus
     reviewDecision?: PRReviewDecision
+    /** The host reports conflicts with the base branch. */
+    conflicting?: boolean
   } | null
   /** Reviews of a grouped issue's other repos, one per linked worktree that has one. */
   linkedReviews?: {

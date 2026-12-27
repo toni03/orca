@@ -24,7 +24,10 @@ Shipped only in the `beta/agent-team-bots` prereleases (latest v1.4.284-itg.0.be
   check) on seats, each a Claude or Codex session in its own worktree, coordinated by a Manager bot.
   It includes the `orca team` CLI, per-team settings, seat pause, project locking (shared, exclusive
   per team or per project), dependencies between issues, "Needs you" items for the user, and seats
-  that keep their session across an issue's review rounds.
+  that keep their session across an issue's review rounds. A project group can be worked as one
+  project: each issue gets a worktree in every repo on one branch and a merge request in each repo it
+  changes. Only the tracker repo's merge request closes the issue, the others relate to it, and the
+  board shows each repo's merge request with its state; the issue counts as merged once all are.
 
 ## Requests to upstream
 
