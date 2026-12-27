@@ -117,14 +117,26 @@ function linkedRules(stepType: AgentTeamStepType, delivery: AgentTeamDelivery): 
   if (!delivery.linked?.length) {
     return []
   }
-  const action =
-    stepType === 'build'
-      ? 'Change any of them as the issue needs. In each repository you change, commit, push its branch and open its own pull request; report every URL with its own --merge-request.'
-      : 'Review the changes in each of them.'
-  return [
+  const intro = [
     '- This issue spans several repositories of one project group. Besides this worktree, each of these has its own worktree on the same branch:',
-    ...delivery.linked.map((entry) => `  - ${entry.name}: ${entry.path}`),
-    `- ${action}`
+    ...delivery.linked.map((entry) => `  - ${entry.name}: ${entry.path}`)
+  ]
+  if (stepType !== 'build') {
+    return [...intro, '- Review the changes in each of them.']
+  }
+  const tracker = delivery.tracker
+  const reference = tracker ? (tracker.url ?? tracker.key) : null
+  return [
+    ...intro,
+    '- Change any of them as the issue needs. In each repository you change, commit and push its branch, then open its own pull request against its base branch, or reuse the one already open for this branch. Leave out repositories without changes and name them in --summary.',
+    ...(reference
+      ? [
+          `- Only this worktree's pull request closes the tracker issue (for example "Closes ${tracker?.key}"). The others reference it without closing it: "Relates to ${reference}".`
+        ]
+      : []),
+    '- Once every pull request is open, add the links of the others to each description.',
+    '- If a push or the code host fails in one repository (no rights, not signed in), go on with the others and name that repository and its error in --summary.',
+    "- Report every URL with its own --merge-request, this worktree's first."
   ]
 }
 

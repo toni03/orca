@@ -81,7 +81,8 @@ async function readReviewStatus(
         url: review.url,
         state: review.state,
         checks: review.status,
-        ...(review.reviewDecision ? { reviewDecision: review.reviewDecision } : {})
+        ...(review.reviewDecision ? { reviewDecision: review.reviewDecision } : {}),
+        ...(review.mergeable === 'CONFLICTING' ? { conflicting: true } : {})
       }
     : null
 }

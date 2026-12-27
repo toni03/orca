@@ -9,6 +9,7 @@ import { openAssignment } from '../../../../shared/agent-team/agent-team-pipelin
 import type { AgentTeamUserDecision } from '../../../../shared/agent-team/agent-team-pipeline'
 import type { AgentTeamIssue } from '../../../../shared/agent-team/agent-team-types'
 import { openReviewLabel } from './team-labels'
+import { reviewUrlLabel } from '../../../../shared/agent-team/agent-team-review-summary'
 import { useAgentTeamCommand } from './use-agent-team-state'
 
 type Props = {
@@ -155,14 +156,16 @@ export function TeamDecisionForm({
                 {translate('auto.components.agentTeam.TeamDecisionDialog.done', 'Mark done')}
               </Button>
             ) : null}
-            {issue.mergeRequest ? (
-              <Button size="sm" variant="outline" asChild>
-                <a href={issue.mergeRequest.url} target="_blank" rel="noreferrer">
-                  <GitPullRequest />
-                  {openReviewLabel(issue.mergeRequest.url)}
-                </a>
-              </Button>
-            ) : null}
+            {(issue.mergeRequests ?? (issue.mergeRequest ? [issue.mergeRequest] : [])).map(
+              ({ url }, _index, all) => (
+                <Button key={url} size="sm" variant="outline" asChild>
+                  <a href={url} target="_blank" rel="noreferrer">
+                    <GitPullRequest />
+                    {all.length > 1 ? reviewUrlLabel(url) : openReviewLabel(url)}
+                  </a>
+                </Button>
+              )
+            )}
             <Button size="sm" variant="outline" disabled={!note.trim()} onClick={submit}>
               {translate(
                 'auto.components.agentTeam.TeamDecisionDialog.requestChanges',

@@ -1,4 +1,5 @@
-import type { TaskPageSearchActionsModel } from './use-task-page-search-actions'
+import type { TaskPageGroups } from './task-page-groups'
+import { appStoreActions } from '@/store/actions'
 import { useCallback } from 'react'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
@@ -12,12 +13,10 @@ import {
   openComposerForGitHubWorkItem,
   openComposerForGitLabWorkItem
 } from './work-item-workspace-composer'
-type TaskPageWorkspaceActionsInput = Pick<TaskPageSearchActionsModel, 'repos' | 'openModal'>
 
-export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActionsInput>(
-  model: Model
-) {
-  const { repos, openModal } = model
+export function useTaskPageWorkspaceActions(groups: Pick<TaskPageGroups, 'repoCatalog'>) {
+  const { repos } = groups.repoCatalog
+  const { openModal } = appStoreActions
   const openComposerForItem = useCallback(
     (item: GitHubWorkItem): void => openComposerForGitHubWorkItem(repos, openModal, item),
     [openModal, repos]
@@ -74,20 +73,5 @@ export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActio
     },
     [openComposerForGitLabItem]
   )
-  const nextModel = model as typeof model & {
-    openComposerForItem: typeof openComposerForItem
-    handleUseWorkItem: typeof handleUseWorkItem
-    handleOpenOrUseGitHubWorkItem: typeof handleOpenOrUseGitHubWorkItem
-    openComposerForGitLabItem: typeof openComposerForGitLabItem
-    handleUseGitLabItem: typeof handleUseGitLabItem
-  }
-  nextModel.openComposerForItem = openComposerForItem
-  nextModel.handleUseWorkItem = handleUseWorkItem
-  nextModel.handleOpenOrUseGitHubWorkItem = handleOpenOrUseGitHubWorkItem
-  nextModel.openComposerForGitLabItem = openComposerForGitLabItem
-  nextModel.handleUseGitLabItem = handleUseGitLabItem
-  return nextModel
+  return { handleUseWorkItem, handleOpenOrUseGitHubWorkItem, handleUseGitLabItem }
 }
-export type TaskPageWorkspaceActionsModel = ReturnType<
-  typeof useTaskPageWorkspaceActions<TaskPageSearchActionsModel>
->

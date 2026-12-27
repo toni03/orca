@@ -166,13 +166,13 @@ export function sendToWorkerSeat(
   subject = 'Answer from the user'
 ): void {
   const db = runtime.getOrchestrationDb()
-  const dispatch = db.getDispatchContextById(dispatchId)
-  const run = dispatch ? db.getRun(dispatch.run_id) : undefined
+  const dispatch = db.dispatches.getDispatchContextById(dispatchId)
+  const run = dispatch ? db.runs.getRun(dispatch.run_id) : undefined
   const from = run ? mailboxAddressOf(runCoordinatorKey(run)) : null
   if (!dispatch?.assignee_handle || !from) {
     throw new Error('The worker of this step is no longer reachable.')
   }
-  db.insertMessage({
+  db.messages.insertMessage({
     id: randomUUID(),
     from,
     to: dispatch.assignee_handle,
@@ -199,7 +199,7 @@ export async function liveWorkerSeats(
   const db = runtime.getOrchestrationDb()
   const live = new Set<string>()
   for (const dispatchId of dispatchIds) {
-    const status = db.getDispatchContextById(dispatchId)?.status
+    const status = db.dispatches.getDispatchContextById(dispatchId)?.status
     if (!status || SETTLED.has(status)) {
       continue
     }
@@ -232,7 +232,7 @@ export class WorkerSeatWatch {
     this.exits.set(dispatchId, onExit)
     const coordinator = this.coordinatorOf(db, dispatchId)
     if (coordinator && !this.seen.has(coordinator)) {
-      this.seen.set(coordinator, db.getAllMessagesForHandle(coordinator, 1)[0]?.sequence ?? 0)
+      this.seen.set(coordinator, db.inbox.getAllMessagesForHandle(coordinator, 1)[0]?.sequence ?? 0)
     }
     this.schedule()
   }
@@ -271,15 +271,15 @@ export class WorkerSeatWatch {
   }
 
   private coordinatorOf(db: OrchestrationDb, dispatchId: string): string | null {
-    const runId = db.getDispatchContextById(dispatchId)?.run_id
-    const run = runId ? db.getRun(runId) : undefined
+    const runId = db.dispatches.getDispatchContextById(dispatchId)?.run_id
+    const run = runId ? db.runs.getRun(runId) : undefined
     return run ? mailboxAddressOf(runCoordinatorKey(run)) : null
   }
 
   private check(): void {
     const db = this.subscribe()
     for (const [coordinator, after] of this.seen) {
-      const mail = db
+      const mail = db.inbox
         .getAllMessagesForHandle(coordinator, 50)
         .filter((message) => message.sequence > after)
       if (mail.length > 0) {
@@ -293,7 +293,7 @@ export class WorkerSeatWatch {
       }
     }
     for (const [dispatchId, onExit] of this.exits) {
-      const status = db.getDispatchContextById(dispatchId)?.status
+      const status = db.dispatches.getDispatchContextById(dispatchId)?.status
       if (!status || SETTLED.has(status)) {
         this.exits.delete(dispatchId)
         onExit()

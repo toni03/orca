@@ -1,18 +1,13 @@
 import React from 'react'
-import { EyeOff, Github, Gitlab, List } from 'lucide-react'
+import { Github, Gitlab, List } from 'lucide-react'
 import { JiraIcon } from '@/components/icons/JiraIcon'
 import { LinearIcon } from '@/components/icons/LinearIcon'
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger
-} from '@/components/ui/context-menu'
+import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { PER_REPO_FETCH_LIMIT } from '../../../../../shared/work-items/work-item-pagination'
 import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
 import { cn } from '@/lib/class-names'
-import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
+import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME, HideSidebarMenu } from './sidebar-nav-controls'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
@@ -28,18 +23,6 @@ import {
 import { localPreflightContextKey } from '../../../runtime/hosts/preflight/local-preflight-context-key'
 import { appStoreActions } from '@/store/actions'
 
-function HideTaskSidebarMenu({ onHide }: { onHide: () => void }): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <ContextMenuContent>
-      <ContextMenuItem onSelect={onHide}>
-        <EyeOff className="size-3.5" />
-        {t('auto.components.sidebar.SidebarNav.d599269755', 'Hide from sidebar')}
-      </ContextMenuItem>
-    </ContextMenuContent>
-  )
-}
-
 function TaskProviderShortcut({
   label,
   onOpen,
@@ -54,6 +37,7 @@ function TaskProviderShortcut({
       <TooltipTrigger asChild>
         <button
           type="button"
+          data-workspace-board-dismiss=""
           onClick={onOpen}
           className="rounded p-0.5 text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring"
           aria-label={label}
@@ -185,6 +169,7 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
         <div className="group relative">
           <button
             type="button"
+            data-workspace-board-dismiss=""
             onClick={() => openTaskPage()}
             onPointerEnter={handlePrefetch}
             onFocus={handlePrefetch}
@@ -205,7 +190,7 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
               {t('auto.components.sidebar.SidebarNav.fee535205b', 'Tasks')}
             </span>
           </button>
-          <span className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 can-hover:pointer-events-none can-hover:opacity-0 can-hover:group-hover:pointer-events-auto can-hover:group-hover:opacity-100 can-hover:group-focus-within:pointer-events-auto can-hover:group-focus-within:opacity-100">
+          <span className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 can-hover:pointer-events-none can-hover:opacity-0 can-hover:group-hover:pointer-events-auto can-hover:group-hover:opacity-100 can-hover:group-has-[:focus-visible]:pointer-events-auto can-hover:group-has-[:focus-visible]:opacity-100">
             {visibleTaskProviders.includes('github') && taskProviderConnections.github !== false ? (
               <TaskProviderShortcut
                 label={t('auto.components.sidebar.SidebarNav.0ccba862b8', 'Open GitHub tasks')}
@@ -241,7 +226,7 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
           </span>
         </div>
       </ContextMenuTrigger>
-      <HideTaskSidebarMenu onHide={hideTasksButton} />
+      <HideSidebarMenu onHide={hideTasksButton} />
     </ContextMenu>
   )
 }

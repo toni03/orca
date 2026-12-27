@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Check, GitBranch, Link2, Pause, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Check, Link2, Pause, Trash2 } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -20,139 +18,9 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { openAssignment } from '../../../../shared/agent-team/agent-team-pipeline'
-import type { AgentTeamIssueLiveStatus } from '../../../../shared/agent-team/agent-team-ipc'
 import type { AgentTeamIssue, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
-import { issueKey, isMergeRequestUrl } from './team-labels'
+import { issueKey } from './team-labels'
 import { useAgentTeamCommand } from './use-agent-team-state'
-
-/** Reads the tracker and code host again whenever the issue moves. */
-function useIssueLiveStatus(issue: AgentTeamIssue): AgentTeamIssueLiveStatus | null {
-  const [status, setStatus] = useState<AgentTeamIssueLiveStatus | null>(null)
-  const { id, updatedAt } = issue
-  useEffect(() => {
-    let cancelled = false
-    void window.api.agentTeam
-      .issueLiveStatus(id)
-      .then((next) => {
-        if (!cancelled) {
-          setStatus(next)
-        }
-      })
-      .catch(() => undefined)
-    return () => {
-      cancelled = true
-    }
-  }, [id, updatedAt])
-  return status
-}
-
-function reviewStateLabel(review: NonNullable<AgentTeamIssueLiveStatus['review']>): string {
-  switch (review.state) {
-    case 'open':
-      return translate('auto.components.agentTeam.TeamIssueSheet.reviewOpen', 'Open')
-    case 'draft':
-      return translate('auto.components.agentTeam.TeamIssueSheet.reviewDraft', 'Draft')
-    case 'merged':
-      return translate('auto.components.agentTeam.TeamIssueSheet.reviewMerged', 'Merged')
-    case 'closed':
-      return translate('auto.components.agentTeam.TeamIssueSheet.reviewClosed', 'Closed')
-  }
-}
-
-function checksLabel(checks: NonNullable<AgentTeamIssueLiveStatus['review']>['checks']): string {
-  switch (checks) {
-    case 'success':
-      return translate('auto.components.agentTeam.TeamIssueSheet.checksPassed', 'checks passed')
-    case 'failure':
-      return translate('auto.components.agentTeam.TeamIssueSheet.checksFailed', 'checks failed')
-    case 'pending':
-      return translate('auto.components.agentTeam.TeamIssueSheet.checksRunning', 'checks running')
-    default:
-      return ''
-  }
-}
-
-function TeamReviewLink({
-  review,
-  repoName
-}: {
-  review: NonNullable<AgentTeamIssueLiveStatus['review']>
-  repoName?: string
-}): React.JSX.Element {
-  const checks = checksLabel(review.checks)
-  return (
-    <a
-      href={review.url}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-    >
-      <GitBranch className="size-3" />
-      {repoName ? <span>{repoName}</span> : null}
-      {isMergeRequestUrl(review.url)
-        ? translate(
-            'auto.components.agentTeam.TeamIssueSheet.mergeRequestState',
-            'MR !{{number}}',
-            {
-              number: review.number
-            }
-          )
-        : translate('auto.components.agentTeam.TeamIssueSheet.pullRequestState', 'PR #{{number}}', {
-            number: review.number
-          })}
-      <span className="text-foreground">{reviewStateLabel(review)}</span>
-      {checks ? <span>· {checks}</span> : null}
-    </a>
-  )
-}
-
-/** Tracker state and labels, and the branch's pull request state, as their services report them. */
-export function TeamIssueLiveStatus({
-  issue
-}: {
-  issue: AgentTeamIssue
-}): React.JSX.Element | null {
-  const status = useIssueLiveStatus(issue)
-  const repos = useAppStoreKey('repos')
-  if (!status || (!status.tracker && !status.review && !status.linkedReviews)) {
-    return null
-  }
-  const { tracker, review } = status
-  return (
-    <div className="flex flex-wrap items-center gap-1.5 text-xs">
-      {tracker ? (
-        <Badge variant={tracker.open ? 'outline' : 'secondary'}>
-          {tracker.open
-            ? translate(
-                'auto.components.agentTeam.TeamIssueSheet.trackerOpen',
-                'Open · {{state}}',
-                {
-                  state: tracker.state
-                }
-              )
-            : translate(
-                'auto.components.agentTeam.TeamIssueSheet.trackerClosed',
-                'Closed · {{state}}',
-                { state: tracker.state }
-              )}
-        </Badge>
-      ) : null}
-      {tracker?.labels.map((label) => (
-        <Badge key={label} variant="secondary" className="font-normal">
-          {label}
-        </Badge>
-      ))}
-      {review ? <TeamReviewLink review={review} /> : null}
-      {status.linkedReviews?.map((entry) => (
-        <TeamReviewLink
-          key={entry.repoId}
-          review={entry.review}
-          repoName={repos.find((repo) => repo.id === entry.repoId)?.displayName}
-        />
-      ))}
-    </div>
-  )
-}
 
 /** Approve, hold, re-wire or discard an issue: the same moves the Manager has in the CLI. */
 export function TeamIssueActions({
