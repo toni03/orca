@@ -198,17 +198,21 @@ export function TeamSettingsManager({ state }: { state: AgentTeamState }): React
               'Each project can have its own Manager, whichever team works on it. Projects without one go to the Manager of other projects.'
             )}
           </p>
-          {state.projects.map((project) => (
-            <ManagerRow
-              key={project.repoId}
-              label={
-                repos.find((repo) => repo.id === project.repoId)?.displayName ?? project.repoId
-              }
-              bot={botOf(managerBots.projects?.[project.repoId])}
-              repoId={project.repoId}
-              {...rowProps}
-            />
-          ))}
+          {/* Team projects whose repo was removed from Orca have no name and take no work. */}
+          {state.projects.flatMap((project) => {
+            const repo = repos.find((candidate) => candidate.id === project.repoId)
+            return repo
+              ? [
+                  <ManagerRow
+                    key={project.repoId}
+                    label={repo.displayName}
+                    bot={botOf(managerBots.projects?.[project.repoId])}
+                    repoId={project.repoId}
+                    {...rowProps}
+                  />
+                ]
+              : []
+          })}
           <ManagerRow
             label={translate(
               'auto.components.agentTeam.TeamSettingsManager.otherProjects',
