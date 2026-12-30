@@ -36,6 +36,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
     name: 'team.show',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamRefParams,
     handler: (params) => {
       const state = requireAgentTeamService().getState()
@@ -46,6 +47,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
     name: 'team.create',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamCreateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -62,6 +64,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
     name: 'team.update',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -76,6 +79,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
     name: 'team.delete',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -88,6 +92,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
     name: 'team.stepAdd',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamStepAddParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -110,6 +115,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
     name: 'team.stepUpdate',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamStepUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -141,6 +147,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
     name: 'team.stepRemove',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamStepRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -154,6 +161,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
     name: 'team.seatAdd',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamSeatAddParams,
     handler: (params) => {
       if (!isTuiAgent(params.agent)) {
@@ -181,6 +189,7 @@ export const AGENT_TEAM_STRUCTURE_METHODS = [
     name: 'team.seatRetire',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamSeatRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()

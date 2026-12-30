@@ -88,7 +88,7 @@ export async function tellManagerOwner(
       -MAX_NOTICES
     )
   }))
-  runtime.dispatchMobileNotification({
+  runtime.parts.events.mobileNotifications.dispatch({
     type: 'notification',
     emittedAt: now,
     // Phones only know agent alerts; 'blocked' makes it count as needing the user.

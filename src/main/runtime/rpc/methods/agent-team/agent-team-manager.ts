@@ -17,7 +17,7 @@ function targetManager(
   context: Pick<RpcContext, 'runtime' | 'pairedDeviceId'>
 ) {
   const caller = context.pairedDeviceId === undefined ? params.callerSessionId : undefined
-  const callerBot = caller ? botOfSession(context.runtime.bots, caller) : null
+  const callerBot = caller ? botOfSession(context.runtime.parts.bots.records, caller) : null
   return requireAgentTeamService().managerBot({
     ...(params.manager ? { manager: params.manager } : {}),
     ...(callerBot ? { callerBotId: callerBot.id } : {})
@@ -43,6 +43,7 @@ export const AGENT_TEAM_MANAGER_METHODS = [
     name: 'team.managerShow',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamContextParams,
     handler: () => ({ manager: managerView(requireAgentTeamService().getState().managerConfig) })
   }),
@@ -50,6 +51,7 @@ export const AGENT_TEAM_MANAGER_METHODS = [
     name: 'team.managerUpdate',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamManagerUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -66,6 +68,7 @@ export const AGENT_TEAM_MANAGER_METHODS = [
     name: 'team.tell',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamTellParams,
     handler: async (params, context) => {
       const bot = targetManager(params, context)
@@ -77,6 +80,7 @@ export const AGENT_TEAM_MANAGER_METHODS = [
     name: 'team.summaryShow',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamManagerTargetParams,
     handler: (params, context) => {
       const bot = targetManager(params, context)
@@ -87,6 +91,7 @@ export const AGENT_TEAM_MANAGER_METHODS = [
     name: 'team.summarySet',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamSummarySetParams,
     handler: (params, context) => {
       const bot = targetManager(params, context)

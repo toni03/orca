@@ -7,7 +7,7 @@ type CreateArgs = { branchIntent?: string; branchNameOverride?: string }
 
 function launcherWith(localBranches: string[]) {
   const calls: CreateArgs[] = []
-  const runtime = {
+  const workspaceCreation = {
     async createManagedWorktree(args: CreateArgs) {
       calls.push(args)
       const reuse = args.branchNameOverride
@@ -20,7 +20,8 @@ function launcherWith(localBranches: string[]) {
         worktree: { id: 'wt-new', path: '/wt/new', branch: `refs/heads/${reuse ?? 'fresh-132'}` }
       }
     }
-  } as unknown as OrcaRuntimeService
+  }
+  const runtime = { parts: { workspaceCreation } } as unknown as OrcaRuntimeService
   const launcher = createAgentTeamRuntimeLauncher(runtime, {} as Store)
   return { launcher, calls }
 }

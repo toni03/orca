@@ -4,7 +4,7 @@ import type { Bot } from '../../shared/bot-types'
 import { OWNER_ACTS_FOR } from '../../shared/bots/access/bot-acts-for'
 import { MANAGER_TEAM_CHAT_TITLE } from '../../shared/agent-team/agent-team-manager-team-chats'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { botChatTakingMail } from '../runtime/rpc/methods/bots-chat-reach'
+import { botChatTakingMail } from '../runtime/rpc/methods/bots/chats/chat-reach'
 import { runtimeBotChats, startBotSession } from '../bots/chats/bot-chat-session'
 import type { AgentTeamStore } from './agent-team-store'
 
@@ -56,7 +56,7 @@ export async function messageManagerTeamChat(
   botId: string,
   text: string
 ): Promise<void> {
-  const bot = runtime.bots.list().find((entry) => entry.id === botId)
+  const bot = runtime.parts.bots.records.list().find((entry) => entry.id === botId)
   if (!bot) {
     throw new Error('The Manager bot no longer exists.')
   }
