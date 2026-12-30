@@ -14,7 +14,9 @@ import {
 } from './check-changed-pass-cache.mjs'
 import { isUnitTestFile, selectUnitTests } from './check-changed-direct-tests.mjs'
 import { cmdEscapedLength, runMobileTests } from './check-changed-mobile-tests.mjs'
+import { poolLimits, runPool } from './check-changed-pool.mjs'
 import { planChangedChecks } from './check-changed-selection.mjs'
+import { isCodeQualityInput, LINTABLE } from './code-quality-inputs.mjs'
 import {
   BUN_PREFERRED_RATCHETS,
   MAIN_BLOCKING_RATCHET_ENV,
@@ -38,7 +40,6 @@ const MAX_MOBILE_SHELL_PATH_CHARS = 6_000
 const DEFAULT_VITEST_MAX_WORKERS = '2'
 // One gate keeps about 8 cores busy; more at once only slow each other down.
 const CORES_PER_GATE = 8
-const LINTABLE = /\.[cm]?[jt]sx?$/
 
 function parseArgs(argv) {
   const options = {
@@ -275,7 +276,7 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
       groups
     })
   }
-  if (plan.staticAnalysis) {
+  if (plan.staticAnalysis && files.some(isCodeQualityInput)) {
     tasks.push({
       name: 'changed-code quality',
       // Its type-aware scan runs tsgolint, which peaks near 6.5 GB on this repo.
@@ -287,6 +288,8 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
         ])
       ]
     })
+  }
+  if (plan.staticAnalysis) {
     tasks.push({
       name: 'CI jobs of moved files',
       steps: [
@@ -440,69 +443,6 @@ async function acquireGateTurn() {
   return turn
 }
 
-// Heavy tasks (multi-GB compilers/test pools) share `heavyLimit` slots; light ones fill the rest.
-async function runPool(tasks, concurrency, run, heavyLimit = Infinity) {
-  const results = []
-  const pending = [...tasks]
-  const wakers = []
-  let heavyRunning = 0
-  const take = () => {
-    const index = pending.findIndex((task) => !task.heavy || heavyRunning < heavyLimit)
-    return index === -1 ? null : pending.splice(index, 1)[0]
-  }
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, tasks.length) }, async () => {
-      while (pending.length > 0) {
-        const task = take()
-        if (!task) {
-          await new Promise((resolve) => wakers.push(resolve))
-          continue
-        }
-        if (task.heavy) {
-          heavyRunning += 1
-        }
-        try {
-          results.push(await run(task))
-        } finally {
-          if (task.heavy) {
-            heavyRunning -= 1
-            wakers.splice(0).forEach((wake) => wake())
-          }
-        }
-      }
-    })
-  )
-  return results
-}
-
-function positiveIntegerEnv(name) {
-  const value = Number(process.env[name])
-  return Number.isInteger(value) && value > 0 ? value : null
-}
-
-export async function main(root, argv) {
-  const startedAt = performance.now()
-  const options = parseArgs(argv)
-  const { ref, mergeBase } = resolveMergeBase(root, options.base)
-  const changed = collectChangedFiles(root, mergeBase)
-  if (changed.length === 0) {
-    console.log(`check:changed: no changes against ${ref}.`)
-    return 0
-  }
-  const previous = !options.force && !options.related && readPassHash(root)
-  if (previous && previous === computePassHash(root, mergeBase, changed)) {
-    console.log('Nothing changed since last passing run.')
-    return 0
-  }
-
-  const turn = await acquireGateTurn()
-  try {
-    return await runChecks(root, { options, ref, mergeBase, startedAt })
-  } finally {
-    turn?.release()
-  }
-}
-
 export function planForFiles(root, files, readVersions) {
   return planChangedChecks(files, {
     scriptsDir: path.join(root, 'config', 'scripts'),
@@ -517,22 +457,92 @@ export function planForFiles(root, files, readVersions) {
   })
 }
 
-async function runChecks(root, { options, ref, mergeBase, startedAt }) {
-  // Read after the wait: the tree may have changed in the queue.
+function pendingChanges(root, { options, ref, mergeBase }) {
   const files = collectChangedFiles(root, mergeBase)
-  const hash = computePassHash(root, mergeBase, files)
-  // Another run in this worktree may have passed while we waited.
-  if (!options.force && !options.related && readPassHash(root) === hash) {
-    console.log('Nothing changed since last passing run.')
-    return 0
+  if (files.length === 0) {
+    console.log(`check:changed: no changes against ${ref}.`)
+    return null
   }
+  const previous = !options.force && !options.related && readPassHash(root)
+  // A large file list triggers whole-tree formatting. Hash possible immediate runs before planning.
+  const metadataOnly = fitsCommandLine(files) && !files.some((file) => LINTABLE.test(file))
+  const hash = previous || metadataOnly ? computePassHash(root, mergeBase, files) : null
+  if (previous && previous === hash) {
+    console.log('Nothing changed since last passing run.')
+    return null
+  }
+  return { files, hash, metadataOnly }
+}
+
+function inputsStillMatch(root, mergeBase, hash) {
+  return computePassHash(root, mergeBase, collectChangedFiles(root, mergeBase)) === hash
+}
+
+function planChecks(root, mergeBase, files) {
   // Working-tree and merge-base text; null where the file is absent on that side.
-  const plan = planForFiles(root, files, (file) => [
+  return planForFiles(root, files, (file) => [
     existsSync(path.join(root, file)) && statSync(path.join(root, file)).isFile()
       ? readFileSync(path.join(root, file), 'utf8')
       : null,
     gitShow(root, `${mergeBase}:${file}`)
   ])
+}
+
+// Formatting and diff checks need no build slot.
+async function metadataPlan(root, { options, mergeBase }, files) {
+  const plan = planChecks(root, mergeBase, files)
+  const { checks, typecheckProjects, unitTests } = plan
+  if (checks.length || typecheckProjects.length || unitTests.colocated.length) {
+    return null
+  }
+  if (!unitTests.related.length) {
+    return plan
+  }
+  // A workflow or JSON file may have direct importers. Discovery errors need the normal fallback.
+  if (options.related) {
+    return null
+  }
+  const { explicit, error } = selectUnitTests(root, unitTests)
+  if (error !== null || explicit.length) {
+    return null
+  }
+  const { workspacePackagesCurrent } =
+    await import('../../workspace-package-build/build-workspace-packages.mjs')
+  if (!workspacePackagesCurrent(root)) {
+    return null
+  }
+  return { ...plan, unitTests: { related: [], colocated: [] } }
+}
+
+export async function main(root, argv) {
+  const startedAt = performance.now()
+  const options = parseArgs(argv)
+  const context = { options, startedAt, ...resolveMergeBase(root, options.base) }
+  const initial = pendingChanges(root, context)
+  if (!initial) {
+    return 0
+  }
+  const plan = initial.metadataOnly ? await metadataPlan(root, context, initial.files) : null
+  if (plan && inputsStillMatch(root, context.mergeBase, initial.hash)) {
+    const status = await runChecks(root, context, initial, plan)
+    if (status !== null) {
+      return status
+    }
+  }
+  const turn = await acquireGateTurn()
+  try {
+    // Edits, reverts or a passing run in this checkout can all arrive during the wait.
+    const current = turn || initial.metadataOnly ? pendingChanges(root, context) : initial
+    return current ? await runChecks(root, context, current) : 0
+  } finally {
+    turn?.release()
+  }
+}
+
+async function runChecks(root, { options, ref, mergeBase, startedAt }, change, preparedPlan) {
+  const { files } = change
+  const hash = change.hash ?? computePassHash(root, mergeBase, files)
+  const plan = preparedPlan ?? planChecks(root, mergeBase, files)
   const env = {
     ...process.env,
     ORCA_BACKGROUND_LAUNCH: '1',
@@ -576,13 +586,7 @@ async function runChecks(root, { options, ref, mergeBase, startedAt }) {
   )
 
   // Typecheck and tests lead the queue: they take longest, so the short checks fill in around them.
-  const concurrency =
-    positiveIntegerEnv('ORCA_CHECK_CHANGED_CONCURRENCY') ??
-    Math.max(3, Math.floor(availableParallelism() / 3))
-  // Why: typecheck, tsgolint and the test pool each take several GB; overlapping them OOMs smaller hosts.
-  const heavyLimit =
-    positiveIntegerEnv('ORCA_CHECK_CHANGED_HEAVY_CONCURRENCY') ??
-    (options.maxWorkers ? 1 : Infinity)
+  const { concurrency, heavyLimit } = poolLimits(options)
   const running = new Map()
   // Why: output is buffered until a task ends, so long test runs would otherwise look hung.
   const heartbeat = setInterval(() => {
@@ -619,6 +623,11 @@ async function runChecks(root, { options, ref, mergeBase, startedAt }) {
       `\n✗ ${failed.length} of ${results.length} check(s) failed in ${seconds(startedAt)}: ${failed.map((result) => result.task.name).join(', ')}`
     )
     return 1
+  }
+  // An edit during file-only checks can add tests or a build. Replan under the normal queue.
+  if (preparedPlan && !inputsStillMatch(root, mergeBase, hash)) {
+    console.log('Files changed during preflight. Checking the updated diff.')
+    return null
   }
   writePassHash(root, hash)
   console.log(`✓ ${results.length} check(s) passed in ${seconds(startedAt)}.`)
