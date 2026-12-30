@@ -38,7 +38,7 @@ type VoiceSpeechModelSectionProps = {
   onUpdateVoiceSettings: (updates: Partial<VoiceSettings>) => void
   onOpenCloudSetup: (modelId: string) => void
   onRefreshModelStates: () => void
-  /** Provider rows (API keys, base URL) shown under the cloud models. */
+  /** Provider rows (API keys, base URL), shown under the cloud models or while the team blocks them. */
   cloudSettings: React.ReactNode
 }
 
@@ -66,7 +66,13 @@ export function VoiceSpeechModelSection({
   const [pendingDeleteModelIds, setPendingDeleteModelIds] = useState<ReadonlySet<string>>(
     () => new Set()
   )
-  const rows = voiceSpeechModelRows(catalog, modelStates, tab, ratingLanguage)
+  const rows = voiceSpeechModelRows(
+    catalog,
+    modelStates,
+    tab,
+    ratingLanguage,
+    voiceSettings.sttModel
+  )
 
   const setDeletePending = (modelId: string, pending: boolean): void =>
     setPendingDeleteModelIds((prev) => {
@@ -160,7 +166,7 @@ export function VoiceSpeechModelSection({
           ))}
         </div>
       </div>
-      {tab === 'cloud' ? cloudSettings : null}
+      {tab === 'cloud' || cloudBlocked ? cloudSettings : null}
       <VoiceDictationLanguageSetting
         voiceSettings={voiceSettings}
         selectedModel={selectedModel}
