@@ -5,7 +5,7 @@ import type {
 } from '../../shared/agent-team/agent-team-types'
 import { translateMain } from '../i18n/main-i18n'
 import { shortTrackerKey } from '../../shared/agent-team/agent-team-project-tracker'
-import type { MobileNotificationDispatchEvent } from '../runtime/push/notifications/runtime-mobile-notification-controller'
+import type { MobileNotificationDispatchEvent } from '../../shared/notifications/mobile-notification-events'
 
 function reasonText(reason: AgentTeamNeedsYouReason): string {
   switch (reason) {
