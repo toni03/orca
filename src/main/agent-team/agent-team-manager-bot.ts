@@ -15,7 +15,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { runtimeBotChats } from '../bots/chats/bot-chat-session'
 import { applyBotPackage } from '../bots/sharing/bot-package-apply'
 import { BOT_MEMORY_SEED, botHomeFolder } from '../bots/workspaces/bot-home'
-import { botShareCreateDeps } from '../runtime/rpc/methods/bots-share-create-deps'
+import { botShareCreateDeps } from '../runtime/rpc/methods/bots/sharing/share-create-deps'
 import {
   allManagerBotIds,
   managerScopeOf,
@@ -65,8 +65,8 @@ export async function createAgentTeamManagerBot(
   runtime: OrcaRuntimeService,
   input: AgentTeamManagerBotInput
 ): Promise<Bot> {
-  runtime.bots.assertEnabled()
-  const created = await runtime.bots.create({
+  runtime.parts.bots.records.assertEnabled()
+  const created = await runtime.parts.bots.records.create({
     name: managerName(input),
     agent: input.agent,
     seed: {
@@ -139,7 +139,9 @@ export async function refreshAgentTeamManagerSkill(
       await deps.filesystem.writeText(path, next)
     }
   }
-  for (const bot of runtime.bots.list().filter((entry) => botIds.includes(entry.id))) {
+  for (const bot of runtime.parts.bots.records
+    .list()
+    .filter((entry) => botIds.includes(entry.id))) {
     const home = botHomeFolder(bot, deps.botsRoot())
     const folder = join(home, BOT_OWN_SKILLS_FOLDER, AGENT_TEAM_MANAGER_SKILL)
     await deps.filesystem.makeDirectory(folder)
@@ -214,10 +216,10 @@ export async function syncAgentTeamManagerBots(
   store: ManagerBotStore,
   cliCommand: string | null
 ): Promise<void> {
-  if (!runtime.bots.enabled()) {
+  if (!runtime.parts.bots.records.enabled()) {
     return
   }
-  const existing = new Set(runtime.bots.list().map((bot) => bot.id))
+  const existing = new Set(runtime.parts.bots.records.list().map((bot) => bot.id))
   const pruned = pruneManagerBots(store.get().managerBots, (botId) => existing.has(botId))
   if (JSON.stringify(pruned) !== JSON.stringify(store.get().managerBots)) {
     store.update((current) => ({ ...current, managerBots: pruned }))

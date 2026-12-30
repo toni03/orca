@@ -85,10 +85,10 @@ export class AgentTeamNeedsYouItems {
 
   private async sync(): Promise<void> {
     const { runtime } = this.deps
-    if (!runtime.bots.enabled()) {
+    if (!runtime.parts.bots.records.enabled()) {
       return
     }
-    const bots = runtime.bots.list()
+    const bots = runtime.parts.bots.records.list()
     for (const issue of this.deps.store.get().issues) {
       const state = this.deps.store.get()
       const current = state.issues.find((candidate) => candidate.id === issue.id)
@@ -111,7 +111,7 @@ export class AgentTeamNeedsYouItems {
     return {
       kind: 'bot',
       botId: bot.id,
-      chatId: this.deps.runtime.botItems.chatRootOf(bot.chatSessionId!)
+      chatId: this.deps.runtime.parts.bots.botItems.chatRootOf(bot.chatSessionId!)
     }
   }
 
@@ -129,7 +129,7 @@ export class AgentTeamNeedsYouItems {
       await this.readReplies(issue, link, ask)
       return
     }
-    const items = this.deps.runtime.botItems.store()
+    const items = this.deps.runtime.parts.bots.botItems.store()
     const actor = this.actor(bot)
     let uid = link?.botId === bot.id ? link.uid : null
     if (!uid || !(await items.get(uid))) {
@@ -137,10 +137,10 @@ export class AgentTeamNeedsYouItems {
         {
           ownerBotId: bot.id,
           chatId: actor.chatId,
-          source: this.deps.runtime.botItems.chatSource(
+          source: this.deps.runtime.parts.bots.botItems.chatSource(
             bot,
             actor.chatId,
-            (id) => this.deps.runtime.botItems.chatRootOf(id),
+            (id) => this.deps.runtime.parts.bots.botItems.chatRootOf(id),
             null
           ),
           title: needsYouItemTitle(issue),
@@ -171,7 +171,7 @@ export class AgentTeamNeedsYouItems {
     link: AgentTeamBotItemLink,
     ask: BotItemAsk
   ): Promise<void> {
-    const events = await this.deps.runtime.botItems
+    const events = await this.deps.runtime.parts.bots.botItems
       .store()
       .events(link.uid, link.seenEventId, EVENTS_PAGE)
     if (events.length === 0) {
@@ -206,7 +206,7 @@ export class AgentTeamNeedsYouItems {
     bots: readonly Bot[]
   ): Promise<void> {
     const bot = bots.find((entry) => entry.id === link.botId)
-    const items = this.deps.runtime.botItems.store()
+    const items = this.deps.runtime.parts.bots.botItems.store()
     const record = bot?.chatSessionId ? await items.get(link.uid) : null
     if (bot && record) {
       const actor = this.actor(bot)
@@ -229,9 +229,9 @@ export class AgentTeamNeedsYouItems {
   }
 
   private async changed(uid: string): Promise<void> {
-    const record = await this.deps.runtime.botItems.store().get(uid)
+    const record = await this.deps.runtime.parts.bots.botItems.store().get(uid)
     if (record) {
-      this.deps.runtime.botItems.changed([record])
+      this.deps.runtime.parts.bots.botItems.changed([record])
     }
   }
 

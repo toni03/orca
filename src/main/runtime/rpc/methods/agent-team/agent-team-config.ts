@@ -32,6 +32,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     name: 'team.seatUpdate',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamSeatUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -51,6 +52,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     name: 'team.roles',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamRoleListParams,
     handler: (params) => {
       const state = requireAgentTeamService().getState()
@@ -62,6 +64,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     name: 'team.roleCreate',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamRoleCreateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -84,6 +87,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     name: 'team.roleUpdate',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamRoleUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -105,6 +109,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     name: 'team.roleReset',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamRoleRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -118,6 +123,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     name: 'team.roleDelete',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamRoleRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -133,6 +139,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     name: 'team.projectShow',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamProjectShowParams,
     handler: async (params) => {
       const service = requireAgentTeamService()
@@ -143,6 +150,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     name: 'team.projectUpdate',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamProjectUpdateParams,
     handler: async (params) => {
       const service = requireAgentTeamService()
@@ -174,6 +182,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     name: 'team.groupUpdate',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamGroupUpdateParams,
     handler: async (params) => {
       const service = requireAgentTeamService()
@@ -211,6 +220,7 @@ export const AGENT_TEAM_CONFIG_METHODS = [
     name: 'team.groupRemove',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamGroupRefParams,
     handler: (params) => {
       const service = requireAgentTeamService()

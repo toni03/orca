@@ -9,14 +9,16 @@ export function runtimeWorktreeMethods(
 ): Pick<AgentTeamLauncher, 'worktreeExists' | 'worktreeHead' | 'removeWorktree'> {
   return {
     async worktreeExists(worktreeId) {
-      return runtime.showManagedWorktree(`id:${worktreeId}`).then(
+      return runtime.parts.catalog.showManagedWorktree(`id:${worktreeId}`).then(
         () => true,
         (error: unknown) =>
           !(error instanceof Error && error.message === WORKSPACE_SELECTOR_NOT_FOUND)
       )
     },
     async worktreeHead(worktreeId) {
-      const worktree = await runtime.showManagedWorktree(`id:${worktreeId}`).catch(() => null)
+      const worktree = await runtime.parts.catalog
+        .showManagedWorktree(`id:${worktreeId}`)
+        .catch(() => null)
       return worktree?.head || null
     },
     async removeWorktree(worktreeId) {
@@ -27,7 +29,7 @@ export function runtimeWorktreeMethods(
         return removal.kept
       }
       try {
-        await runtime.removeManagedWorktree(selector, { force: removal.force })
+        await runtime.parts.workspaces.removeManagedWorktree(selector, { force: removal.force })
         return null
       } catch (error) {
         // Already removed by hand: nothing was kept.

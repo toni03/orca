@@ -49,11 +49,11 @@ export function watchAgentTeamSessions(
     pendingChecks.set(assignment.id, timer)
   }
 
-  const unsubscribe = runtime.agentTransitions.subscribe((change) => {
+  const unsubscribe = runtime.parts.agents.agentTransitions.subscribe((change) => {
     if (change.kind !== 'moved' || !change.transition) {
       return
     }
-    const handle = runtime.getTerminalHandleForPaneKey(change.paneKey)
+    const handle = runtime.parts.records.getTerminalHandleForPaneKey(change.paneKey)
     if (handle) {
       onTransition(handle, change.transition)
     }

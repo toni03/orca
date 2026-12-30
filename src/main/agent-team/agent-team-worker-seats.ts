@@ -60,7 +60,7 @@ async function managerCaller(
     'orchestration.workerStart'
   )
   return Object.freeze({
-    ...resolveOrcaSessionParty(sessionId, runtime.getOrchestrationDb()),
+    ...resolveOrcaSessionParty(sessionId, runtime.parts.orchestration.getOrchestrationDb()),
     sessionId,
     workspaceId: record.location.workspaceId
   })
@@ -108,7 +108,8 @@ export async function startWorkerSeat(
       : receipt.effects?.find((effect) => effect.kind === 'worktree' && effect.id)?.id
   const branch =
     placement.kind === 'new-worktree' && worktreeId
-      ? (await runtime.showManagedWorktree(`id:${worktreeId}`).catch(() => null))?.branch
+      ? (await runtime.parts.catalog.showManagedWorktree(`id:${worktreeId}`).catch(() => null))
+          ?.branch
       : undefined
   return {
     dispatchId: receipt.dispatchId,
@@ -127,7 +128,7 @@ export async function continueWorkerSeat(
   manager: WorkerSeatManager,
   args: { dispatchId: string; prompt: string; fullPrompt: string; title: string }
 ): Promise<{ dispatchId: string; continued: boolean } | null> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const plan = planWorkerFollowUp(db, args.dispatchId, 'dispatch')
   if (!plan) {
     return null
@@ -166,7 +167,7 @@ export function sendToWorkerSeat(
   text: string,
   subject = 'Answer from the user'
 ): void {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const dispatch = db.dispatches.getDispatchContextById(dispatchId)
   const run = dispatch ? db.runs.getRun(dispatch.run_id) : undefined
   const from = run ? mailboxAddressOf(runCoordinatorKey(run)) : null
@@ -182,7 +183,7 @@ export function sendToWorkerSeat(
     body: text,
     runId: dispatch.run_id
   })
-  runtime.notifyMessageArrived(dispatch.assignee_handle, 'status')
+  runtime.parts.mail.notifyMessageArrived(dispatch.assignee_handle, 'status')
 }
 
 export async function stopWorkerSeat(
@@ -197,7 +198,7 @@ export async function liveWorkerSeats(
   runtime: OrcaRuntimeService,
   dispatchIds: string[]
 ): Promise<Set<string>> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const live = new Set<string>()
   for (const dispatchId of dispatchIds) {
     const status = db.dispatches.getDispatchContextById(dispatchId)?.status
@@ -250,7 +251,7 @@ export class WorkerSeatWatch {
   }
 
   private subscribe(): OrchestrationDb {
-    const db = this.runtime.getOrchestrationDb()
+    const db = this.runtime.parts.orchestration.getOrchestrationDb()
     if (db !== this.db) {
       this.unsubscribe?.()
       this.db = db

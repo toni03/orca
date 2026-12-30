@@ -47,7 +47,7 @@ export function startAgentTeamBackground(deps: {
       getState: () => store.get(),
       subscribe: (listener) => store.subscribe(listener),
       projectName: (repoId) => repos.getRepo(repoId)?.displayName ?? repoId,
-      dispatch: (event) => runtime.dispatchMobileNotification(event)
+      dispatch: (event) => runtime.parts.events.mobileNotifications.dispatch(event)
     })
   ]
 }

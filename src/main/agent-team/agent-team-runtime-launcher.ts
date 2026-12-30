@@ -64,7 +64,8 @@ export function createAgentTeamRuntimeLauncher(
     work: { teamId: string; repoId: string },
     extraDirs: string[] | undefined
   ): WorkerSeatManager | null => {
-    const manager = extraDirs?.length || !runtime.bots.enabled() ? null : managerFor(work)
+    const manager =
+      extraDirs?.length || !runtime.parts.bots.records.enabled() ? null : managerFor(work)
     return manager?.chatSessionId ? manager : null
   }
   const closeSession = async (terminalHandle: string): Promise<void> => {
@@ -73,7 +74,9 @@ export function createAgentTeamRuntimeLauncher(
       workers.forget(dispatchId)
     }
     await new Promise((resolve) => setTimeout(resolve, CLOSE_AFTER_REPORT_MS))
-    await (dispatchId ? stopWorkerSeat(runtime, dispatchId) : runtime.closeTerminal(terminalHandle))
+    await (dispatchId
+      ? stopWorkerSeat(runtime, dispatchId)
+      : runtime.parts.tabClose.closeTerminal(terminalHandle))
   }
 
   return {
@@ -87,7 +90,7 @@ export function createAgentTeamRuntimeLauncher(
     repoName: (repoId) => store.getRepo(repoId)?.displayName ?? repoId,
     async createLinkedWorktree({ repoId, name, baseBranch, title, branch }) {
       const create = (reuse: string | undefined) =>
-        runtime.createManagedWorktree({
+        runtime.parts.workspaceCreation.createManagedWorktree({
           repoSelector: `id:${repoId}`,
           name,
           ...(baseBranch ? { baseBranch } : {}),
@@ -149,7 +152,7 @@ export function createAgentTeamRuntimeLauncher(
       const extraAgentArgs = extraDirArgs(seat.agent, extraDirs)
       if (repo?.kind === 'folder') {
         // No git to isolate a worktree: Build works in the folder, and every issue locks the project.
-        const launched = await runtime.launchAgentTerminal(`path:${repo.path}`, {
+        const launched = await runtime.parts.launches.launchAgentTerminal(`path:${repo.path}`, {
           agent: seat.agent,
           prompt,
           title,
@@ -163,7 +166,7 @@ export function createAgentTeamRuntimeLauncher(
         }
         return { worktreeId: launched.worktreeId, terminalHandle: launched.handle }
       }
-      const created = await runtime.createManagedWorktree({
+      const created = await runtime.parts.workspaceCreation.createManagedWorktree({
         repoSelector: `id:${repoId}`,
         name,
         ...(baseBranch ? { baseBranch } : {}),
@@ -212,7 +215,7 @@ export function createAgentTeamRuntimeLauncher(
         return { terminalHandle: workerSeatHandle(started.dispatchId) }
       }
       const extraAgentArgs = extraDirArgs(seat.agent, extraDirs)
-      const launched = await runtime.launchAgentTerminal(`id:${worktreeId}`, {
+      const launched = await runtime.parts.launches.launchAgentTerminal(`id:${worktreeId}`, {
         agent: seat.agent,
         prompt,
         title,
@@ -243,7 +246,7 @@ export function createAgentTeamRuntimeLauncher(
       const dispatchIds = handles.flatMap((handle) => workerSeatDispatch(handle) ?? [])
       const terminalHandles = handles.filter((handle) => !workerSeatDispatch(handle))
       const listed = terminalHandles.length
-        ? await runtime
+        ? await runtime.parts.queries
             .listTerminals(undefined, terminalHandles.length, {
               handles: terminalHandles,
               requireFreshPtyLiveness: true
@@ -278,7 +281,7 @@ export function createAgentTeamRuntimeLauncher(
         sendToWorkerSeat(runtime, dispatchId, text)
         return
       }
-      await runtime.sendTerminalAgentPrompt(terminalHandle, text, {
+      await runtime.parts.input.sendTerminalAgentPrompt(terminalHandle, text, {
         inputKind: 'driving'
       })
     },
@@ -304,7 +307,7 @@ export function createAgentTeamRuntimeLauncher(
       if (!ptyId) {
         return
       }
-      const unsubscribe = runtime.subscribeToPtyExit(ptyId, () => {
+      const unsubscribe = runtime.parts.ptyHost.subscribeToPtyExit(ptyId, () => {
         unsubscribe()
         ptyIdByHandle.delete(terminalHandle)
         onExit()

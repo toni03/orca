@@ -26,6 +26,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.context',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamContextParams,
     handler: () => requireAgentTeamService().context()
   }),
@@ -33,6 +34,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.report',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamReportParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -48,6 +50,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.issueAnswer',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamIssueAnswerParams,
     handler: (params) => {
       requireAgentTeamService().execute({
@@ -62,6 +65,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.issueRequestChanges',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamIssueRequestChangesParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -98,6 +102,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.issueDone',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamIssueDoneParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -120,6 +125,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.issueDecide',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamIssueDecideParams,
     handler: (params) => {
       requireAgentTeamService().execute({
@@ -134,6 +140,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.seatPause',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamSeatPauseParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -163,6 +170,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.issues',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamIssueListParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -183,6 +191,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.issueApprove',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamIssueIdsParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -195,6 +204,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.issueHold',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamIssueIdsParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -207,6 +217,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.issueUpdate',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamIssueUpdateParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -230,6 +241,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.issueDiscard',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamIssueIdsParams,
     handler: (params) => {
       const service = requireAgentTeamService()
@@ -244,6 +256,7 @@ export const AGENT_TEAM_METHODS = [
     name: 'team.issueCreate',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: AgentTeamIssueCreateParams,
     handler: (params) => {
       const service = requireAgentTeamService()

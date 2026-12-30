@@ -74,7 +74,9 @@ export class AgentTeamService {
   ) {
     this.launcher = createAgentTeamRuntimeLauncher(runtime, repos, (work) => {
       const botId = managerBotIdFor(store.get(), work)
-      const bot = botId ? runtime.bots.list().find((entry) => entry.id === botId) : undefined
+      const bot = botId
+        ? runtime.parts.bots.records.list().find((entry) => entry.id === botId)
+        : undefined
       return bot ? { ...bot, coordinatorChat: () => managerTeamChat(runtime, store, bot) } : null
     })
     this.trackerSync = new AgentTeamTrackerSync(store, runtime, repos)
@@ -192,7 +194,7 @@ export class AgentTeamService {
 
   /** The Manager a CLI call means: named, the calling chat's bot, or the only one. */
   managerBot(target: { manager?: string; callerBotId?: string }): Bot {
-    return resolveManagerBot(this.store.get(), this.runtime.bots.list(), target)
+    return resolveManagerBot(this.store.get(), this.runtime.parts.bots.records.list(), target)
   }
 
   tellOwner(bot: Bot, text: string): Promise<void> {
