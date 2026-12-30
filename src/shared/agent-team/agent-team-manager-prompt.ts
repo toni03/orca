@@ -64,7 +64,7 @@ export function composeAgentTeamManagerSkill(
     '- Apply each team update to its tracker following that project spec. Ask the user only when the spec does not say what to do.',
     "- Orca starts the team's seats as orchestration workers of your Team chat, so their worker_done, stop and exit mail reaches it. Orca's team engine already acts on it through `orca team report`: do not answer, retry, stop or restart team seats yourself. Do it only when the user asks.",
     '- When something there is for the user to know or decide (an issue ready to merge, a decision, a seat stuck again on the same question), tell them with `orca team tell --text <text>`: it lands in your Home Chat as a notice, without starting a turn, and alerts them. Do not use it for routine moves.',
-    '- Keep your summary on the Team page current with `orca team summary set --text-file <file>`: what waits for the user, what is under way and what closed today, in a few short lines. Update it when that changes, not on every move; `orca team summary show` prints it. With one Manager per team, the summary covers only your teams.',
+    '- Keep your summary on the Team page current with `orca team summary set --text-file <file>`: what waits for the user, what is under way and what closed today, in a few short lines. Update it when that changes, not on every move; `orca team summary show` prints it. With one Manager per team or per project, the summary covers only your teams or projects.',
     '',
     '## Needs you',
     '',

@@ -22605,7 +22605,8 @@
           "revert": "Descartar"
         },
         "TeamManagerButton": {
-          "setUp": "Configurar el Manager"
+          "setUp": "Configurar el Manager",
+          "otherProjects": "Otros proyectos"
         },
         "TeamSettingsManager": {
           "agent": "Agente",
@@ -22614,6 +22615,9 @@
           "scope": "Con quién hablas",
           "shared": "Un Manager para todos los equipos",
           "perTeam": "Un Manager por equipo",
+          "perProject": "Un Manager por proyecto",
+          "perProjectHelp": "Cada proyecto puede tener su propio Manager, trabaje en él el equipo que sea. Los proyectos sin Manager propio van al Manager de otros proyectos.",
+          "otherProjects": "Otros proyectos",
           "allTeams": "Todos los equipos",
           "noAgents": "No hay ningún agente que pueda ejecutar un bot instalado y activado. Activa uno en Ajustes › Agentes."
         },
@@ -22635,6 +22639,7 @@
         },
         "TeamManagerSummaries": {
           "allTeams": "Todos los equipos",
+          "otherProjects": "Proyectos sin Manager propio",
           "updated": "Actualizado {{time}}"
         }
       },

@@ -97,7 +97,7 @@ export class AgentTeamNeedsYouItems {
       }
       const link = current.botItem
       if (current.status === 'needs-you' && current.needsYou) {
-        const bot = bots.find((entry) => entry.id === managerBotIdFor(state, current.teamId))
+        const bot = bots.find((entry) => entry.id === managerBotIdFor(state, current))
         if (bot?.chatSessionId) {
           await this.ask(state, current, bot, link)
         }
