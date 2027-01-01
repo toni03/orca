@@ -1,7 +1,7 @@
-import type { AgentTeamSeat } from '../../shared/agent-team/agent-team-types'
-import type { AgentLaunchPreferences } from '../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
-import { quoteStartupArg } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
+import type { AgentTeamSeat } from '#shared/agent-team/agent-team-types'
+import type { AgentLaunchPreferences } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
+import { quoteStartupArg } from '#shared/agent-launch/startup/tui-agent-startup-shell'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 
 export function seatLaunchPreferences(seat: AgentTeamSeat): AgentLaunchPreferences | undefined {
   return seat.model || seat.effort

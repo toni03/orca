@@ -1,8 +1,8 @@
 import { ExternalLink, FolderGit2, GitPullRequest } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
-import type { AgentTeamIssue } from '../../../../shared/agent-team/agent-team-types'
-import { reviewUrlLabel } from '../../../../shared/agent-team/agent-team-review-summary'
+import type { AgentTeamIssue } from '#shared/agent-team/agent-team-types'
+import { reviewUrlLabel } from '#shared/agent-team/agent-team-review-summary'
 import { issueKey, openReviewLabel } from './team-labels'
 import { TeamIconButton, TeamIconLink } from './TeamIconButton'
 

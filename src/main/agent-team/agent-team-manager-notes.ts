@@ -1,9 +1,9 @@
 // What a Manager leaves for its owner outside a turn: a notice in its Home Chat (`orca team tell`)
 // and the summary the Team page shows (`orca team summary`).
 import { randomUUID } from 'node:crypto'
-import type { Bot } from '../../shared/bot-types'
-import { activeManagerBots } from '../../shared/agent-team/agent-team-manager-bots'
-import type { AgentTeamState } from '../../shared/agent-team/agent-team-types'
+import type { Bot } from '#shared/bot-types'
+import { activeManagerBots } from '#shared/agent-team/agent-team-manager-bots'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
 import { requireStructuredHost, runtimeBotChats } from '../bots/chats/bot-chat-session'

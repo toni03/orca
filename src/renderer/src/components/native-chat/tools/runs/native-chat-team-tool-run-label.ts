@@ -1,5 +1,5 @@
 import { translate } from '@/i18n/i18n'
-import type { OrcaTeamCommandKind } from '../../../../../../shared/native-chat/tools/native-chat-orca-team-command'
+import type { OrcaTeamCommandKind } from '#shared/native-chat/tools/native-chat-orca-team-command'
 
 /** Agent team CLI calls by what they did; keys stay literal for extraction. */
 export function teamClause(kind: OrcaTeamCommandKind, count: number, live: boolean): string {

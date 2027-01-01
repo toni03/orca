@@ -2,10 +2,10 @@ import { getIntlLocale, translate } from '@/i18n/i18n'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { cn } from '@/lib/class-names'
-import type { AgentTeamSeat } from '../../../../shared/agent-team/agent-team-types'
-import type { RateLimitWindow } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { agentPlanWindows } from '../../../../shared/agent-team/agent-team-plan-limits'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import type { AgentTeamSeat } from '#shared/agent-team/agent-team-types'
+import type { RateLimitWindow } from '#shared/agent-usage/rate-limits/rate-limit-types'
+import { agentPlanWindows } from '#shared/agent-team/agent-team-plan-limits'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 
 const NEAR_LIMIT_PERCENT = 80
 

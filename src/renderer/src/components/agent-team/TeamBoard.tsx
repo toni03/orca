@@ -13,10 +13,10 @@ import {
 } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { cn } from '@/lib/class-names'
-import { lastDaysRange, usageBy } from '../../../../shared/agent-team/agent-team-activity-stats'
-import { planAgentTeamAssignments } from '../../../../shared/agent-team/agent-team-scheduler'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { AgentTeamIssue, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import { lastDaysRange, usageBy } from '#shared/agent-team/agent-team-activity-stats'
+import { planAgentTeamAssignments } from '#shared/agent-team/agent-team-scheduler'
+import type { Repo } from '#shared/repository/repo-types'
+import type { AgentTeamIssue, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import {
   ALL_TEAMS,
   boardColumns,
@@ -39,8 +39,8 @@ import { TeamTrackerSyncStatus } from './TeamTrackerSyncStatus'
 import { trackerLabel, projectLabel } from './team-labels'
 import { useAgentTeamCommand } from './use-agent-team-state'
 import { useNow } from './use-now'
-import { projectTracker } from '../../../../shared/agent-team/agent-team-project-tracker'
-import { sortByLabel, sortByName } from '../../../../shared/agent-team/agent-team-name-order'
+import { projectTracker } from '#shared/agent-team/agent-team-project-tracker'
+import { sortByLabel, sortByName } from '#shared/agent-team/agent-team-name-order'
 
 const DONE_SHOWN = 20
 

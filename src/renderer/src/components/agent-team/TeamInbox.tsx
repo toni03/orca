@@ -12,15 +12,12 @@ import {
 } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/class-names'
-import {
-  openAssignment,
-  type AgentTeamUserDecision
-} from '../../../../shared/agent-team/agent-team-pipeline'
+import { openAssignment, type AgentTeamUserDecision } from '#shared/agent-team/agent-team-pipeline'
 import type {
   AgentTeamIssue,
   AgentTeamNeedsYouReason,
   AgentTeamState
-} from '../../../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-types'
 import { TeamDecisionForm } from './TeamDecisionForm'
 import { TeamIssueLinks } from './TeamIssueLinks'
 import { TeamIssueSheet } from './TeamIssueSheet'
@@ -28,7 +25,7 @@ import { TeamProjectAvatar } from './TeamProjectAvatar'
 import { formatDuration, issueKey, needsYouLabel, trackerLabel, projectLabel } from './team-labels'
 import { useAgentTeamCommand } from './use-agent-team-state'
 import { useNow } from './use-now'
-import { sortByLabel } from '../../../../shared/agent-team/agent-team-name-order'
+import { sortByLabel } from '#shared/agent-team/agent-team-name-order'
 
 type InboxTab = 'all' | 'questions' | 'decisions' | 'escalated' | 'ready'
 const ALL_PROJECTS = 'all'

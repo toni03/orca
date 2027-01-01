@@ -1,7 +1,7 @@
 import { CircleX } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { Button } from '@/components/ui/button'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { issueKey } from './team-labels'
 import { useAgentTeamCommand } from './use-agent-team-state'
 

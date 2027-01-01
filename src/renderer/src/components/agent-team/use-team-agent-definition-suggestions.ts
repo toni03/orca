@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { AgentTeamAgentDefinition } from '../../../../shared/agent-team/agent-team-ipc'
+import type { AgentTeamAgentDefinition } from '#shared/agent-team/agent-team-ipc'
 import type { TeamSkillSuggestion } from './use-team-skill-suggestions'
 
 const MAX_SUGGESTIONS = 8

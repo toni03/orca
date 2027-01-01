@@ -1,5 +1,5 @@
-import { replaceAgentTeamIssue } from '../../shared/agent-team/agent-team-pipeline'
-import { linkedRepoIds } from '../../shared/agent-team/agent-team-project-groups'
+import { replaceAgentTeamIssue } from '#shared/agent-team/agent-team-pipeline'
+import { linkedRepoIds } from '#shared/agent-team/agent-team-project-groups'
 import type {
   AgentTeam,
   AgentTeamAssignment,
@@ -9,7 +9,7 @@ import type {
   AgentTeamRole,
   AgentTeamSeat,
   AgentTeamState
-} from '../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-types'
 import {
   agentTeamFollowUpPrompt,
   agentTeamStepPrompt,

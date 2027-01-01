@@ -1,6 +1,6 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import { compareVersions, isValidVersion } from '../releases/updater-fallback'
-import { IS_FORK_DISTRIBUTION } from '../../../shared/release-distribution'
+import { IS_FORK_DISTRIBUTION } from '#shared/release-distribution'
 import { recordRolloutPayload } from '../rollout/rollout-flags'
 
 export type NudgeConfig = {

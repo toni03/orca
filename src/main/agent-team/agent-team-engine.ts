@@ -8,13 +8,13 @@ import {
   replaceAgentTeamIssue,
   stepRole,
   type AgentTeamUserDecision
-} from '../../shared/agent-team/agent-team-pipeline'
-import { planAgentTeamAssignments } from '../../shared/agent-team/agent-team-scheduler'
+} from '#shared/agent-team/agent-team-pipeline'
+import { planAgentTeamAssignments } from '#shared/agent-team/agent-team-scheduler'
 import type {
   AgentTeamAssignment,
   AgentTeamIssue,
   AgentTeamStepResult
-} from '../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-types'
 import { launchAgentTeamStep } from './agent-team-step-launch'
 import {
   closeAgentTeamSession,

@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useBots } from '@/lib/bot-catalog'
 import { openBotHomeTab } from '@/lib/bot-home-open'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 
 /** In-app notice for what a Manager told the user with `orca team tell`; it is also in its Home Chat. */
 export function useManagerNoticeToasts(state: AgentTeamState | null): void {

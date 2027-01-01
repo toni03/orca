@@ -1,7 +1,7 @@
-import { teamProjectRepoId } from '../../shared/agent-team/agent-team-project-groups'
-import { projectTracker } from '../../shared/agent-team/agent-team-project-tracker'
-import type { AgentTeamState, AgentTeamTrackerRef } from '../../shared/agent-team/agent-team-types'
-import type { Repo } from '../../shared/repository/repo-types'
+import { teamProjectRepoId } from '#shared/agent-team/agent-team-project-groups'
+import { projectTracker } from '#shared/agent-team/agent-team-project-tracker'
+import type { AgentTeamState, AgentTeamTrackerRef } from '#shared/agent-team/agent-team-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { resolveByIdOrName } from './agent-team-config-views'
 import { resolveTeam } from './agent-team-structure-views'
 

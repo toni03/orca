@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { issueKey, needsYouLabel } from './team-labels'
 
 /** In-app notice when an issue starts waiting for the user while they are on another view. */

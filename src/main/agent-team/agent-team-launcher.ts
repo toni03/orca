@@ -1,16 +1,16 @@
-import { previousRoundFindings } from '../../shared/agent-team/agent-team-pipeline'
+import { previousRoundFindings } from '#shared/agent-team/agent-team-pipeline'
 import {
   composeAgentTeamFollowUpPrompt,
   composeAgentTeamSessionPrompt,
   type AgentTeamDelivery
-} from '../../shared/agent-team/agent-team-session-prompt'
+} from '#shared/agent-team/agent-team-session-prompt'
 import type {
   AgentTeamAssignment,
   AgentTeamIssue,
   AgentTeamProject,
   AgentTeamRole,
   AgentTeamSeat
-} from '../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-types'
 import type { AgentTeamStore } from './agent-team-store'
 import { recordKeptWorktree } from './agent-team-worktree-cleanup'
 

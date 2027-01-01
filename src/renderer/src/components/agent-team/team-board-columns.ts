@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
-import { openAssignment, stepRole } from '../../../../shared/agent-team/agent-team-pipeline'
-import type { AgentTeamIssue, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import { openAssignment, stepRole } from '#shared/agent-team/agent-team-pipeline'
+import type { AgentTeamIssue, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { stepTypeLabel } from './team-labels'
 
 export const ALL_TEAMS = 'all'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createInitialAgentTeamState } from '../../shared/agent-team/agent-team-builtin-templates'
-import type { AgentTeam, AgentTeamState } from '../../shared/agent-team/agent-team-types'
-import type { Repo } from '../../shared/repository/repo-types'
+import { createInitialAgentTeamState } from '#shared/agent-team/agent-team-builtin-templates'
+import type { AgentTeam, AgentTeamState } from '#shared/agent-team/agent-team-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { resolveIssueTarget } from './agent-team-issue-target'
 
 const repo = (id: string, displayName: string, remote?: string): Repo =>

@@ -2,10 +2,10 @@ import type {
   AgentTeamIssue,
   AgentTeamNeedsYouReason,
   AgentTeamState
-} from '../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-types'
 import { translateMain } from '../i18n/main-i18n'
-import { shortTrackerKey } from '../../shared/agent-team/agent-team-project-tracker'
-import type { MobileNotificationDispatchEvent } from '../../shared/notifications/mobile-notification-events'
+import { shortTrackerKey } from '#shared/agent-team/agent-team-project-tracker'
+import type { MobileNotificationDispatchEvent } from '#shared/notifications/mobile-notification-events'
 
 function reasonText(reason: AgentTeamNeedsYouReason): string {
   switch (reason) {

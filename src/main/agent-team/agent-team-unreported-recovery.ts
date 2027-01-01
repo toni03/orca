@@ -1,5 +1,5 @@
-import { findOpenAssignment, stepRole } from '../../shared/agent-team/agent-team-pipeline'
-import type { AgentTeamState, AgentTeamStepResult } from '../../shared/agent-team/agent-team-types'
+import { findOpenAssignment, stepRole } from '#shared/agent-team/agent-team-pipeline'
+import type { AgentTeamState, AgentTeamStepResult } from '#shared/agent-team/agent-team-types'
 import type { AgentTeamLauncher } from './agent-team-launcher'
 
 /**

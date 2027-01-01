@@ -4,13 +4,13 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatTokens } from '@/components/stats/usage-formatters'
 import { cn } from '@/lib/class-names'
-import type { AgentTeamUsageTotals } from '../../../../shared/agent-team/agent-team-activity-stats'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { AgentTeamIssue, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamUsageTotals } from '#shared/agent-team/agent-team-activity-stats'
+import type { Repo } from '#shared/repository/repo-types'
+import type { AgentTeamIssue, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import type { BoardColumn } from './team-board-columns'
 import { TeamProjectAvatar } from './TeamProjectAvatar'
 import { formatDuration, trackerLabel, projectLabel } from './team-labels'
-import { projectTracker } from '../../../../shared/agent-team/agent-team-project-tracker'
+import { projectTracker } from '#shared/agent-team/agent-team-project-tracker'
 
 type Props = {
   repo: Repo

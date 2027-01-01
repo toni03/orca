@@ -1,8 +1,8 @@
 import { translate } from '@/i18n/i18n'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { formatDuration, trackerLabel } from './team-labels'
-import { projectTracker } from '../../../../shared/agent-team/agent-team-project-tracker'
+import { projectTracker } from '#shared/agent-team/agent-team-project-tracker'
 
 /** Which trackers the team updates and how fresh they are: moves wait for an idle Manager. */
 export function TeamTrackerSyncStatus({

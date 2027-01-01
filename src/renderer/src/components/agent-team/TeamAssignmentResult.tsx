@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import { formatTokens } from '@/components/stats/usage-formatters'
-import type { AgentTeamAssignment } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamAssignment } from '#shared/agent-team/agent-team-types'
 
 export function assignmentResultLabel(assignment: AgentTeamAssignment): string {
   if (assignment.result) {

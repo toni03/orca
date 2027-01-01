@@ -3,9 +3,9 @@ import type {
   AgentTeamAssignmentUsage,
   AgentTeamIssue,
   AgentTeamState
-} from '../../shared/agent-team/agent-team-types'
-import type { AutomationRunUsage } from '../../shared/automations/history/automation-run'
-import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
+} from '#shared/agent-team/agent-team-types'
+import type { AutomationRunUsage } from '#shared/automations/history/automation-run'
+import type { AutomationUsageClient } from '#shared/backend/backend-service-contract'
 import type { AgentTeamStore } from './agent-team-store'
 
 export type AgentTeamUsageSources = {

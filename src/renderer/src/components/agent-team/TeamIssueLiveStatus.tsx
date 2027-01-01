@@ -4,14 +4,14 @@ import { translate } from '@/i18n/i18n'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/class-names'
-import type { AgentTeamIssueLiveStatus } from '../../../../shared/agent-team/agent-team-ipc'
-import type { AgentTeamIssue } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamIssueLiveStatus } from '#shared/agent-team/agent-team-ipc'
+import type { AgentTeamIssue } from '#shared/agent-team/agent-team-types'
 import {
   issueRepoReviews,
   summarizeReviews,
   type AgentTeamRepoReview,
   type AgentTeamReview
-} from '../../../../shared/agent-team/agent-team-review-summary'
+} from '#shared/agent-team/agent-team-review-summary'
 import { isMergeRequestUrl } from './team-labels'
 
 /** Reads the tracker and code host again whenever the issue moves. */

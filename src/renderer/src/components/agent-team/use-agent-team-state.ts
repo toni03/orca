@@ -2,8 +2,8 @@ import { useCallback, useEffect } from 'react'
 import { toast } from 'sonner'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
-import type { AgentTeamCommand } from '../../../../shared/agent-team/agent-team-commands'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamCommand } from '#shared/agent-team/agent-team-commands'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 
 /** Loads the team state once and follows main-process changes while the Team page is open. */
 export function useAgentTeamState(): { state: AgentTeamState | null; loadError: string | null } {

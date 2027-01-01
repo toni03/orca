@@ -11,10 +11,10 @@ import {
   AgentTeamIssueUpdateParams,
   AgentTeamReportParams,
   AgentTeamSeatPauseParams
-} from '../../../../../shared/rpc-contract/agent-team-params'
-import { planRequestChanges } from '../../../../../shared/agent-team/agent-team-pipeline'
-import { requireMarkDone } from '../../../../../shared/agent-team/agent-team-mark-done'
-import { describeWaiting } from '../../../../../shared/agent-team/agent-team-wait-reason'
+} from '#shared/rpc-contract/agent-team-params'
+import { planRequestChanges } from '#shared/agent-team/agent-team-pipeline'
+import { requireMarkDone } from '#shared/agent-team/agent-team-mark-done'
+import { describeWaiting } from '#shared/agent-team/agent-team-wait-reason'
 import { requireAgentTeamService } from '../../../../agent-team/agent-team-service-registry'
 import { isAgentTeamProjectRepo } from '../../../../agent-team/agent-team-context-build'
 import { resolveIssueTarget } from '../../../../agent-team/agent-team-issue-target'

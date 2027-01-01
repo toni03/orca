@@ -4,7 +4,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, join } from 'node:path'
 import { discoverClaudePluginSkillInstalls } from '../skills/discovery/claude-plugin-skill-sources'
-import type { AgentTeamAgentDefinition } from '../../shared/agent-team/agent-team-ipc'
+import type { AgentTeamAgentDefinition } from '#shared/agent-team/agent-team-ipc'
 
 type DefinitionFile = AgentTeamAgentDefinition & { path: string }
 

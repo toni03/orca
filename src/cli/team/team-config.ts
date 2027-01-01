@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import type { AgentTeamRole } from '../../shared/agent-team/agent-team-types'
+import type { AgentTeamRole } from '#shared/agent-team/agent-team-types'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getOptionalStringFlag,

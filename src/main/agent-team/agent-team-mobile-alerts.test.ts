@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createInitialAgentTeamState } from '../../shared/agent-team/agent-team-builtin-templates'
-import type { AgentTeamIssue, AgentTeamState } from '../../shared/agent-team/agent-team-types'
+import { createInitialAgentTeamState } from '#shared/agent-team/agent-team-builtin-templates'
+import type { AgentTeamIssue, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { startAgentTeamMobileAlerts } from './agent-team-mobile-alerts'
 
 vi.mock('../i18n/main-i18n', () => ({

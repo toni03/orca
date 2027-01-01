@@ -6,7 +6,7 @@ import {
   managerConfigFileText,
   parseManagerConfigFile,
   type AgentTeamManagerConfig
-} from '../../shared/agent-team/agent-team-manager-config'
+} from '#shared/agent-team/agent-team-manager-config'
 
 const FILTERS = [{ name: 'JSON', extensions: ['json'] }]
 

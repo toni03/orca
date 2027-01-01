@@ -1,5 +1,5 @@
 import { translate } from '@/i18n/i18n'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 
 type Props = { state: AgentTeamState; teamFilter: string }
 

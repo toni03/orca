@@ -1,17 +1,17 @@
-import { stepRole } from '../../shared/agent-team/agent-team-pipeline'
-import type { AgentTeamContext } from '../../shared/agent-team/agent-team-context'
+import { stepRole } from '#shared/agent-team/agent-team-pipeline'
+import type { AgentTeamContext } from '#shared/agent-team/agent-team-context'
 import {
   linkedRepoIds,
   projectGroupOfRepo,
   teamProjectRepoId
-} from '../../shared/agent-team/agent-team-project-groups'
-import { projectTracker } from '../../shared/agent-team/agent-team-project-tracker'
-import type { AgentTeamIssue, AgentTeamState } from '../../shared/agent-team/agent-team-types'
-import { describeWaiting } from '../../shared/agent-team/agent-team-wait-reason'
+} from '#shared/agent-team/agent-team-project-groups'
+import { projectTracker } from '#shared/agent-team/agent-team-project-tracker'
+import type { AgentTeamIssue, AgentTeamState } from '#shared/agent-team/agent-team-types'
+import { describeWaiting } from '#shared/agent-team/agent-team-wait-reason'
 import type { Store } from '../persistence/loading-store/store'
-import type { Repo } from '../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { AgentTeamProjectSpecRead } from './agent-team-service'
-import { isPathInsideOrEqual } from '../../shared/file-access/cross-platform-path'
+import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
 import { botsRootFolder } from '../bots/workspaces/bot-home'
 
 /** Bot homes (the Manager's among them) are not team projects. */

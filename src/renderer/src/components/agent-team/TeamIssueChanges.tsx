@@ -6,7 +6,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { Button } from '@/components/ui/button'
 import { getConnectionId } from '@/lib/workspace/ownership/connection-context'
-import { detectLanguage } from '../../../../shared/editor-language/editor-language-detect'
+import { detectLanguage } from '#shared/editor-language/editor-language-detect'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { getRuntimeGitBranchCompare } from '@/runtime/source-control/git/runtime-git-diff-client'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
@@ -14,8 +14,8 @@ import {
   getWorktreeGitOwnerTarget,
   requireGitOwnerTarget
 } from '@/components/right-sidebar/source-control/sync/worktree-git-owner-target'
-import type { GitBranchCompareResult } from '../../../../shared/git/diff/git-diff-compare-types'
-import type { AgentTeamIssue, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { GitBranchCompareResult } from '#shared/git/diff/git-diff-compare-types'
+import type { AgentTeamIssue, AgentTeamState } from '#shared/agent-team/agent-team-types'
 
 type Load =
   | { kind: 'loading' }

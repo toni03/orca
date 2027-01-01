@@ -1,10 +1,10 @@
-import { BUILTIN_TEAM_TEMPLATES } from '../../shared/agent-team/agent-team-builtin-templates'
+import { BUILTIN_TEAM_TEMPLATES } from '#shared/agent-team/agent-team-builtin-templates'
 import type {
   AgentTeam,
   AgentTeamSeat,
   AgentTeamState,
   AgentTeamStep
-} from '../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-types'
 import { resolveByIdOrName } from './agent-team-config-views'
 
 export type AgentTeamSeatView = Pick<AgentTeamSeat, 'id' | 'name' | 'agent' | 'model' | 'effort'>

@@ -12,8 +12,8 @@ import {
   seatStatus,
   usageBy,
   type AgentTeamUsageTotals
-} from '../../../../shared/agent-team/agent-team-activity-stats'
-import type { AgentTeamSeat, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-activity-stats'
+import type { AgentTeamSeat, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { formatDuration, issueKey, projectLabel } from './team-labels'
 import { assignmentResultLabel } from './TeamAssignmentResult'
 import { TeamProjectAvatar } from './TeamProjectAvatar'

@@ -17,13 +17,13 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import type { AgentTeam, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeam, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { TeamNewTeamDialog } from './TeamNewTeamDialog'
 import { TeamIconButton } from './TeamIconButton'
 import { TeamSeatDialog, type TeamSeatDialogTarget } from './TeamSeatDialog'
 import { TeamStepList } from './TeamStepList'
 import { useAgentTeamCommand } from './use-agent-team-state'
-import { sortByName } from '../../../../shared/agent-team/agent-team-name-order'
+import { sortByName } from '#shared/agent-team/agent-team-name-order'
 
 function teamSummary(team: AgentTeam): string {
   return translate(

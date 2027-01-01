@@ -1,6 +1,6 @@
-import type { GitStatusResult } from '../../shared/git/status/git-status-types'
-import { replaceAgentTeamIssue } from '../../shared/agent-team/agent-team-pipeline'
-import type { AgentTeamState } from '../../shared/agent-team/agent-team-types'
+import type { GitStatusResult } from '#shared/git/status/git-status-types'
+import { replaceAgentTeamIssue } from '#shared/agent-team/agent-team-pipeline'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 
 /** Notes on the issue which of its worktrees stayed on disk, and why. */
 export function recordKeptWorktree(

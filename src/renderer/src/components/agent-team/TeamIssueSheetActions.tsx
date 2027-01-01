@@ -17,8 +17,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { openAssignment } from '../../../../shared/agent-team/agent-team-pipeline'
-import type { AgentTeamIssue, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import { openAssignment } from '#shared/agent-team/agent-team-pipeline'
+import type { AgentTeamIssue, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { issueKey } from './team-labels'
 import { useAgentTeamCommand } from './use-agent-team-state'
 

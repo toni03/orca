@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import {
   normalizeManagerConfig,
   type AgentTeamManagerConfig
-} from '../../../../shared/agent-team/agent-team-manager-config'
+} from '#shared/agent-team/agent-team-manager-config'
 import { TeamSkillsInput } from './TeamSkillsInput'
 
 const EMPTY: AgentTeamManagerConfig = { skills: [] }

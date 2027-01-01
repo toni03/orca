@@ -20,13 +20,13 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import type { AgentTeamRole, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamRole, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { TeamIconButton } from './TeamIconButton'
 import { TeamSkillsInput } from './TeamSkillsInput'
 import { useTeamAgentDefinitionSuggestions } from './use-team-agent-definition-suggestions'
 import { stepTypeLabel } from './team-labels'
 import { useAgentTeamCommand } from './use-agent-team-state'
-import { sortByName } from '../../../../shared/agent-team/agent-team-name-order'
+import { sortByName } from '#shared/agent-team/agent-team-name-order'
 
 function originLabel(role: AgentTeamRole): string {
   switch (role.origin) {

@@ -35,13 +35,13 @@ import type {
   AgentTeamSeat,
   AgentTeamState,
   AgentTeamStep
-} from '../../../../shared/agent-team/agent-team-types'
-import { teamHasActiveIssues } from '../../../../shared/agent-team/agent-team-mutations'
+} from '#shared/agent-team/agent-team-types'
+import { teamHasActiveIssues } from '#shared/agent-team/agent-team-mutations'
 import { TeamIconButton } from './TeamIconButton'
 import type { TeamSeatDialogTarget } from './TeamSeatDialog'
 import { stepTypeLabel } from './team-labels'
 import { useAgentTeamCommand } from './use-agent-team-state'
-import { sortByName } from '../../../../shared/agent-team/agent-team-name-order'
+import { sortByName } from '#shared/agent-team/agent-team-name-order'
 
 const pointerOptions = { activationConstraint: { distance: 4 } }
 const keyboardOptions = { coordinateGetter: sortableKeyboardCoordinates }

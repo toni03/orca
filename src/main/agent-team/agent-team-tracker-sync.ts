@@ -3,14 +3,11 @@ import {
   composeTrackerSyncMessage,
   mergeTrackerEvents,
   trackerMovesBetween
-} from '../../shared/agent-team/agent-team-tracker-moves'
-import type {
-  AgentTeamState,
-  AgentTeamTrackerEvent
-} from '../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-tracker-moves'
+import type { AgentTeamState, AgentTeamTrackerEvent } from '#shared/agent-team/agent-team-types'
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { managerBotIdFor } from '../../shared/agent-team/agent-team-manager-bots'
+import { managerBotIdFor } from '#shared/agent-team/agent-team-manager-bots'
 import { messageManagerTeamChat } from './agent-team-manager-team-chat'
 import type { AgentTeamStore } from './agent-team-store'
 

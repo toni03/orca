@@ -1,7 +1,7 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import type { ChangelogData } from '#shared/updater/update-status-types'
 import { compareVersions } from './updater-fallback'
-import { IS_FORK_DISTRIBUTION } from '../../../shared/release-distribution'
+import { IS_FORK_DISTRIBUTION } from '#shared/release-distribution'
 
 type ChangelogEntry = {
   version: string

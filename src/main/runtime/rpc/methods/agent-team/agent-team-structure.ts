@@ -8,8 +8,8 @@ import {
   AgentTeamStepRefParams,
   AgentTeamStepUpdateParams,
   AgentTeamUpdateParams
-} from '../../../../../shared/rpc-contract/agent-team-params'
-import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
+} from '#shared/rpc-contract/agent-team-params'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { resolveRole, resolveSeat } from '../../../../agent-team/agent-team-config-views'
 import {
   resolveStep,

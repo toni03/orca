@@ -7,13 +7,13 @@ import {
   sessionsEndedBy,
   type AgentTeamCommand,
   type AgentTeamStateCommand
-} from '../../shared/agent-team/agent-team-commands'
-import { AgentTeamMutationError } from '../../shared/agent-team/agent-team-mutations'
-import type { AgentTeamState } from '../../shared/agent-team/agent-team-types'
-import { adoptOrphanProjectGroups } from '../../shared/agent-team/agent-team-project-groups'
+} from '#shared/agent-team/agent-team-commands'
+import { AgentTeamMutationError } from '#shared/agent-team/agent-team-mutations'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
+import { adoptOrphanProjectGroups } from '#shared/agent-team/agent-team-project-groups'
 import type { Store } from '../persistence/loading-store/store'
-import type { Repo } from '../../shared/repository/repo-types'
-import type { ProjectGroup } from '../../shared/project/groups/project-group-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { AgentTeamEngine, AgentTeamError } from './agent-team-engine'
 import { closeAgentTeamSession, type AgentTeamLauncher } from './agent-team-launcher'
@@ -29,22 +29,22 @@ import {
   isEmptyManagerConfig,
   normalizeManagerConfig,
   type AgentTeamManagerConfig
-} from '../../shared/agent-team/agent-team-manager-config'
+} from '#shared/agent-team/agent-team-manager-config'
 import { startAgentTeamBackground } from './agent-team-background'
 import type { AgentTeamUsageSources } from './agent-team-usage-collector'
 import { resolveAgentTeamCliCommand } from './agent-team-cli-command'
-import type { AgentTeamIssueLiveStatus } from '../../shared/agent-team/agent-team-ipc'
+import type { AgentTeamIssueLiveStatus } from '#shared/agent-team/agent-team-ipc'
 import {
   managerBotIdFor,
   type AgentTeamManagerScope
-} from '../../shared/agent-team/agent-team-manager-bots'
-import type { Bot } from '../../shared/bot-types'
+} from '#shared/agent-team/agent-team-manager-bots'
+import type { Bot } from '#shared/bot-types'
 import { readAgentTeamIssueLiveStatus } from './agent-team-issue-status'
 import { reconcileAgentTeamSessionsAfterRestart } from './agent-team-restart-reconcile'
 import { watchAgentTeamSessions } from './agent-team-session-watch'
 import { AgentTeamTrackerSync } from './agent-team-tracker-sync'
-import { effectiveProjectSpecStorage } from '../../shared/agent-team/agent-team-spec-storage'
-import type { AgentTeamContext } from '../../shared/agent-team/agent-team-context'
+import { effectiveProjectSpecStorage } from '#shared/agent-team/agent-team-spec-storage'
+import type { AgentTeamContext } from '#shared/agent-team/agent-team-context'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
 import { managerTeamChat } from './agent-team-manager-team-chat'
 import { resolveManagerBot, setManagerSummary, tellManagerOwner } from './agent-team-manager-notes'

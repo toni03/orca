@@ -15,11 +15,8 @@ import {
   dailyActivity,
   lastDaysRange,
   startOfLocalDay
-} from '../../../../shared/agent-team/agent-team-activity-stats'
-import type {
-  AgentTeamLimitPause,
-  AgentTeamState
-} from '../../../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-activity-stats'
+import type { AgentTeamLimitPause, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { formatDuration, issueKey } from './team-labels'
 import { AssignmentTokens, assignmentResultLabel } from './TeamAssignmentResult'

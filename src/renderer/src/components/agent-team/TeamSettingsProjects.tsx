@@ -12,19 +12,19 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { effectiveProjectSpecStorage } from '../../../../shared/agent-team/agent-team-spec-storage'
-import { getFolderSourceRepos } from '../../../../shared/folder-workspaces/folder-workspace-source-repos'
-import { projectTracker } from '../../../../shared/agent-team/agent-team-project-tracker'
-import { isOrphanProjectGroup } from '../../../../shared/agent-team/agent-team-project-groups'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import type { Repo } from '#shared/repository/repo-types'
+import { effectiveProjectSpecStorage } from '#shared/agent-team/agent-team-spec-storage'
+import { getFolderSourceRepos } from '#shared/folder-workspaces/folder-workspace-source-repos'
+import { projectTracker } from '#shared/agent-team/agent-team-project-tracker'
+import { isOrphanProjectGroup } from '#shared/agent-team/agent-team-project-groups'
 import { TeamGroupSettings } from './TeamGroupSettings'
 import { TeamProjectFields } from './TeamProjectFields'
 import { TeamProjectSpecEditor } from './TeamProjectSpecEditor'
 import { TeamPromptPreview } from './TeamPromptPreview'
 import { trackerLabel } from './team-labels'
-import { sortByLabel, sortByName } from '../../../../shared/agent-team/agent-team-name-order'
+import { sortByLabel, sortByName } from '#shared/agent-team/agent-team-name-order'
 
 const SECTION = 'text-2xs font-semibold uppercase tracking-wider text-muted-foreground'
 

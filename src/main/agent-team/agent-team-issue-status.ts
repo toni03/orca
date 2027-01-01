@@ -1,5 +1,5 @@
-import type { AgentTeamIssueLiveStatus } from '../../shared/agent-team/agent-team-ipc'
-import type { AgentTeamIssue } from '../../shared/agent-team/agent-team-types'
+import type { AgentTeamIssueLiveStatus } from '#shared/agent-team/agent-team-ipc'
+import type { AgentTeamIssue } from '#shared/agent-team/agent-team-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 
 type TrackerStatus = NonNullable<AgentTeamIssueLiveStatus['tracker']>

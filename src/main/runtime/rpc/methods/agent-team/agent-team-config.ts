@@ -9,11 +9,11 @@ import {
   AgentTeamRoleRefParams,
   AgentTeamRoleUpdateParams,
   AgentTeamSeatUpdateParams
-} from '../../../../../shared/rpc-contract/agent-team-params'
-import type { AgentTeamProject } from '../../../../../shared/agent-team/agent-team-types'
-import { isOrphanProjectGroup } from '../../../../../shared/agent-team/agent-team-project-groups'
-import { projectTracker } from '../../../../../shared/agent-team/agent-team-project-tracker'
-import { effectiveProjectSpecStorage } from '../../../../../shared/agent-team/agent-team-spec-storage'
+} from '#shared/rpc-contract/agent-team-params'
+import type { AgentTeamProject } from '#shared/agent-team/agent-team-types'
+import { isOrphanProjectGroup } from '#shared/agent-team/agent-team-project-groups'
+import { projectTracker } from '#shared/agent-team/agent-team-project-tracker'
+import { effectiveProjectSpecStorage } from '#shared/agent-team/agent-team-spec-storage'
 import {
   projectView,
   requireConfigRepo,

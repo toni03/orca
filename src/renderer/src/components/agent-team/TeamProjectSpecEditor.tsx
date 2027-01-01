@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { translate } from '@/i18n/i18n'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { EMPTY_PROJECT_SPEC } from '../../../../shared/agent-team/agent-team-builtin-templates'
-import type { AgentTeamProjectSpecStorage } from '../../../../shared/agent-team/agent-team-types'
+import { EMPTY_PROJECT_SPEC } from '#shared/agent-team/agent-team-builtin-templates'
+import type { AgentTeamProjectSpecStorage } from '#shared/agent-team/agent-team-types'
 
 export function TeamProjectSpecEditor({
   repoId,

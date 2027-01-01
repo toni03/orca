@@ -12,7 +12,7 @@ import type {
   AgentTeamFinding,
   AgentTeamIssue,
   AgentTeamState
-} from '../../../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-types'
 import { formatDuration, issueKey } from './team-labels'
 import {
   AssignmentTokens,

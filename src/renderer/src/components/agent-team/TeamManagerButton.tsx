@@ -3,9 +3,9 @@ import { translate } from '@/i18n/i18n'
 import { Button } from '@/components/ui/button'
 import { useBots } from '@/lib/bot-catalog'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { Bot } from '../../../../shared/bot-types'
-import { activeManagerBots } from '../../../../shared/agent-team/agent-team-manager-bots'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { Bot } from '#shared/bot-types'
+import { activeManagerBots } from '#shared/agent-team/agent-team-manager-bots'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 
 export type ManagerEntry = { bot: Bot; label: string }
 

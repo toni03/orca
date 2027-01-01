@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import type { AgentTeamIssue } from '../../shared/agent-team/agent-team-types'
-import type { AgentTeamContext } from '../../shared/agent-team/agent-team-context'
+import type { AgentTeamIssue } from '#shared/agent-team/agent-team-types'
+import type { AgentTeamContext } from '#shared/agent-team/agent-team-context'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getOptionalStringFlag,

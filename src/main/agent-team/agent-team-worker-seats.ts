@@ -1,8 +1,8 @@
 // Seats as Orca orchestration workers, coordinated by the team's Manager bot chat: Orca places the
 // agent (a chat where the agent supports one), watches it and mails the Manager when its turn stops.
 import { randomUUID } from 'node:crypto'
-import type { Bot } from '../../shared/bot-types'
-import type { AgentTeamSeat } from '../../shared/agent-team/agent-team-types'
+import type { Bot } from '#shared/bot-types'
+import type { AgentTeamSeat } from '#shared/agent-team/agent-team-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { normalizeLocalBranchRef } from '../git/worktrees/worktree-operation-options'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'

@@ -14,7 +14,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatTokens } from '@/components/stats/usage-formatters'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
-import type { AgentTeamIssue, AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamIssue, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import {
   formatDuration,
   issueKey,

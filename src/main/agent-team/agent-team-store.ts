@@ -1,13 +1,13 @@
 import { copyFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   BUILTIN_ROLE_TEMPLATES,
   builtinRole,
   createInitialAgentTeamState
-} from '../../shared/agent-team/agent-team-builtin-templates'
-import { withConsistentSeats } from '../../shared/agent-team/agent-team-seat-membership'
-import type { AgentTeamState } from '../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-builtin-templates'
+import { withConsistentSeats } from '#shared/agent-team/agent-team-seat-membership'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import {
   durableWriteTempPath,
   writeFileDurable,

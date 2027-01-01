@@ -5,8 +5,8 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   activeManagerBots,
   type AgentTeamManagerCoverage
-} from '../../../../shared/agent-team/agent-team-manager-bots'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-manager-bots'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import type { ManagerEntry } from './TeamManagerButton'
 
 /** Which teams or projects a Manager runs, so several summaries never read as one. */

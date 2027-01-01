@@ -4,7 +4,7 @@ import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
-import type { AgentTeamIssue } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamIssue } from '#shared/agent-team/agent-team-types'
 
 /** The worktrees a finished issue left on disk that still exist. */
 export function useKeptWorktrees(

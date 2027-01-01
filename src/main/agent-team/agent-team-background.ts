@@ -1,7 +1,7 @@
 // The team's background work beside the engine tick: usage, tracker moves, Needs you items, Manager
 // bots, plan limits and phone alerts. Each returns its own stop.
-import type { AgentTeamCommand } from '../../shared/agent-team/agent-team-commands'
-import { getRepoRoutingConnectionId } from '../../shared/execution-host/execution-host'
+import type { AgentTeamCommand } from '#shared/agent-team/agent-team-commands'
+import { getRepoRoutingConnectionId } from '#shared/execution-host/execution-host'
 import type { Store } from '../persistence/loading-store/store'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'

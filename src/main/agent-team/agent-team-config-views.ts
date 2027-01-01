@@ -3,13 +3,13 @@ import type {
   AgentTeamRole,
   AgentTeamSeat,
   AgentTeamState
-} from '../../shared/agent-team/agent-team-types'
-import { projectGroupOfRepo } from '../../shared/agent-team/agent-team-project-groups'
-import { projectTracker } from '../../shared/agent-team/agent-team-project-tracker'
-import { effectiveProjectSpecStorage } from '../../shared/agent-team/agent-team-spec-storage'
-import { getFolderSourceRepos } from '../../shared/folder-workspaces/folder-workspace-source-repos'
-import type { ProjectGroup } from '../../shared/project/groups/project-group-types'
-import type { Repo } from '../../shared/repository/repo-types'
+} from '#shared/agent-team/agent-team-types'
+import { projectGroupOfRepo } from '#shared/agent-team/agent-team-project-groups'
+import { projectTracker } from '#shared/agent-team/agent-team-project-tracker'
+import { effectiveProjectSpecStorage } from '#shared/agent-team/agent-team-spec-storage'
+import { getFolderSourceRepos } from '#shared/folder-workspaces/folder-workspace-source-repos'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { AgentTeamService } from './agent-team-service'
 import { isAgentTeamProjectRepo } from './agent-team-context-build'
 

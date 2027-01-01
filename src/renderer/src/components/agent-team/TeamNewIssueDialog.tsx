@@ -21,13 +21,10 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import type {
-  AgentTeamIssueScope,
-  AgentTeamState
-} from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamIssueScope, AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { useAgentTeamCommand } from './use-agent-team-state'
-import { projectTracker } from '../../../../shared/agent-team/agent-team-project-tracker'
-import { sortByLabel, sortByName } from '../../../../shared/agent-team/agent-team-name-order'
+import { projectTracker } from '#shared/agent-team/agent-team-project-tracker'
+import { sortByLabel, sortByName } from '#shared/agent-team/agent-team-name-order'
 
 type Props = {
   open: boolean

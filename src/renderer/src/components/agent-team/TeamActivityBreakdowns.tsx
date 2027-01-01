@@ -5,8 +5,8 @@ import {
   usageBy,
   type AgentTeamTimeRange,
   type AgentTeamUsageTotals
-} from '../../../../shared/agent-team/agent-team-activity-stats'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-activity-stats'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { formatDuration, issueKey } from './team-labels'
 import { TeamProjectAvatar } from './TeamProjectAvatar'
 

@@ -1,12 +1,12 @@
-import type { AgentTeamCommand } from '../../../shared/agent-team/agent-team-commands'
-import type { AgentTeamState } from '../../../shared/agent-team/agent-team-types'
+import type { AgentTeamCommand } from '#shared/agent-team/agent-team-commands'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import type {
   AgentTeamAgentDefinition,
   AgentTeamIssueLiveStatus
-} from '../../../shared/agent-team/agent-team-ipc'
-import type { AgentTeamManagerScope } from '../../../shared/agent-team/agent-team-manager-bots'
-import type { Bot } from '../../../shared/bot-types'
-import type { AgentTeamManagerConfig } from '../../../shared/agent-team/agent-team-manager-config'
+} from '#shared/agent-team/agent-team-ipc'
+import type { AgentTeamManagerScope } from '#shared/agent-team/agent-team-manager-bots'
+import type { Bot } from '#shared/bot-types'
+import type { AgentTeamManagerConfig } from '#shared/agent-team/agent-team-manager-config'
 
 export type AgentTeamProjectSpecRead = {
   storage: 'repository' | 'local'

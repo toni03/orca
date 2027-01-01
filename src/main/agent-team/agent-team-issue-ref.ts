@@ -1,4 +1,4 @@
-import type { AgentTeamState } from '../../shared/agent-team/agent-team-types'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 
 /** An issue by its Orca id or, when unambiguous, its tracker key (`#48`, `API-128`). */
 export function resolveIssueId(state: AgentTeamState, ref: string): string {

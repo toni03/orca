@@ -10,8 +10,8 @@ import {
   activityTotals,
   lastDaysRange,
   seatStatus
-} from '../../../../shared/agent-team/agent-team-activity-stats'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-activity-stats'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { TeamBoard } from './TeamBoard'
 import { TeamIconButton } from './TeamIconButton'
 import { TeamActivity } from './TeamActivity'

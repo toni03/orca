@@ -1,6 +1,6 @@
 import { ipcRenderer } from 'electron'
-import { AGENT_TEAM_CHANNELS } from '../../../shared/agent-team/agent-team-ipc'
-import type { AgentTeamState } from '../../../shared/agent-team/agent-team-types'
+import { AGENT_TEAM_CHANNELS } from '#shared/agent-team/agent-team-ipc'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import type { PreloadApi } from '../../api-types'
 
 export const agentTeamApi = {

@@ -1,4 +1,4 @@
-import { RELEASE_REPOSITORY } from '../../shared/release-distribution'
+import { RELEASE_REPOSITORY } from '#shared/release-distribution'
 
 const RELEASE_PATH_PATTERN = RELEASE_REPOSITORY.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 

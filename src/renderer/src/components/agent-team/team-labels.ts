@@ -1,13 +1,13 @@
 import { translate } from '@/i18n/i18n'
-import type { TaskProvider } from '../../../../shared/work-items/task-providers'
-import { shortTrackerKey } from '../../../../shared/agent-team/agent-team-project-tracker'
-import type { AgentTeamWaitReason } from '../../../../shared/agent-team/agent-team-scheduler'
+import type { TaskProvider } from '#shared/work-items/task-providers'
+import { shortTrackerKey } from '#shared/agent-team/agent-team-project-tracker'
+import type { AgentTeamWaitReason } from '#shared/agent-team/agent-team-scheduler'
 import type {
   AgentTeamIssue,
   AgentTeamNeedsYouReason,
   AgentTeamState,
   AgentTeamStepType
-} from '../../../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-types'
 
 /** A project's name for labels: a name that is a path keeps only its last folder. */
 export function projectLabel(repo: { displayName: string } | undefined, fallback = ''): string {

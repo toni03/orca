@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createInitialAgentTeamState } from '../../shared/agent-team/agent-team-builtin-templates'
-import type { AgentTeamIssue } from '../../shared/agent-team/agent-team-types'
+import { createInitialAgentTeamState } from '#shared/agent-team/agent-team-builtin-templates'
+import type { AgentTeamIssue } from '#shared/agent-team/agent-team-types'
 import { reconcileAgentTeamSessionsAfterRestart } from './agent-team-restart-reconcile'
 
 function working(id: string, terminalHandle?: string): AgentTeamIssue {

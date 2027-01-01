@@ -1,4 +1,4 @@
-import type { AgentTeamStepResult } from '../../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamStepResult } from '#shared/agent-team/agent-team-types'
 
 /** The step result a role reports through orca team report. */
 export function stepResult(params: {

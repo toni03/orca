@@ -2,9 +2,9 @@ import { useEffect } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
-import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import { sortByLabel } from '../../../../shared/agent-team/agent-team-name-order'
+import { isTuiAgentEnabled } from '#shared/agent-launch/catalog/tui-agent-selection'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { sortByLabel } from '#shared/agent-team/agent-team-name-order'
 
 /** Agent CLIs installed on this computer and switched on in Settings › Agents. */
 export function useEnabledAgents(): {

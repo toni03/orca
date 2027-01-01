@@ -1,16 +1,16 @@
 // The Manager is an Orca bot: made here with the orca-team skill, then talked to like any bot.
 import { join } from 'node:path'
-import type { Bot } from '../../shared/bot-types'
-import { botFirstKickoff } from '../../shared/bots/create/bot-import'
-import { BOT_OWN_SKILLS_FOLDER } from '../../shared/bots/sharing/bot-package'
+import type { Bot } from '#shared/bot-types'
+import { botFirstKickoff } from '#shared/bots/create/bot-import'
+import { BOT_OWN_SKILLS_FOLDER } from '#shared/bots/sharing/bot-package'
 import {
   AGENT_TEAM_MANAGER_SKILL,
   AGENT_TEAM_MANAGER_TEMPLATE_SKILLS,
   composeAgentTeamManagerSkill
-} from '../../shared/agent-team/agent-team-manager-prompt'
+} from '#shared/agent-team/agent-team-manager-prompt'
 import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skills/bot-template-skill-text'
-import type { BotTemplateSkill } from '../../shared/bots/create/bot-templates'
-import type { AgentTeamManagerConfig } from '../../shared/agent-team/agent-team-manager-config'
+import type { BotTemplateSkill } from '#shared/bots/create/bot-templates'
+import type { AgentTeamManagerConfig } from '#shared/agent-team/agent-team-manager-config'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { runtimeBotChats } from '../bots/chats/bot-chat-session'
 import { applyBotPackage } from '../bots/sharing/bot-package-apply'
@@ -20,7 +20,7 @@ import {
   allManagerBotIds,
   managerScopeOf,
   pruneManagerBots
-} from '../../shared/agent-team/agent-team-manager-bots'
+} from '#shared/agent-team/agent-team-manager-bots'
 import type { AgentTeamStore } from './agent-team-store'
 
 export type AgentTeamManagerBotInput = {

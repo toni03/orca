@@ -10,9 +10,9 @@ import {
 import {
   composeAgentTeamSessionPrompt,
   type AgentTeamDelivery
-} from '../../../../shared/agent-team/agent-team-session-prompt'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
-import { sortByName } from '../../../../shared/agent-team/agent-team-name-order'
+} from '#shared/agent-team/agent-team-session-prompt'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
+import { sortByName } from '#shared/agent-team/agent-team-name-order'
 
 export function TeamPromptPreview({
   state,

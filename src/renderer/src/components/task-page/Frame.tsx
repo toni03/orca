@@ -3,7 +3,7 @@ import { TaskPageListChrome } from './ListChrome'
 import { TaskPageContent } from './Content'
 import { TaskPageNoConnectedSource } from './NoConnectedSource'
 import { useTaskProviderConnections } from '@/components/feature-wall/setup/integrations/use-integration-connection-status'
-import { areAllTaskProvidersDisconnected } from '../../../../shared/work-items/task-providers'
+import { areAllTaskProvidersDisconnected } from '#shared/work-items/task-providers'
 import { RailPage, RailPageBody, RAIL_PAGE_GUTTER_X } from '@/components/rail-page/RailPage'
 export function TaskPageFrame({ groups }: { groups: TaskPageGroups }): React.JSX.Element | null {
   const taskProviderConnections = useTaskProviderConnections(groups.repoScope.selectedRepos)

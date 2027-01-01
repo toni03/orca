@@ -1,7 +1,7 @@
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../types'
-import type { AgentTeamCommand } from '../../../../shared/agent-team/agent-team-commands'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamCommand } from '#shared/agent-team/agent-team-commands'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 
 export type AgentTeamSlice = {
   agentTeam: AgentTeamState | null

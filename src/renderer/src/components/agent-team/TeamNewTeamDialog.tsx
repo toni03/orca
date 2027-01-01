@@ -12,8 +12,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { BUILTIN_TEAM_TEMPLATES } from '../../../../shared/agent-team/agent-team-builtin-templates'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import { BUILTIN_TEAM_TEMPLATES } from '#shared/agent-team/agent-team-builtin-templates'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { useAgentTeamCommand } from './use-agent-team-state'
 
 const EMPTY_TEMPLATE = 'empty'

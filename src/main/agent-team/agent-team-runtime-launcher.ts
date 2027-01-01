@@ -1,18 +1,18 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AgentTeamManagedWork } from '../../shared/agent-team/agent-team-manager-bots'
-import type { AgentTeamProject } from '../../shared/agent-team/agent-team-types'
+import type { AgentTeamManagedWork } from '#shared/agent-team/agent-team-manager-bots'
+import type { AgentTeamProject } from '#shared/agent-team/agent-team-types'
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { normalizeLocalBranchRef } from '../git/worktrees/worktree-operation-options'
-import { effectiveProjectSpecStorage } from '../../shared/agent-team/agent-team-spec-storage'
+import { effectiveProjectSpecStorage } from '#shared/agent-team/agent-team-spec-storage'
 import { resolveAgentTeamCliCommand } from './agent-team-cli-command'
 import {
   extraDirArgs,
   seatLaunchPreferences as launchPreferences
 } from './agent-team-seat-launch-args'
 import type { AgentTeamLauncher } from './agent-team-launcher'
-import { BOT_TEMPLATE_SKILLS, type BotTemplateSkill } from '../../shared/bots/create/bot-templates'
+import { BOT_TEMPLATE_SKILLS, type BotTemplateSkill } from '#shared/bots/create/bot-templates'
 import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skills/bot-template-skill-text'
 import { keptSessionMethods } from './agent-team-kept-sessions'
 import { readAgentDefinition } from './agent-team-agent-definitions'

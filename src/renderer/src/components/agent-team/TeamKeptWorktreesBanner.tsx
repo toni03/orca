@@ -4,7 +4,7 @@ import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { issueKey } from './team-labels'
 
 /** Finished issues whose worktree Orca kept on disk; each goes away once its worktree is deleted. */

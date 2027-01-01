@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GitStatusEntry, GitStatusResult } from '../../shared/git/status/git-status-types'
+import type { GitStatusEntry, GitStatusResult } from '#shared/git/status/git-status-types'
 import { finishedWorktreeRemoval } from './agent-team-worktree-cleanup'
 
 function status(entries: GitStatusEntry[], ahead = 0): GitStatusResult {

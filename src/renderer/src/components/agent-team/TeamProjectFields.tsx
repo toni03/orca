@@ -9,15 +9,15 @@ import {
 } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useTaskSourceProviderReadiness } from '@/components/settings/tasks/use-task-source-provider-readiness'
-import type { AgentTeamProject } from '../../../../shared/agent-team/agent-team-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { TASK_PROVIDERS } from '../../../../shared/work-items/task-providers'
-import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
-import { effectiveProjectSpecStorage } from '../../../../shared/agent-team/agent-team-spec-storage'
+import type { AgentTeamProject } from '#shared/agent-team/agent-team-types'
+import type { Repo } from '#shared/repository/repo-types'
+import { TASK_PROVIDERS } from '#shared/work-items/task-providers'
+import { getRepoRoutingConnectionId } from '#shared/execution-host/execution-host'
+import { effectiveProjectSpecStorage } from '#shared/agent-team/agent-team-spec-storage'
 import {
   projectTracker,
   trackerFromRepoRemote
-} from '../../../../shared/agent-team/agent-team-project-tracker'
+} from '#shared/agent-team/agent-team-project-tracker'
 import { TeamBaseBranchField } from './TeamBaseBranchField'
 import { TeamFieldRow } from './TeamFieldRow'
 import { trackerLabel } from './team-labels'

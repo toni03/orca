@@ -15,13 +15,13 @@ import {
 import { useBots } from '@/lib/bot-catalog'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { openBotHomePanelFromSidebar } from '@/components/bots/sidebar/rows/BotRow'
-import { BOT_AGENTS, type Bot } from '../../../../shared/bot-types'
+import { BOT_AGENTS, type Bot } from '#shared/bot-types'
 import {
   AGENT_TEAM_MANAGER_SCOPES,
   managerScopeOf,
   type AgentTeamManagerScope
-} from '../../../../shared/agent-team/agent-team-manager-bots'
-import type { AgentTeamState } from '../../../../shared/agent-team/agent-team-types'
+} from '#shared/agent-team/agent-team-manager-bots'
+import type { AgentTeamState } from '#shared/agent-team/agent-team-types'
 import { useEnabledAgents } from './use-enabled-agents'
 import { TeamManagerConfigForm } from './TeamManagerConfigForm'
 
