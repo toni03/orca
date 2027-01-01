@@ -16,7 +16,7 @@ import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace
 import type { AgentLaunchPreferences } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { toAgentSessionOptions } from '../../session-construction/agent-session/agent-session-launch-options'
 
-export type AgentTerminalLaunchOptions = {
+type AgentTerminalLaunchOptions = {
   agent: TuiAgent
   prompt: string
   title?: string
@@ -35,7 +35,7 @@ export type AgentTerminalLaunchOptions = {
   onStartupPromptCarry?: (carried: boolean) => void
 }
 
-export type AgentTerminalLaunchesHost = {
+type AgentTerminalLaunchesHost = {
   getStore(): RuntimeStore | null
   resolveWorktree(selector: string): Promise<ResolvedWorktree>
   createTerminal(
